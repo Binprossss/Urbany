@@ -736,3 +736,49 @@ test('la compilación puede leer la configuración de Tailwind de cada página q
     }
   });
 }
+
+{
+  const test = require('node:test'); const assert = require('node:assert/strict');
+  const api = require('../api/[ruta]');
+  const { llm, http } = require('../lib/ub-servidor');
+  const pedir = async (url, body, cookie, ip = '9.9.9.9') => {
+    const req = { method: body ? 'POST' : 'GET', url, headers: { 'x-forwarded-for': ip, ...(cookie ? { cookie } : {}) }, body };
+    const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.cuerpo = JSON.parse(b); } };
+    await api(req, res);
+    return res;
+  };
+  test('sesión: usuario y contraseña, código de CUDA y cierre', async () => {
+    const prev = { c: process.env.URBIN_ADMIN_CLAVE, f: global.fetch };
+    process.env.URBIN_ADMIN_CLAVE = 'contrasena-larga-de-prueba';
+    http.reiniciarLimites(); llm._ponerResolutor(async () => [{ address: '104.16.1.1' }]);
+    const llamadas = [];
+    global.fetch = async (u) => { llamadas.push(String(u)); return String(u).endsWith('/ub-health')
+      ? { ok: true, status: 200, json: async () => ({ status: 'online' }) }
+      : { ok: true, status: 200, headers: { get: () => 'application/json' }, json: async () => ({ texto: 'listo', gpu: true, gpu_pct: 100 }) }; };
+    try {
+      assert.equal((await pedir('/api/ub-sesion', { accion: 'entrar', usuario: 'admin', clave: 'mala' })).statusCode, 401);
+      const ent = await pedir('/api/ub-sesion', { accion: 'entrar', usuario: 'admin', clave: 'contrasena-larga-de-prueba' });
+      assert.equal(ent.statusCode, 200);
+      assert.match(ent.headers['Set-Cookie'], /HttpOnly; Secure; SameSite=Strict/);
+      const cookie = ent.headers['Set-Cookie'].split(';')[0];
+      const codigo = 'urbin1.' + Buffer.from(JSON.stringify({ u: 'https://algo.trycloudflare.com', k: 'clave-del-motor' })).toString('base64url');
+      assert.equal((await pedir('/api/ub-sesion', { accion: 'conectar', codigo })).statusCode, 401, 'sin sesión no conecta');
+      assert.equal((await pedir('/api/ub-sesion', { accion: 'conectar', codigo: 'x' }, cookie)).statusCode, 400);
+      const con = await pedir('/api/ub-sesion', { accion: 'conectar', codigo }, cookie);
+      assert.equal(con.cuerpo.motor, 'algo.trycloudflare.com');
+      assert.doesNotMatch(con.headers['Set-Cookie'], /clave-del-motor/, 'la clave viaja cifrada');
+      llamadas.length = 0;
+      await pedir('/api/ub-chat', { pregunta: 'Genera el dictamen de mi predio' }, con.headers['Set-Cookie'].split(';')[0]);
+      assert.ok(llamadas.some((u) => u.startsWith('https://algo.trycloudflare.com')), 'con sesión se usa el CUDA');
+      const fin = await pedir('/api/ub-sesion', { accion: 'salir' }, cookie);
+      assert.match(fin.headers['Set-Cookie'], /Max-Age=0/);
+      llamadas.length = 0;
+      const sin = await pedir('/api/ub-chat', { pregunta: 'Genera el dictamen de mi predio' });
+      assert.match(sin.cuerpo.respuesta_texto, /CUDA no está conectado/);
+      assert.equal(llamadas.length, 0);
+    } finally {
+      global.fetch = prev.f;
+      if (prev.c === undefined) delete process.env.URBIN_ADMIN_CLAVE; else process.env.URBIN_ADMIN_CLAVE = prev.c;
+    }
+  });
+}

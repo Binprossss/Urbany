@@ -33,6 +33,73 @@ rutas['ub-buscar'] = (req, res) => {
 };
 }
 
+// ===================== /api/ub-sesion =====================
+// Acceso administrativo y conexión a TU motor CUDA. La conexión vive solo en una cookie cifrada de este navegador:
+// al cerrar sesión se borra y el CUDA deja de contestar. No se guarda nada en el servidor ni hace falta base de datos.
+//   GET  /api/ub-sesion                                  -> { activa, motor }
+//   POST /api/ub-sesion { accion:'entrar', usuario, clave }
+//   POST /api/ub-sesion { accion:'conectar', codigo }    codigo: el que muestra http://127.0.0.1:8000/conexion
+//   POST /api/ub-sesion { accion:'salir' }
+const COOKIE = 'ub_sesion', DURACION_MS = 2 * 60 * 60 * 1000;
+const claveAdmin = () => (process.env.URBIN_ADMIN_CLAVE || '').trim();
+function leerSesion(req) {
+  if (claveAdmin().length < 16) return null;
+  const par = String((req.headers || {}).cookie || '').split(';').map((c) => c.trim()).find((c) => c.startsWith(COOKIE + '='));
+  if (!par) return null;
+  try {
+    const s = JSON.parse(atlas.descifrar(par.slice(COOKIE.length + 1)));
+    return s && s.exp > Date.now() ? s : null;
+  } catch (_) { return null; }
+}
+{
+  const ponerCookie = (res, valor, extra = '') => res.setHeader('Set-Cookie', `${COOKIE}=${valor}; Path=/api; HttpOnly; Secure; SameSite=Strict${extra}`);
+  const igual = (a, b) => crypto.timingSafeEqual(crypto.createHash('sha256').update(String(a)).digest(), crypto.createHash('sha256').update(String(b)).digest());
+  const vista = (s) => ({ activa: !!s, motor: s && s.motor ? new URL(s.motor.origen).host : null });
+  function leerCodigo(codigo) {
+    const m = String(codigo || '').trim().match(/^urbin1\.([A-Za-z0-9_-]{10,1500})$/);
+    if (!m) return null;
+    try { const d = JSON.parse(Buffer.from(m[1], 'base64url').toString('utf8')); return typeof d.u === 'string' && typeof d.k === 'string' && d.k.length <= 200 ? d : null; } catch (_) { return null; }
+  }
+
+  rutas['ub-sesion'] = async (req, res) => {
+    if (!mismoOrigen(req)) return json(res, 403, { detail: 'Origen no permitido.' });
+    if (req.method === 'GET') return json(res, 200, vista(leerSesion(req)));
+    if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return json(res, 405, { detail: 'Método no permitido.' }); }
+    try {
+      const d = await readJson(req);
+      if (d.accion === 'salir') { ponerCookie(res, '', '; Max-Age=0'); return json(res, 200, vista(null)); }
+      if (claveAdmin().length < 16) return json(res, 503, { detail: 'El acceso está apagado: define URBIN_ADMIN_CLAVE (la contraseña, 16 caracteres o más) en Vercel y vuelve a desplegar.' });
+      const ip = ipDe(req);
+      if (d.accion === 'entrar') {
+        if (agotado('admin-fallo:' + ip, 5, 15 * 60 * 1000)) return json(res, 429, { detail: 'Demasiados intentos fallidos. Espera 15 minutos.' });
+        const usuario = (process.env.URBIN_ADMIN_USUARIO || 'admin').trim();
+        const bien = igual(d.usuario || '', usuario) & igual(d.clave || '', claveAdmin());
+        if (!bien) { permitir('admin-fallo:' + ip, 5, 15 * 60 * 1000); return json(res, 401, { detail: 'Usuario o contraseña incorrectos.' }); }
+        const s = { exp: Date.now() + DURACION_MS };
+        ponerCookie(res, atlas.cifrar(JSON.stringify(s)));
+        return json(res, 200, vista(s));
+      }
+      const s = leerSesion(req);
+      if (!s) return json(res, 401, { detail: 'Tu sesión terminó. Entra de nuevo.' });
+      if (d.accion === 'conectar') {
+        const cupo = permitir('admin:' + ip, 30, 60 * 1000);
+        if (!cupo.ok) return json(res, 429, { detail: 'Demasiados intentos seguidos.' });
+        const c = leerCodigo(d.codigo);
+        if (!c) return json(res, 400, { detail: 'El código no es válido. Cópialo completo desde http://127.0.0.1:8000/conexion.' });
+        const origen = await llm.normalizarOrigen(c.u);
+        const prueba = await llm.probarMotor(origen, c.k);
+        if (!prueba.ok) return json(res, 400, { detail: prueba.error || 'No se pudo conectar con el motor.' });
+        s.motor = { origen, clave: c.k };
+        ponerCookie(res, atlas.cifrar(JSON.stringify(s)));
+        return json(res, 200, { ...vista(s), avisos: prueba.avisos || [] });
+      }
+      return json(res, 400, { detail: 'Acción no válida.' });
+    } catch (e) {
+      return json(res, e.statusCode || 500, { detail: e.statusCode ? e.message : 'No se pudo completar la operación.' });
+    }
+  };
+}
+
 // ===================== /api/ub-chat =====================
 {
 rutas['ub-chat'] = async (req, res) => {
@@ -60,7 +127,9 @@ rutas['ub-chat'] = async (req, res) => {
     // Si hay un motor local con LLM (Ollama/Qwen3 con CUDA) se redacta mejor; si no, se entrega la respuesta del motor de reglas.
     let out;
     try {
-      out = await mejorarRespuesta(base, pregunta, { ip, exigirCuda: esMapa });
+      const sesion = leerSesion(req);
+      const motor = sesion && sesion.motor ? { ...sesion.motor, modo: null } : undefined;
+      out = await mejorarRespuesta(base, pregunta, { ip, exigirCuda: esMapa, motor });
     } catch (e) {
       if (!esMapa || !e.cuda) throw e;
       out = { respuesta_texto: 'CUDA no está conectado, así que no contesto sobre dictámenes, PPDU ni puntos del mapa. Conecta el motor CUDA y vuelve a preguntar.', memoria, sin_cuda: true };
