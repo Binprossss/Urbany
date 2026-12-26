@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+  <meta property="og:title" content="Portal de administración | UrbanBuild">
+  <meta property="og:description" content="Aforos, normativa y recomendaciones de movilidad urbana para la Zona Metropolitana de Guadalajara.">
+  <meta property="og:url" content="https://urbapple.vercel.app/login.html">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://urbapple.vercel.app/img/og-urbanbuild.jpg?v=2">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UrbanBuild | Portal de Administración</title>
+    <link rel="icon" type="image/png" href="img/apple-touch-icon.png">
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Open Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        hikred: {
+                            DEFAULT: '#D7150E', 
+                            hover: '#B01009',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Open Sans', sans-serif; }
+    </style>
+  <link rel="stylesheet" href="css/ub.css">
+  <script src="js/ub-boot.js"></script>
+</head>
+<body class="h-full bg-gray-50 flex items-center justify-center antialiased">
+
+    <div class="w-full max-w-md px-4">
+        <div class="bg-white rounded-lg shadow-xl border-t-4 border-hikred p-8 relative">
+            
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold tracking-tighter text-black mb-1">
+                    Urban<span class="text-hikred">Build</span>
+                </h1>
+            <p class="text-[11px] font-bold text-gray-500 uppercase tracking-widest">Acceso administrativo</p>
+            </div>
+
+            <form id="f" class="space-y-4">
+                <label class="block text-sm font-semibold text-gray-700">Usuario
+                    <input id="usuario" name="usuario" autocomplete="username" required class="mt-1 w-full border border-gray-300 rounded px-3 py-2 text-sm font-normal">
+                </label>
+                <label class="block text-sm font-semibold text-gray-700">Contraseña
+                    <input id="clave" name="clave" type="password" autocomplete="current-password" required class="mt-1 w-full border border-gray-300 rounded px-3 py-2 text-sm font-normal">
+                </label>
+                <p id="aviso" role="alert" class="hidden text-sm text-red-700 bg-red-50 border border-red-200 rounded p-3"></p>
+                <button type="submit" class="w-full bg-hikred hover:bg-hikred-hover text-white rounded px-4 py-2.5 text-sm font-bold">Entrar</button>
+            </form>
+
+            <a href="index.html" class="mt-4 w-full inline-flex items-center justify-center border border-gray-300 hover:border-hikred hover:text-hikred rounded px-4 py-2.5 text-sm font-bold text-gray-600 transition">
+                <i class="fas fa-arrow-left mr-2 text-xs" aria-hidden="true"></i> Volver al sitio original
+            </a>
+
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('f').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const aviso = document.getElementById('aviso');
+            const fallo = (t) => { aviso.textContent = t; aviso.classList.remove('hidden'); };
+            aviso.classList.add('hidden');
+            try {
+                const r = await fetch('/api/ub-sesion', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ accion: 'entrar', usuario: document.getElementById('usuario').value.trim(), clave: document.getElementById('clave').value }) });
+                const d = await r.json().catch(() => ({}));
+                if (r.ok) location.href = 'panel-admin.html';
+                else fallo(d.detail || 'El acceso solo funciona en el sitio publicado en Vercel.');
+            } catch (_) { fallo('No se pudo contactar al sitio.'); }
+        });
+    </script>
+  <script src="js/ub-comun.js" defer></script>
+</body>
+</html>
