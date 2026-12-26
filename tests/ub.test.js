@@ -664,6 +664,7 @@ test('ub-health no publica la configuración del servidor', () => {
       .concat(fs.readdirSync(path.join(raiz, 'js')).map((f) => 'js/' + f));
     for (const f of archivos) {
       const s = fs.readFileSync(path.join(raiz, f), 'utf8');
+      assert.doesNotMatch(s, /Comprobando configuración/, f);
       assert.doesNotMatch(s, /estado (público )?del (API|servicio)|href="panel-admin\.html"|url: "panel-admin\.html"/i, f);
     }
   });
