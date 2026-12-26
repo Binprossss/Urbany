@@ -440,10 +440,36 @@ def _recordar(session_id: str, consulta: str) -> str:
     return efectiva
 
 
+# Planes vigentes y tipos de uso de suelo de Guadalajara (mismos textos que lib/ub-normativa.js).
+USOS_SUELO = {"H1": "Habitacional 1", "H2": "Habitacional 2", "H3": "Habitacional 3", "H4": "Habitacional 4", "H5": "Habitacional 5", "CS1": "Comercio y Servicios de Impacto Mínimo", "CS2": "Comercio y Servicios de Impacto Bajo", "CS3": "Comercio y Servicios de Impacto Medio", "CS4": "Comercio y Servicios de Impacto Alto", "CS5": "Comercio y Servicios de Impacto Máximo", "I1": "Industrial de Impacto Mínimo", "I2": "Industrial de Impacto Bajo", "I3": "Industrial de Impacto Medio", "I4": "Industrial de Impacto Alto", "I5": "Industrial de Impacto Máximo", "E1": "Equipamiento de Impacto Mínimo", "E2": "Equipamiento de Impacto Bajo", "E3": "Equipamiento de Impacto Medio", "E4": "Equipamiento de Impacto Alto", "E5": "Equipamiento de Impacto Máximo", "EA": "Espacios Abiertos", "RIE": "Infraestructura de instalaciones especiales", "RIS": "Infraestructura de servicios públicos", "RIT": "Infraestructura de transportes", "ARN": "Aprovechamiento de Recursos Naturales", "ANP": "Área Natural Protegida", "PC": "Conservación", "PRH": "Protección de Recursos Hídricos"}
+LISTA_USOS = "En pocas palabras:\nEl listado municipal de Guadalajara tiene 28 tipos de uso de suelo.\n\nHabitacional:\n- H1: Habitacional 1\n- H2: Habitacional 2\n- H3: Habitacional 3\n- H4: Habitacional 4\n- H5: Habitacional 5\n\nComercio y servicios:\n- CS1: Comercio y Servicios de Impacto Mínimo\n- CS2: Comercio y Servicios de Impacto Bajo\n- CS3: Comercio y Servicios de Impacto Medio\n- CS4: Comercio y Servicios de Impacto Alto\n- CS5: Comercio y Servicios de Impacto Máximo\n\nIndustrial:\n- I1: Industrial de Impacto Mínimo\n- I2: Industrial de Impacto Bajo\n- I3: Industrial de Impacto Medio\n- I4: Industrial de Impacto Alto\n- I5: Industrial de Impacto Máximo\n\nEquipamiento:\n- E1: Equipamiento de Impacto Mínimo\n- E2: Equipamiento de Impacto Bajo\n- E3: Equipamiento de Impacto Medio\n- E4: Equipamiento de Impacto Alto\n- E5: Equipamiento de Impacto Máximo\n\nOtros:\n- EA: Espacios Abiertos\n- RIE: Infraestructura de instalaciones especiales\n- RIS: Infraestructura de servicios públicos\n- RIT: Infraestructura de transportes\n- ARN: Aprovechamiento de Recursos Naturales\n- ANP: Área Natural Protegida\n- PC: Conservación\n- PRH: Protección de Recursos Hídricos\n\nPara ver qué clave tiene un predio, consulta el mapa municipal: visorurbano.com/mapa"
+ESTADO_PLANES = "En pocas palabras:\nEn Guadalajara el Programa Municipal de Desarrollo Urbano se actualizó en 2026 y los planes parciales siguen vigentes sin cambios.\n\nPrograma Municipal de Desarrollo Urbano:\n- Aprobado el 30 de septiembre de 2026 (decreto D 53/18/26).\n- Publicado en la Gaceta Municipal el 20 de octubre de 2026.\n- Integra el Plan de Desarrollo Urbano de Centro de Población.\n\nPlanes parciales:\n- Publicados en la Gaceta Municipal el 5 de enero de 2018.\n- Sin actualizaciones ni modificaciones.\n\nNo tengo cargado el contenido de esos documentos, solo su estado.\n\nFundamento: oficio CGGIC/DOT/1396/2026 del 3 de diciembre de 2026, Dirección de Ordenamiento del Territorio."
+MAPA_USOS = "Para ver qué clave tiene un predio, consulta el mapa municipal: visorurbano.com/mapa"
+
+
+def respuesta_planes(pregunta: str) -> Optional[str]:
+    t = norm(pregunta)
+    clave = re.search(r"\b(?:que (?:es|significa|quiere decir)|significado de)\s+(?:(?:el|la)\s+)?(?:(?:clave|uso|zona)\s+)?(h[1-5]|cs[1-5]|i[1-5]|e[1-5]|ea|rie|ris|rit|arn|anp|pc|prh)\b", t)
+    if clave:
+        c = clave.group(1).upper()
+        return f"En pocas palabras:\n{c} es la clave de uso de suelo {USOS_SUELO[c]}.\n\n{MAPA_USOS}"
+    if re.search(r"\b(tipos?|claves?|clasificacion|listado|lista|categorias?)\b.{0,20}\busos? (de|del) suelo\b|\busos? (de|del) suelo (hay|existen)\b", t):
+        return LISTA_USOS
+    plan = re.search(r"\b(plan(es)? parcial(es)?|programas? (municipal(es)? )?de desarrollo urbano|plan(es)? de desarrollo urbano|pmdu|ppdu)\b", t)
+    if plan and re.search(r"\b(vigentes?|vigencia|actualiz\w*|aprob\w*|public\w*|fecha|ultim\w*|nuevos?)\b", t):
+        if re.search(r"\b(zapopan|tlaquepaque|tonala|tlajomulco|el salto)\b", t):
+            return "Solo tengo cargado el estado de los planes del municipio de Guadalajara. Para otro municipio, consúltalo en su área de ordenamiento territorial."
+        return ESTADO_PLANES
+    return None
+
+
 def responder_chat(corpus: Corpus, pregunta: str, lat: Any = None, lon: Any = None,
                    session_id: str = "default", gis: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     pregunta = limpiar(pregunta) or "Consulta normativa y de movilidad"
     efectiva = _recordar(session_id, pregunta)
+    planes = respuesta_planes(pregunta)
+    if planes:
+        return {"respuesta_texto": planes, "datos_normativos": {"status": "conversacion"}}
     gis = gis or {}
     gis_con_datos = any(f.get("features") for f in gis.values())
     if gis_con_datos:

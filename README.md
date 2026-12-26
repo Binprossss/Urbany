@@ -72,6 +72,8 @@ Los documentos subidos se limitan a unos 4 MB.
 
 Cada respuesta va en bloques cortos: "En pocas palabras", lo que más suele importar, una cita de la norma y una pregunta final. Con "más detalle" muestra criterios técnicos, todas las citas y datos del mapa. Las siglas se explican la primera vez.
 
+También contesta qué planes de desarrollo urbano de Guadalajara están vigentes y qué significa cada clave de uso de suelo (H1, CS3, PRH). Al cambiar el oficio municipal, actualiza `respuestaPlanes` (`lib/ub-normativa.js`) y `ub_respuestas.py`.
+
 Recuerda el proyecto, los m2, el municipio y los temas vistos; "olvida todo" lo borra. El modo simple y el técnico guardan su memoria por separado. Las imágenes y los videos no se guardan.
 
 Para agregar un tema, dalo de alta en `TEMAS` y en `GUIA` (`lib/ub-normativa.js`) y verifica cada cifra en los PDF. Por ejemplo, la pendiente de rampa es 6 % en accesos a edificios (Art. 248) y 10 % en esquinas (Art. 249). Las respuestas no tienen validez oficial.
