@@ -457,7 +457,7 @@
       ['fa-list-ol', 'Priorización de obra pública', 'Para ordenar tus obras, dime cuáles son, dónde están y a quién afectan (escuela, clínica, transporte).', '1772852331753-fc11e83a7288']
     ];
     var cards = uses.map(function (u) {
-      return '<button type="button" class="caso-card" data-caso="' + esc(u[1]) + '" data-pide="' + esc(u[2]) + '"><img src="https://images.unsplash.com/photo-' + u[3] + '?q=60&w=640&h=420&fit=crop&auto=format" alt="" width="640" height="420" loading="lazy" decoding="async"><strong>' + esc(u[1]) + '</strong><em>Preguntar a URBIN <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></em></button>';
+      return '<button type="button" class="caso-card" data-caso="' + esc(u[1]) + '" data-pide="' + esc(u[2]) + '"><span class="caso-foto"><img src="https://images.unsplash.com/photo-' + u[3] + '?q=60&w=640&h=420&fit=crop&auto=format" alt="" width="640" height="420" loading="lazy" decoding="async"></span><strong>' + esc(u[1]) + '</strong><em>Preguntar a URBIN <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></em></button>';
     }).join('');
     var casos = el('section', { id: 'casos-uso', class: 'ub-section hik-section', 'aria-label': 'Casos de uso' },
       '<div class="hik-wrap"><div class="text-center mb-6"><h2 class="text-3xl font-extrabold uppercase tracking-wider mb-2">Casos de uso</h2><div class="w-12 h-1 bg-hikred mx-auto mb-4"></div><p class="text-gray-500 text-sm">Elige un caso y URBIN te pide los datos que necesita.</p></div><div class="caso-grid">' + cards + '</div></div>');
@@ -695,7 +695,8 @@
   function limpiar() {
     if (hero) { hero.style.scale = ''; hero.style.borderRadius = ''; }
     texto.style.scale = ''; texto.style.opacity = '';
-    [].forEach.call(historia.querySelectorAll('.apl-paso, .apl-paso *'), function (e) { if (!e.classList.contains('apl-foto')) e.removeAttribute('style'); else { e.style.scale = ''; e.style.clipPath = ''; } });
+    [].forEach.call(palabras, function (p) { p.removeAttribute('style'); });
+    [].forEach.call(historia.querySelectorAll('.apl-paso, .apl-paso *'), function (e) { if (!e.classList.contains('apl-foto')) e.removeAttribute('style'); else { e.style.scale = ''; e.style.translate = ''; e.style.clipPath = ''; } });
   }
   function pintar() {
     pedido = false;
@@ -717,7 +718,11 @@
     var alto = window.innerHeight * 0.75;
     var f = chico ? tramo((alto - frase.getBoundingClientRect().top) / alto) : seguir('frase', avance(frase));
     var encendido = f * (chico ? 1.1 : 1.35) * palabras.length;
-    for (var i = 0; i < palabras.length; i++) palabras[i].style.opacity = String(0.36 + 0.64 * tramo(encendido - i));
+    for (var i = 0; i < palabras.length; i++) {
+      var luz = tramo(encendido - i);
+      palabras[i].style.opacity = String(0.36 + 0.64 * luz);
+      palabras[i].style.translate = '0 ' + Math.round(16 * (1 - curva(luz))) + 'px';
+    }
     texto.style.scale = String(0.94 + 0.1 * f);
     texto.style.opacity = chico ? '' : String(1 - tramo((f - 0.86) / 0.14));
 
@@ -735,7 +740,12 @@
 
       var abrir = k === 0 ? curva(t / 0.45) : 1;
       foto.style.clipPath = movil.matches ? '' : 'inset(' + (14 * (1 - abrir)) + '% ' + (18 * (1 - abrir)) + '% round ' + (32 * (1 - abrir)) + 'px)';
-      foto.style.scale = String(1.2 - 0.2 * curva((t - k + 0.4) / 1.4));
+      // Profundidad: la foto se desliza más lento que su tarjeta y el texto se adelanta al salir.
+      foto.style.scale = String(1.26 - 0.12 * curva((t - k + 0.4) / 1.4));
+      foto.style.translate = '0 ' + (-5 * Math.max(-1, Math.min(1, t - k - 0.5))).toFixed(2) + '%';
+      var bloque = paso.querySelector('.apl-texto');
+      bloque.style.translate = '0 ' + Math.round(-90 * tapa) + 'px';
+      bloque.style.opacity = String(1 - tapa);
 
       [].forEach.call(paso.querySelector('.apl-texto').children, function (linea, n) {
         var v = curva((t - k + 0.3 - n * 0.07) / 0.3);
@@ -821,4 +831,26 @@
   window.addEventListener('resize', pintar);
   new MutationObserver(function () { window.requestAnimationFrame(pintar); })
     .observe(document.getElementById('search-modal'), { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+})();
+
+/* Casos de uso: cada foto se desliza dentro de su marco al pasar por la pantalla. */
+(function () {
+  if (typeof document === 'undefined' || !window.matchMedia) return;
+  var reducido = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var pedido = false;
+  function pintar() {
+    pedido = false;
+    var vh = window.innerHeight;
+    [].forEach.call(document.querySelectorAll('.caso-foto'), function (marco) {
+      var img = marco.firstChild, r = marco.getBoundingClientRect();
+      if (reducido.matches) { img.style.translate = ''; return; }
+      if (r.bottom < 0 || r.top > vh) return;
+      var p = Math.max(-1, Math.min(1, ((r.top + r.height / 2) - vh / 2) / (vh / 2)));
+      img.style.translate = '0 ' + (-11 * p).toFixed(2) + '%';
+    });
+  }
+  function pedir() { if (!pedido) { pedido = true; window.requestAnimationFrame(pintar); } }
+  window.addEventListener('scroll', pedir, { passive: true });
+  window.addEventListener('resize', pedir, { passive: true });
+  window.addEventListener('load', function () { setTimeout(pedir, 600); });
 })();
