@@ -3,7 +3,7 @@ setlocal
 title UrbanBuild + URBIN
 chcp 65001 > nul
 cd /d "%~dp0"
-rem Todo lo demas (dependencias Python, Ollama + Qwen, Node, web local, tunel Cloudflare, Vercel y navegador)
+rem Todo lo demas (dependencias Python, Ollama + Qwen, Node, web local, tunel Cloudflare y navegador)
 rem lo hace ub_cuda_ai_service.py. Este archivo solo necesita Python.
 where python >nul 2>nul
 if errorlevel 1 (

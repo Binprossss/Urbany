@@ -90,13 +90,13 @@ Perfil pensado para una laptop con RTX 5050 de 8 GB y 16 GB de RAM.
 2. Ejecuta `iniciar_con_cuda.bat` o `python ub_cuda_ai_service.py` y deja la ventana abierta.
 3. Se abre `http://127.0.0.1:8000/inicio`, con un acceso a cada parte del sitio.
 
-El script instala las dependencias, descarga el modelo, abre un túnel de Cloudflare, **actualiza las variables del proyecto `parallax` en Vercel y lo vuelve a publicar**. Para que no toque Vercel, usa `URBIN_VERCEL_AUTO=0`.
+El script instala las dependencias, descarga el modelo y abre un túnel de Cloudflare. No toca Vercel ni vuelve a publicar el sitio.
 
 ### Conectar desde el panel
 
-1. Una sola vez, define en Vercel `URBIN_ADMIN_CLAVE` (16 caracteres o más) y `MONGODB_URI`.
-2. Inicia el motor. La consola muestra la dirección del túnel y las claves; también están en `http://127.0.0.1:8000/conexion`, solo desde tu equipo.
-3. En `panel-admin.html`, sección **Motor CUDA**, pega los datos y pulsa **Probar y conectar**.
+1. Una sola vez, define en Vercel `URBIN_ADMIN_CLAVE` (16 caracteres o más).
+2. Inicia el motor y abre `http://127.0.0.1:8000/conexion` en tu equipo.
+3. Entra por `login.html` y en `panel-admin.html` pega el **codigo**.
 
 La dirección del túnel gratuito cambia en cada arranque. La clave del motor se guarda cifrada. No compartas `.urbin_key` ni `.urbin_env`.
 

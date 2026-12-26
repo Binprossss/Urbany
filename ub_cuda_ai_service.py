@@ -1146,9 +1146,9 @@ def _detener_procesos_gestionados():
                     pass
 
 
-# ================= TÚNEL CLOUDFLARE + VERCEL (automático) =================
+# ================= TÚNEL CLOUDFLARE (automático) =================
 # URBIN_TUNNEL: "auto" (defecto) abre el túnel si encuentra cloudflared; "1" lo exige y avisa si falta; "0" lo apaga.
-# URBIN_VERCEL_AUTO=0 evita que se actualicen las variables y se redespliegue en Vercel.
+# El motor no toca Vercel: el sitio publicado se conecta desde panel-admin.html con el código de /conexion.
 def _modo_tunel():
     m = os.environ.get("URBIN_TUNNEL", "auto").strip().lower()
     if m in ("0", "false", "no", "off"):
@@ -1190,51 +1190,8 @@ def _asegurar_cloudflared():
         return None
 
 
-def _preparar_vercel():
-    """Instala el CLI de Vercel si falta, inicia sesión y enlaza esta carpeta al proyecto. Devuelve la ruta del CLI o None.
-    Variables: URBIN_VERCEL_PROJECT (defecto parallax), URBIN_VERCEL_SCOPE (defecto urban-build), VERCEL_TOKEN (evita el login)."""
-    import shutil
-    import subprocess
-    if os.environ.get("URBIN_VERCEL_AUTO", "1").lower() in ("0", "false", "no"):
-        return None
-    cwd = str(BASE_DIR)
-    vercel = shutil.which("vercel")
-    if not vercel:
-        npm = shutil.which("npm")
-        if not npm:
-            logger.warning("No se encontró el CLI de Vercel ni npm; instala Node.js o configura las variables a mano.")
-            return None
-        logger.info("Instalando el CLI de Vercel (npm i -g vercel)...")
-        r = subprocess.run([npm, "i", "-g", "vercel"], cwd=cwd, timeout=900)
-        vercel = shutil.which("vercel")
-        if not vercel and r.returncode == 0:  # el PATH de este proceso puede no incluir aún la carpeta global de npm
-            prefijo = subprocess.run([npm, "prefix", "-g"], capture_output=True, text=True, cwd=cwd).stdout.strip()
-            for c in (Path(prefijo) / "vercel.cmd", Path(prefijo) / "bin" / "vercel"):
-                if c.exists():
-                    vercel = str(c)
-                    break
-        if not vercel:
-            logger.warning("No se pudo instalar el CLI de Vercel; configura las variables a mano.")
-            return None
-    if subprocess.run([vercel, "whoami"], capture_output=True, text=True, cwd=cwd, timeout=60).returncode != 0:
-        logger.info("Falta iniciar sesión en Vercel: se abrirá el navegador (tienes 5 minutos para confirmar)...")
-        subprocess.run([vercel, "login"], cwd=cwd, timeout=300)
-        if subprocess.run([vercel, "whoami"], capture_output=True, text=True, cwd=cwd, timeout=60).returncode != 0:
-            logger.warning("No se inició sesión en Vercel; configura las variables a mano.")
-            return None
-    # Se enlaza en cada arranque: un .vercel/ antiguo no debe publicar en otro proyecto.
-    proyecto = os.environ.get("URBIN_VERCEL_PROJECT", "parallax").strip()
-    equipo = os.environ.get("URBIN_VERCEL_SCOPE", "urban-build").strip()
-    logger.info(f"Enlazando esta carpeta con el proyecto {proyecto} ({equipo}) de Vercel...")
-    r = subprocess.run([vercel, "link", "--yes", "--project", proyecto, "--scope", equipo], cwd=cwd, timeout=180)
-    if r.returncode != 0 or not (BASE_DIR / ".vercel" / "project.json").exists():
-        logger.warning("No se pudo enlazar con Vercel; configura las variables a mano.")
-        return None
-    return vercel
-
-
 def _asegurar_clave():
-    """Devuelve la clave compartida Vercel -> túnel -> motor; la genera en .urbin_key si no existe."""
+    """Devuelve la clave compartida sitio -> túnel -> motor; la genera en .urbin_key si no existe."""
     import secrets
     clave = clave_api()
     if clave:
@@ -1361,7 +1318,7 @@ def _peticion(url, clave=None, payload=None, timeout=8):
 
 
 def _flujo_tunel(port):
-    """Abre el túnel, valida la ruta completa (incluido Qwen en GPU) y configura Vercel. Corre en un hilo."""
+    """Abre el túnel, valida la ruta completa (incluido Qwen en GPU). Corre en un hilo."""
     import shutil
     import subprocess
     import threading
@@ -1431,27 +1388,9 @@ def _flujo_tunel(port):
         except Exception as e:
             logger.warning(f"El LLM no respondió por el túnel ({e}). Sin él, el chat usará el motor de reglas.")
 
-        vercel = _preparar_vercel()
-        if vercel:
-            logger.info("Actualizando variables en Vercel y redesplegando...")
-            variables = [("URBIN_API_BASE_URL", api_base), ("PIMUS_API_KEY", clave)]
-            variables += [(n, os.environ[n]) for n in VARIABLES_PANEL if os.environ.get(n, "").strip()]
-            for nombre, valor in variables:
-                subprocess.run([vercel, "env", "rm", nombre, "production", "-y"], cwd=str(BASE_DIR), capture_output=True, text=True)
-                subprocess.run([vercel, "env", "add", nombre, "production"], cwd=str(BASE_DIR), input=valor, capture_output=True, text=True)
-            r = subprocess.run([vercel, "deploy", "--prod", "--yes"], cwd=str(BASE_DIR), timeout=900)
-            logger.info("Vercel redesplegado." if r.returncode == 0 else "Vercel devolvió un error al redesplegar; revisa la salida anterior.")
-        else:
-            print("\nConfigura estas variables en Vercel (Settings > Environment Variables > Production) y haz Redeploy:", flush=True)
-            print(f"   URBIN_API_BASE_URL = {api_base}", flush=True)
-            print(f"   PIMUS_API_KEY      = {clave}", flush=True)
-            print(f"   URBIN_ADMIN_CLAVE  = {os.environ.get('URBIN_ADMIN_CLAVE', '')}", flush=True)
-            if os.environ.get("MONGODB_URI"):
-                print("   MONGODB_URI        = (la de tu .urbin_env)", flush=True)
-            print("   (El arranque intenta instalar el CLI, iniciar sesión y enlazar solo; revisa los avisos anteriores.)\n", flush=True)
         _mostrar_conexion(url, clave)
     except Exception as e:
-        logger.warning(f"No se pudo completar el túnel/Vercel: {e}")
+        logger.warning(f"No se pudo completar el túnel: {e}")
 
 
 if __name__ == "__main__":
@@ -1482,7 +1421,7 @@ if __name__ == "__main__":
         print("AVISO: sin PIMUS_API_KEY ni .urbin_key; las peticiones por túnel se rechazarán.", flush=True)
     print("Deja esta ventana abierta mientras uses UrbanBuild. Ctrl+C detiene los servicios iniciados por este proceso.", flush=True)
     import threading
-    threading.Thread(target=_flujo_tunel, args=(port,), daemon=True).start()  # túnel + Vercel, en segundo plano
+    threading.Thread(target=_flujo_tunel, args=(port,), daemon=True).start()  # túnel, en segundo plano
     print(f"Menú:      http://127.0.0.1:{port}/inicio", flush=True)
     # El navegador se abre cuando el motor ya responde; si no, la página local saldría con error.
     threading.Timer(2.0, _abrir_navegador, args=(f"http://127.0.0.1:{port}/inicio",)).start()
