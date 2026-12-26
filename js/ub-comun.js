@@ -704,17 +704,21 @@
     if (!vivo) { limpiar(); return; }
 
     // 1. El carrusel se encoge y se redondea al salir.
+    // En teléfono no se anima el redondeo: repinta toda la pantalla en cada cuadro.
+    var chico = movil.matches;
     if (hero) {
       var h = tramo(window.scrollY / (hero.offsetHeight || 1));
       hero.style.scale = String(1 - 0.1 * h);
-      hero.style.borderRadius = Math.round(36 * h) + 'px';
+      hero.style.borderRadius = chico ? '' : Math.round(36 * h) + 'px';
     }
     // 2. La frase se enciende palabra por palabra, crece un poco y se despide.
-    var f = seguir('frase', avance(frase));
-    var encendido = f * 1.35 * palabras.length;
+    // En teléfono empieza a encenderse al asomar y termina al llegar arriba.
+    var alto = window.innerHeight * 0.75;
+    var f = chico ? tramo((alto - frase.getBoundingClientRect().top) / alto) : seguir('frase', avance(frase));
+    var encendido = f * (chico ? 1.1 : 1.35) * palabras.length;
     for (var i = 0; i < palabras.length; i++) palabras[i].style.opacity = String(0.36 + 0.64 * tramo(encendido - i));
     texto.style.scale = String(0.94 + 0.1 * f);
-    texto.style.opacity = String(1 - tramo((f - 0.86) / 0.14));
+    texto.style.opacity = chico ? '' : String(1 - tramo((f - 0.86) / 0.14));
 
     // 3. Cada fase sube y cubre a la anterior, que se aleja.
     var t = seguir('historia', avance(historia)) * total;
@@ -726,7 +730,7 @@
       paso.style.translate = '0 ' + (100 * (1 - entra)) + '%';
       paso.style.scale = String(1 - 0.08 * tapa);
       paso.style.filter = tapa && !movil.matches ? 'brightness(' + (1 - 0.65 * tapa) + ')' : '';
-      paso.style.borderRadius = Math.round(36 * Math.max(1 - entra, tapa)) + 'px';
+      paso.style.borderRadius = chico ? '' : Math.round(36 * Math.max(1 - entra, tapa)) + 'px';
 
       var abrir = k === 0 ? curva(t / 0.45) : 1;
       foto.style.clipPath = movil.matches ? '' : 'inset(' + (14 * (1 - abrir)) + '% ' + (18 * (1 - abrir)) + '% round ' + (32 * (1 - abrir)) + 'px)';

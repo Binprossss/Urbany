@@ -357,10 +357,11 @@ nav[aria-label="Principal"].nav-oculto{transform:translateY(-100%)}
 @media (prefers-reduced-motion:reduce){#kpi-strip.brinca .kpi{animation:none}}
 /* Teléfono: recorridos más cortos y animaciones más rápidas */
 @media (max-width:767px){
-  .apl-vivo .apl-frase{height:150vh}
-  .apl-vivo .apl-historia{height:300vh}
-  .rv{transition-duration:.3s!important;transition-delay:0s!important}
-  #kpi-strip.brinca .kpi{animation-duration:.6s}
+  .apl-vivo .apl-frase{height:115vh}
+  .apl-vivo .apl-historia{height:230vh}
+  .apl-vivo .apl-paso,.apl-vivo .apl-foto{will-change:translate,scale}
+  .rv{transition-duration:.2s!important;transition-delay:0s!important}
+  #kpi-strip.brinca .kpi{animation-duration:.55s}
 }
 
 /* Portadas de color de los documentos normativos */
