@@ -44,7 +44,8 @@ El sitio funciona completo en Vercel, sin motor externo ni variables obligatoria
 
 El índice `rag/` no se publica: las funciones usan su propia copia.
 
-- **Video, imágenes y cámara:** solo con el motor CUDA conectado directamente (el sitio abierto desde `ub_cuda_ai_service.py` en una computadora con GPU NVIDIA). Sin él no se procesan. En Vercel tampoco se analizan puntos del mapa si no hay motor CUDA conectado en el panel.
+- **Video, imágenes y cámara:** ONNX Runtime. Con el motor CUDA conectado directamente (sitio abierto desde `ub_cuda_ai_service.py`) corren en la GPU; si no, en el navegador. Los puntos del mapa, el dictamen y el PPDU sí exigen CUDA.
+- **Acceso:** `login.html` (usuario `URBIN_ADMIN_USUARIO`, por defecto `admin`; contraseña `URBIN_ADMIN_CLAVE`, 16 caracteres o más) y `panel-admin.html`, que pide el código de `http://127.0.0.1:8000/conexion`. La conexión vive en una cookie cifrada y termina al cerrar sesión.
 - **Chat:** iconos al final para copiar y editar, botón para detener, y tocar una pregunta la contesta otra vez. Las preguntas vagas o ajenas a lo cargado no se contestan.
 - **En Vercel:** chat normativo, zonificación (IMEPLAN y Guadalajara), análisis de aforo, lectura de documentos y Excel.
 
@@ -87,7 +88,7 @@ Perfil pensado para una laptop con RTX 5050 de 8 GB y 16 GB de RAM.
 
 1. Instala Python 3.10 o posterior, Node.js 20 y Ollama.
 2. Ejecuta `iniciar_con_cuda.bat` o `python ub_cuda_ai_service.py` y deja la ventana abierta.
-3. Abre `http://localhost:3000` o `http://localhost:8000`.
+3. Se abre `http://127.0.0.1:8000/inicio`, con un acceso a cada parte del sitio.
 
 El script instala las dependencias, descarga el modelo, abre un túnel de Cloudflare, **actualiza las variables del proyecto `parallax` en Vercel y lo vuelve a publicar**. Para que no toque Vercel, usa `URBIN_VERCEL_AUTO=0`.
 

@@ -87,7 +87,7 @@ except Exception:
 import ub_respuestas as respuestas
 from ub_detector_onnx import DetectorONNX, info_gpu_nvidia
 from fastapi import FastAPI, UploadFile, File, Form, Request, HTTPException
-from fastapi.responses import JSONResponse, Response, FileResponse
+from fastapi.responses import JSONResponse, Response, FileResponse, HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="UrbanBuild DirectML Neural Engine", version="2.0.0")
@@ -545,8 +545,12 @@ async def conexion_local(request: Request):
     cliente = request.client.host if request.client else ""
     if cliente not in ("127.0.0.1", "::1") or request.url.hostname not in ("127.0.0.1", "localhost", "::1"):
         raise HTTPException(status_code=404, detail="No disponible.")
-    return {"session_id": ENGINE_SESSION_ID, "tunnel_url": TUNEL_URL["url"], "clave": clave_api() or None,
-            "pegar_en": "panel-admin.html > Motor CUDA"}
+    codigo = None
+    if TUNEL_URL["url"] and clave_api():
+        datos = json.dumps({"u": TUNEL_URL["url"], "k": clave_api()}).encode()
+        codigo = "urbin1." + base64.urlsafe_b64encode(datos).decode().rstrip("=")
+    return {"session_id": ENGINE_SESSION_ID, "codigo": codigo, "tunnel_url": TUNEL_URL["url"], "clave": clave_api() or None,
+            "pegar_en": "panel-admin.html > Código de conexión"}
 
 
 @app.get("/api/ub-health")
@@ -858,6 +862,47 @@ async def exportar_excel_endpoint(request: Request):
 
 # ================= SERVIDOR DE ARCHIVOS ESTÁTICOS Y FRONTEND =================
 
+# ---- Página de arranque: un acceso a cada parte del sitio ----
+WEB_LOCAL = {"base": ""}  # la web de Node (localhost:3000) si arrancó; vacío = todo desde el motor
+
+# (nombre, qué hace, ruta, se sirve desde el motor con GPU)
+ACCESOS = (
+    ("Inicio", "Portada del sitio", "/index.html", False),
+    ("Chat URBIN", "Preguntas sobre COS, CUS, SARE y el mapa", "/index.html?urbin=1", False),
+    ("Video, imágenes y cámara", "Abre URBIN conectado directo a tu GPU", "/index.html?urbin=1", True),
+    ("Normativa", "Reglamentos y leyes", "/normatividad.html", False),
+    ("Biblioteca PDF", "Buscar dentro de los documentos", "/biblioteca.html", False),
+    ("Estadísticas", "Cifras de movilidad", "/estadisticas.html", False),
+    ("Recomendaciones", "Propuestas de movilidad", "/recomendaciones.html", False),
+    ("Toma de decisiones", "Tablero de decisiones", "/toma-de-decisiones.html", False),
+    ("Competencias", "Competencias académicas", "/competencias.html", False),
+    ("Acceso administrativo", "Usuario, contraseña y panel de CUDA", "/login.html", False),
+    ("Código de conexión", "Para pegarlo en el panel", "/conexion", True),
+)
+
+
+@app.get("/inicio")
+async def inicio_local(request: Request):
+    """Menú local que se abre al encender el motor. Solo desde este equipo."""
+    cliente = request.client.host if request.client else ""
+    if cliente not in ("127.0.0.1", "::1") or request.url.hostname not in ("127.0.0.1", "localhost", "::1"):
+        raise HTTPException(status_code=404, detail="No disponible.")
+    motor = str(request.base_url).rstrip("/")
+    web = WEB_LOCAL["base"] or motor
+    tarjetas = "".join(
+        f'<a href="{(motor if en_motor else web) + ruta}"><strong>{nombre}</strong><span>{detalle}</span>'
+        f'<small>{(motor if en_motor else web).split("//")[1] + ruta}</small></a>'
+        for nombre, detalle, ruta, en_motor in ACCESOS)
+    estado = "GPU lista para video e imágenes" if CUDA_AVAILABLE else "Sin GPU: video e imágenes no usarán aceleración"
+    return HTMLResponse(f"""<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>UrbanBuild | Motor encendido</title>
+<style>body{{margin:0;font-family:system-ui,sans-serif;background:#f4f4f5;color:#171717}}main{{max-width:900px;margin:0 auto;padding:32px 16px}}
+h1{{margin:0}}h1 b{{color:#d7150e}}p{{color:#52525b}}nav{{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}}
+a{{display:flex;flex-direction:column;gap:4px;padding:16px;background:#fff;border-top:4px solid #d7150e;border-radius:8px;text-decoration:none;color:inherit;box-shadow:0 1px 4px #0002}}
+a:hover,a:focus-visible{{box-shadow:0 4px 14px #0003}}span{{font-size:14px;color:#52525b}}small{{font-size:12px;color:#d7150e;word-break:break-all}}</style></head>
+<body><main><h1>Urban<b>Build</b></h1><p>{estado}. Elige a qué parte quieres ir.</p><nav>{tarjetas}</nav></main></body></html>""")
+
+
 @app.get("/")
 async def serve_root():
     """Sirve la portada principal index.html."""
@@ -889,12 +934,12 @@ async def serve_static_or_html(full_path: str):
             ".env", ".urbin_key", ".urbin_env", "vercel.json", "package.json", "package-lock.json", ".vercelignore",
             "ub_cuda_ai_service.py", "ub-server.js", "ub-build.js", "ub-build-rag-index.js",
             "requirements.txt", "README.md", "GUIA_CUDA_Y_VERCEL.md", "_headers",
-            "yolov8n.pt", "yolov8n.onnx", "cloudflared.exe",
+            "yolov8n.pt", "cloudflared.exe",
         }
         # En Windows los nombres no distinguen mayúsculas: se compara en minúsculas
         nombres = {n.lower() for n in blocked_names}
         extensiones = (".bat", ".cmd", ".ps1", ".py", ".pt", ".onnx", ".exe")
-        if target.name.startswith(".") or target.name.lower() in nombres or target.suffix.lower() in extensiones or rel_parts & blocked_dirs:
+        if target.name.startswith(".") or target.name.lower() in nombres or (target.suffix.lower() in extensiones and target.name != "yolov8n.onnx") or rel_parts & blocked_dirs:
             raise HTTPException(status_code=403, detail="Acceso denegado")
         return FileResponse(target)
 
@@ -1422,6 +1467,8 @@ if __name__ == "__main__":
     _asegurar_herramientas_sistema()
     _iniciar_ollama_y_qwen()
     web_lista = _iniciar_web_local()
+    if web_lista:
+        WEB_LOCAL["base"] = f"http://127.0.0.1:{int(os.environ.get('PORT', '3000'))}"
     print(f"\nMotor IA: http://127.0.0.1:{port}", flush=True)
     print(f"Interfaz:  http://127.0.0.1:{int(os.environ.get('PORT', '3000')) if web_lista else port}", flush=True)
     print(f"Sesión del motor: {ENGINE_SESSION_ID}", flush=True)
@@ -1436,7 +1483,9 @@ if __name__ == "__main__":
     print("Deja esta ventana abierta mientras uses UrbanBuild. Ctrl+C detiene los servicios iniciados por este proceso.", flush=True)
     import threading
     threading.Thread(target=_flujo_tunel, args=(port,), daemon=True).start()  # túnel + Vercel, en segundo plano
-    _abrir_navegador(f"http://127.0.0.1:{int(os.environ.get('PORT', '3000')) if web_lista else port}")
+    print(f"Menú:      http://127.0.0.1:{port}/inicio", flush=True)
+    # El navegador se abre cuando el motor ya responde; si no, la página local saldría con error.
+    threading.Timer(2.0, _abrir_navegador, args=(f"http://127.0.0.1:{port}/inicio",)).start()
     try:
         uvicorn.run(app, host=host, port=port)
     finally:
