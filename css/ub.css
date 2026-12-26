@@ -390,3 +390,18 @@ html.mas-dark .caso-card em{color:#ffb3af}
 .ub-skel-oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @keyframes ubSkel{from{background-position:200% 0}to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.ub-skel{animation:none}}
+
+/* Lupa: el campo queda arriba y todos los resultados se desplazan juntos, con barra visible. */
+#search-modal{z-index:10000}
+#search-modal>div{display:flex;flex-direction:column;max-height:calc(100vh - 7rem);max-height:calc(100dvh - 7rem)}
+#search-modal>div>*{flex-shrink:0}
+#search-modal>div>#search-results{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:8px}
+#search-modal #search-results-list{max-height:none;overflow:visible}
+#search-results{scrollbar-width:none}
+#search-results::-webkit-scrollbar{display:none}
+#search-barra{display:none;position:absolute;right:5px;width:6px;border-radius:6px;background:#e5e7eb;pointer-events:none}
+#search-barra i{display:block;width:100%;border-radius:6px;background:#6b7280}
+@media (max-width:767px){
+  #search-modal{padding-top:12px}
+  #search-modal>div{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:16px}
+}

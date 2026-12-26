@@ -794,3 +794,30 @@
     location.assign('index.html?urbin=1');
   });
 })();
+
+/* Lupa: barra de desplazamiento siempre visible (los teléfonos esconden la del navegador). */
+(function () {
+  if (typeof document === 'undefined' || !window.MutationObserver) return;
+  var zona = document.getElementById('search-results');
+  if (!zona) return;
+  var barra = document.createElement('div');
+  barra.id = 'search-barra';
+  barra.setAttribute('aria-hidden', 'true');
+  barra.appendChild(document.createElement('i'));
+  zona.parentNode.appendChild(barra);
+  function pintar() {
+    var sobra = zona.scrollHeight - zona.clientHeight;
+    var hay = zona.clientHeight > 0 && sobra > 1;
+    barra.style.display = hay ? 'block' : 'none';
+    if (!hay) return;
+    barra.style.top = zona.offsetTop + 'px';
+    barra.style.height = zona.clientHeight + 'px';
+    var alto = Math.max(32, zona.clientHeight * zona.clientHeight / zona.scrollHeight);
+    barra.firstChild.style.height = alto + 'px';
+    barra.firstChild.style.translate = '0 ' + (zona.clientHeight - alto) * Math.min(1, zona.scrollTop / sobra) + 'px';
+  }
+  zona.addEventListener('scroll', pintar, { passive: true });
+  window.addEventListener('resize', pintar);
+  new MutationObserver(function () { window.requestAnimationFrame(pintar); })
+    .observe(document.getElementById('search-modal'), { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+})();
