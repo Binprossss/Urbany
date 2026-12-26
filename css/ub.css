@@ -392,6 +392,7 @@ html.mas-dark .caso-card em{color:#ffb3af}
 
 /* Acciones de los mensajes del chat */
 .ub-accs{display:flex;justify-content:flex-end;gap:4px;margin-top:8px}
-.ub-acc{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:inherit;font-size:13px;opacity:.65;cursor:pointer}
-.ub-acc:hover,.ub-acc:focus-visible{opacity:1;background:rgba(127,127,127,.18)}
+.ub-acc{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:#dc2626;font-size:14px;cursor:pointer}
+.ub-acc:hover,.ub-acc:focus-visible{background:#fee2e2}
+.ub-pregunta .ub-acc{background:#fff}
 .ub-pregunta{cursor:pointer}

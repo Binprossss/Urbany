@@ -1567,14 +1567,14 @@ function cambiarSeccionPrincipal(sec) {
             }
         }
         function ejecutarConsultaRapida(tipo) {
-            const lat = (selectedLat || 20.6766).toFixed(5);
-            const lng = (selectedLng || -103.3472).toFixed(5);
+            // Sin un punto marcado por la persona no se inventa una ubicación: se pregunta en general.
+            const punto = Number.isFinite(selectedLat) && Number.isFinite(selectedLng) ? ` en (${selectedLat.toFixed(5)}, ${selectedLng.toFixed(5)})` : '';
             const consultas = {
-                dictamen: `Genera el Dictamen Territorial Integral para las coordenadas (${lat}, ${lng}), incluyendo zonificación primaria, uso permitido y restricciones de construcción.`,
-                zonificacion: `¿Cuál es la zonificación secundaria y el Plan Parcial de Desarrollo Urbano (PPDU) vigente aplicable al predio en (${lat}, ${lng})?`,
-                coscus: `Calcula y detalla el Coeficiente de Ocupación del Suelo (COS), Coeficiente de Utilización del Suelo (CUS), área permeable y estacionamientos para (${lat}, ${lng}).`,
-                riesgos: `Consulta el Atlas de Riesgo del Municipio de Guadalajara e IMEPLAN para (${lat}, ${lng}): zonas de inundación, colectores y riesgos geológicos.`,
-                sare: `¿Qué giros comerciales de bajo y mediano impacto (Sistema de Apertura Rápida SARE Guadalajara) están permitidos para operar en (${lat}, ${lng})?`
+                dictamen: `Genera el Dictamen Territorial Integral de mi predio${punto}, con zonificación, uso permitido y restricciones de construcción.`,
+                zonificacion: `¿Cuál es la zonificación y el Plan Parcial (PPDU) que aplica a mi predio${punto}?`,
+                coscus: punto ? `Calcula y detalla el COS, el CUS, el área permeable y los estacionamientos para mi predio${punto}.` : '¿Qué es el COS y el CUS?',
+                riesgos: `Consulta el Atlas de Riesgo${punto}.`,
+                sare: punto ? `¿Qué giros comerciales SARE puedo operar en mi predio${punto}?` : '¿Qué es SARE?'
             };
             ejecutarEnvioConsulta(consultas[tipo] || consultas.dictamen, selectedLat, selectedLng);
         }

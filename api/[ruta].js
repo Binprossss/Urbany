@@ -53,15 +53,17 @@ rutas['ub-chat'] = async (req, res) => {
     // La memoria de la conversación la guarda el navegador y viaja en cada consulta (el servidor no guarda nada).
     const memoria = d.memoria && typeof d.memoria === 'object' && JSON.stringify(d.memoria).length < 4000 ? d.memoria : null;
     const base = await responderChat(cargarCorpus(), { pregunta, lat, lon, previa, memoria });
-    // El análisis de un punto del mapa exige CUDA: sin él no se contesta.
-    const esMapa = lat !== null && lon !== null && preguntaDePredio(pregunta);
+    // Dictamen, PPDU y el análisis de un punto del mapa exigen CUDA: sin él no se contestan.
+    const texto = pregunta.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const esDictamen = /\b(dictamen|ppdu|plan parcial)\b/.test(texto) && !/\b(que (es|son|significa\w*)|cuesta|costo)\b/.test(texto);
+    const esMapa = esDictamen || (lat !== null && lon !== null && preguntaDePredio(pregunta));
     // Si hay un motor local con LLM (Ollama/Qwen3 con CUDA) se redacta mejor; si no, se entrega la respuesta del motor de reglas.
     let out;
     try {
       out = await mejorarRespuesta(base, pregunta, { ip, exigirCuda: esMapa });
     } catch (e) {
       if (!esMapa || !e.cuda) throw e;
-      out = { respuesta_texto: 'CUDA no está conectado, así que no analizo puntos del mapa. Conecta el motor CUDA y vuelve a preguntar.', memoria, sin_cuda: true };
+      out = { respuesta_texto: 'CUDA no está conectado, así que no contesto sobre dictámenes, PPDU ni puntos del mapa. Conecta el motor CUDA y vuelve a preguntar.', memoria, sin_cuda: true };
     }
     return json(res, 200, out);
   } catch (e) {
