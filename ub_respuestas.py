@@ -7,6 +7,7 @@
 Las respuestas salen en texto plano: el proxy elimina asteriscos y emojis.
 """
 import math
+import os
 import re
 import unicodedata
 import zipfile
@@ -443,7 +444,7 @@ def _recordar(session_id: str, consulta: str) -> str:
 # Planes vigentes y tipos de uso de suelo de Guadalajara (mismos textos que lib/ub-normativa.js).
 USOS_SUELO = {"H1": "Habitacional 1", "H2": "Habitacional 2", "H3": "Habitacional 3", "H4": "Habitacional 4", "H5": "Habitacional 5", "CS1": "Comercio y Servicios de Impacto Mínimo", "CS2": "Comercio y Servicios de Impacto Bajo", "CS3": "Comercio y Servicios de Impacto Medio", "CS4": "Comercio y Servicios de Impacto Alto", "CS5": "Comercio y Servicios de Impacto Máximo", "I1": "Industrial de Impacto Mínimo", "I2": "Industrial de Impacto Bajo", "I3": "Industrial de Impacto Medio", "I4": "Industrial de Impacto Alto", "I5": "Industrial de Impacto Máximo", "E1": "Equipamiento de Impacto Mínimo", "E2": "Equipamiento de Impacto Bajo", "E3": "Equipamiento de Impacto Medio", "E4": "Equipamiento de Impacto Alto", "E5": "Equipamiento de Impacto Máximo", "EA": "Espacios Abiertos", "RIE": "Infraestructura de instalaciones especiales", "RIS": "Infraestructura de servicios públicos", "RIT": "Infraestructura de transportes", "ARN": "Aprovechamiento de Recursos Naturales", "ANP": "Área Natural Protegida", "PC": "Conservación", "PRH": "Protección de Recursos Hídricos"}
 LISTA_USOS = "En pocas palabras:\nEl listado municipal de Guadalajara tiene 28 tipos de uso de suelo.\n\nHabitacional:\n- H1: Habitacional 1\n- H2: Habitacional 2\n- H3: Habitacional 3\n- H4: Habitacional 4\n- H5: Habitacional 5\n\nComercio y servicios:\n- CS1: Comercio y Servicios de Impacto Mínimo\n- CS2: Comercio y Servicios de Impacto Bajo\n- CS3: Comercio y Servicios de Impacto Medio\n- CS4: Comercio y Servicios de Impacto Alto\n- CS5: Comercio y Servicios de Impacto Máximo\n\nIndustrial:\n- I1: Industrial de Impacto Mínimo\n- I2: Industrial de Impacto Bajo\n- I3: Industrial de Impacto Medio\n- I4: Industrial de Impacto Alto\n- I5: Industrial de Impacto Máximo\n\nEquipamiento:\n- E1: Equipamiento de Impacto Mínimo\n- E2: Equipamiento de Impacto Bajo\n- E3: Equipamiento de Impacto Medio\n- E4: Equipamiento de Impacto Alto\n- E5: Equipamiento de Impacto Máximo\n\nOtros:\n- EA: Espacios Abiertos\n- RIE: Infraestructura de instalaciones especiales\n- RIS: Infraestructura de servicios públicos\n- RIT: Infraestructura de transportes\n- ARN: Aprovechamiento de Recursos Naturales\n- ANP: Área Natural Protegida\n- PC: Conservación\n- PRH: Protección de Recursos Hídricos\n\nPara ver qué clave tiene un predio, consulta el mapa municipal: visorurbano.com/mapa"
-ESTADO_PLANES = "En pocas palabras:\nEn Guadalajara el Programa Municipal de Desarrollo Urbano se actualizó en 2026 y los planes parciales siguen vigentes sin cambios.\n\nPrograma Municipal de Desarrollo Urbano:\n- Aprobado el 30 de septiembre de 2026 (decreto D 53/18/26).\n- Publicado en la Gaceta Municipal el 20 de octubre de 2026.\n- Integra el Plan de Desarrollo Urbano de Centro de Población.\n\nPlanes parciales:\n- Publicados en la Gaceta Municipal el 5 de enero de 2018.\n- Sin actualizaciones ni modificaciones.\n\nNo tengo cargado el contenido de esos documentos, solo su estado.\n\nFundamento: oficio CGGIC/DOT/1396/2026 del 3 de diciembre de 2026, Dirección de Ordenamiento del Territorio."
+ESTADO_PLANES = "En pocas palabras:\nEn Guadalajara el Programa Municipal de Desarrollo Urbano se actualizó en 2026 y los planes parciales siguen vigentes sin cambios.\n\nPrograma Municipal de Desarrollo Urbano:\n- Aprobado el 30 de septiembre de 2026 (decreto D 53/18/26).\n- Publicado en la Gaceta Municipal el 20 de octubre de 2026.\n- Integra el Plan de Desarrollo Urbano de Centro de Población.\n\nPlanes parciales:\n- Publicados en la Gaceta Municipal el 5 de enero de 2018.\n- Sin actualizaciones ni modificaciones.\n\nNo tengo cargada la actualización de 2026 ni los planes parciales. Del Plan de Centro de Población solo tengo la versión 2017.\n\nFundamento: oficio CGGIC/DOT/1396/2026 del 3 de diciembre de 2026, Dirección de Ordenamiento del Territorio."
 MAPA_USOS = "Para ver qué clave tiene un predio, consulta el mapa municipal: visorurbano.com/mapa"
 
 
@@ -463,11 +464,78 @@ def respuesta_planes(pregunta: str) -> Optional[str]:
     return None
 
 
+# Contenido de los planes municipales (rag/planes.json), igual que respuestaContenidoPlan en lib/ub-normativa.js.
+PMD_ACTUAL = "Plan Municipal de Desarrollo y Gobernanza 2024-2027"
+PMD_ANTERIOR = "Plan Municipal de Desarrollo 2021-2024"
+PDUCP = "Plan de Desarrollo Urbano de Centro de Población 2017-2042"
+AVISO_PLAN = {
+    PMD_ANTERIOR: "Es el plan de la administración anterior; su periodo ya terminó.",
+    PDUCP: "Es la versión 2017. El 30 de septiembre de 2026 se aprobó una actualización del Programa Municipal de Desarrollo Urbano que no tengo cargada; confirma qué sigue vigente.",
+}
+EJES = ['En pocas palabras:\nEl plan 2024-2027 se apoya en tres pilares y se organiza en siete ejes.',
+      'Pilares:\n- Seguridad ciudadana.\n- Servicios y espacios públicos.\n- Política social y de cuidados.',
+      'Ejes:\n- Guadalajara próspera.\n- Guadalajara construyendo comunidad.\n- Guadalajara segura, justa y en paz.\n- Guadalajara funcional y con servicios de calidad.\n- Guadalajara ordenada y sustentable.\n- Guadalajara honesta y bien administrada.\n- Guadalajara te cuida.']
+DISTRITOS = ["Centro Metropolitano", "Minerva", "Huentitán", "Oblatos", "Olímpica", "Tetlán", "Cruz del Sur"]
+_PLANES: Dict[str, "Corpus"] = {}
+
+
+def _corpus_plan(doc: str) -> "Corpus":
+    """Un índice por plan: así los demás documentos no le quitan lugares a la búsqueda."""
+    if doc not in _PLANES:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rag", "planes.json"), encoding="utf-8") as f:
+            data = json.load(f)
+        propio = next(d["id"] for d in data["docs"] if d["title"] == doc)
+        _PLANES[doc] = Corpus(data["docs"], [c for c in data["chunks"] if c["d"] == propio])
+    return _PLANES[doc]
+
+
+def respuesta_plan(pregunta: str) -> Optional[str]:
+    t = norm(pregunta)
+    if re.search(r"plan(es)? parcial", t):
+        return None
+    if not re.search(r"centro de poblacion|quinto centenario|distritos? urbanos?|plan(es)? (municipal(es)? )?de desarrollo|plan de gobernanza|desarrollo y gobernanza|ejes? de desarrollo|pilares|vision 2042|plan 20(17|21|24)", t):
+        return None
+    if re.search(r"\b(zapopan|tlaquepaque|tonala|tlajomulco|el salto)\b", t):
+        return "Solo tengo cargados los planes municipales de Guadalajara."
+    if re.search(r"centro de poblacion|quinto centenario|distritos? urbanos?|plan 2017", t):
+        doc = PDUCP
+    else:
+        doc = PMD_ANTERIOR if re.search(r"2021|plan anterior", t) else PMD_ACTUAL
+
+    def cierre(lineas):
+        return "\n\n".join(x for x in [*lineas, AVISO_PLAN.get(doc), f"Fundamento: {doc}."] if x)
+
+    if doc == PMD_ACTUAL and re.search(r"\b(ejes?|pilares)\b", t):
+        return cierre(EJES)
+    if doc == PDUCP and "distrito" in t and re.search(r"\b(cuales|cuantos|lista|nombres?)\b", t):
+        return cierre(["En pocas palabras:\nGuadalajara se divide en 7 distritos urbanos.",
+                       "\n".join(f"- Distrito {i}: {n}" for i, n in enumerate(DISTRITOS, 1))])
+    asunto = re.sub(r"plan(es)? (municipal(es)? )?de desarrollo( urbano)?( y gobernanza)?( de centro de poblacion)?|centro de poblacion|quinto centenario|20\d\d( ?- ?20\d\d)?|plan anterior|vision", " ", t)
+    asunto = re.sub(r"\b(que|cual|cuales|como|dice|dicen|propone|plantea|sobre|acerca|segun|en|el|la|los|las|del|de|un|una|para|hay|es|son|guadalajara|municipio|municipal|plan)\b", " ", asunto)
+    asunto = " ".join(re.findall(r"[a-z0-9ñ]+", asunto))
+    if not asunto:
+        return cierre([f"En pocas palabras:\nTengo cargado el {doc}. Pregúntame por un tema concreto, por ejemplo movilidad, seguridad, agua o espacios públicos."])
+    hallazgos = _corpus_plan(doc).buscar(asunto, top_k=3)
+    if not hallazgos:
+        return f"No encontré eso en el {doc}, así que no lo contesto."
+    claves = tokens(asunto)
+    lineas = []
+    for h in hallazgos:
+        texto = limpiar(h.get("texto") or h.get("t"))
+        frases = re.split(r"(?<=[.;]) ", texto)
+        i = max(range(len(frases)), key=lambda n: sum(k in tokens(frases[n]) for k in claves))
+        corte = " ".join(frases[i:])
+        if len(corte) > 300:
+            corte = corte[:300].rsplit(" ", 1)[0] + "..."
+        lineas.append(f'- Pág. {h.get("pagina") or h.get("p")}: "{corte}"')
+    return cierre(["Qué dice el plan:\n" + "\n".join(lineas)])
+
+
 def responder_chat(corpus: Corpus, pregunta: str, lat: Any = None, lon: Any = None,
                    session_id: str = "default", gis: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     pregunta = limpiar(pregunta) or "Consulta normativa y de movilidad"
     efectiva = _recordar(session_id, pregunta)
-    planes = respuesta_planes(pregunta)
+    planes = respuesta_planes(pregunta) or respuesta_plan(pregunta)
     if planes:
         return {"respuesta_texto": planes, "datos_normativos": {"status": "conversacion"}}
     gis = gis or {}

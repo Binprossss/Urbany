@@ -26,3 +26,13 @@ test('no se mete en otras preguntas', async () => {
     assert.doesNotMatch(await responder(q), /decreto D 53|28 tipos|es la clave de uso/);
   }
 });
+
+test('contenido de los planes municipales', async () => {
+  assert.match(await responder('¿Cuáles son los ejes del plan municipal de desarrollo?'), /Guadalajara te cuida/);
+  assert.match(await responder('¿Cuáles son los distritos urbanos?'), /Distrito 7: Cruz del Sur/);
+  const movilidad = await responder('¿Qué dice el plan municipal de desarrollo sobre movilidad?');
+  assert.match(movilidad, /Pág\. \d+/);
+  assert.match(movilidad, /2024-2027/);
+  assert.match(await responder('¿Qué dice el plan 2021-2024 sobre seguridad?'), /ya terminó/);
+  assert.match(await responder('¿Qué dice el plan de centro de población sobre áreas verdes?'), /versión 2017/);
+});

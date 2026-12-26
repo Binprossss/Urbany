@@ -104,6 +104,31 @@ function vaciar(doc, out, estado) {
   estado.nuevo = false;
 }
 
+// Planes municipales (textos/*.txt, una página por salto \f). Van en un índice aparte para no mezclarse con la norma.
+function construirPlanes() {
+  const dir = path.join(__dirname, 'textos');
+  const titulos = {
+    'plan-centro-de-poblacion-2017.txt': 'Plan de Desarrollo Urbano de Centro de Población 2017-2042',
+    'plan-municipal-2021-2024.txt': 'Plan Municipal de Desarrollo 2021-2024',
+    'plan-municipal-2024-2027.txt': 'Plan Municipal de Desarrollo y Gobernanza 2024-2027',
+  };
+  const docs = [];
+  const chunks = [];
+  for (const [f, title] of Object.entries(titulos)) {
+    const id = docs.length;
+    docs.push({ id, file: 'textos/' + f, title });
+    const pages = sinRepetidos(fs.readFileSync(path.join(dir, f), 'utf8').split('\f'));
+    const estado = { buf: '', pagina: 1, encabezado: '', art: '', nuevo: false };
+    const local = [];
+    pages.forEach((txt, n) => trocear(parrafos(txt), n + 1, id, local, estado));
+    if (estado.buf) vaciar(id, local, estado);
+    // los artículos que citan son de otras leyes: la referencia del plan es la página
+    local.forEach((c) => { c.i = chunks.length; c.ref = ''; chunks.push(c); });
+  }
+  fs.writeFileSync(path.join(OUT_DIR, 'planes.json'), JSON.stringify({ v: 1, docs, chunks }));
+  console.log('rag/planes.json listo:', chunks.length, 'fragmentos');
+}
+
 return (async () => {
   const docs = [];
   const chunks = [];
@@ -123,6 +148,7 @@ return (async () => {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   fs.writeFileSync(path.join(OUT_DIR, 'index.json'), JSON.stringify({ v: 1, built: new Date().toISOString(), docs, chunks }));
   console.log('rag/index.json listo:', chunks.length, 'fragmentos');
+  construirPlanes();
 })();
 }
 
