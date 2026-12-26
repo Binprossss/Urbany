@@ -457,7 +457,7 @@
       ['fa-list-ol', 'Priorización de obra pública', 'Para ordenar tus obras, dime cuáles son, dónde están y a quién afectan (escuela, clínica, transporte).', '1772852331753-fc11e83a7288']
     ];
     var cards = uses.map(function (u) {
-      return '<button type="button" class="caso-card" data-caso="' + esc(u[1]) + '" data-pide="' + esc(u[2]) + '"><img src="https://images.unsplash.com/photo-' + u[3] + '?q=60&w=360&h=220&fit=crop&auto=format" alt="" width="360" height="220" loading="lazy" decoding="async"><strong>' + esc(u[1]) + '</strong><em>Preguntar a URBIN <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></em></button>';
+      return '<button type="button" class="caso-card" data-caso="' + esc(u[1]) + '" data-pide="' + esc(u[2]) + '"><img src="https://images.unsplash.com/photo-' + u[3] + '?q=60&w=640&h=420&fit=crop&auto=format" alt="" width="640" height="420" loading="lazy" decoding="async"><strong>' + esc(u[1]) + '</strong><em>Preguntar a URBIN <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></em></button>';
     }).join('');
     var casos = el('section', { id: 'casos-uso', class: 'ub-section hik-section', 'aria-label': 'Casos de uso' },
       '<div class="hik-wrap"><div class="text-center mb-6"><h2 class="text-3xl font-extrabold uppercase tracking-wider mb-2">Casos de uso</h2><div class="w-12 h-1 bg-hikred mx-auto mb-4"></div><p class="text-gray-500 text-sm">Elige un caso y URBIN te pide los datos que necesita.</p></div><div class="caso-grid">' + cards + '</div></div>');
