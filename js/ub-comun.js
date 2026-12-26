@@ -450,13 +450,14 @@
     var faq = document.getElementById('faq');
     if (!faq || document.getElementById('casos-uso')) return !!document.getElementById('casos-uso');
     var uses = [
-      ['fa-person-walking', 'Cruces peatonales seguros', 'Para revisar tu cruce, cuéntame: ¿cuántos carriles tiene la calle, qué hay cerca (escuela, clínica, parada) y si tiene semáforo?'],
-      ['fa-bicycle', 'Ciclovías y movilidad activa', 'Para tu ciclovía, cuéntame: ¿qué ancho tiene la calle, si hay estacionamiento y entre qué puntos iría?'],
-      ['fa-map-location-dot', 'Usos de suelo y zonificación', 'Marca tu predio en el mapa (en teléfono, pestaña del mapa) y dime qué quieres construir y cuántos m² tiene.'],
-      ['fa-list-ol', 'Priorización de obra pública', 'Para ordenar tus obras, dime cuáles son, dónde están y a quién afectan (escuela, clínica, transporte).']
+      // [icono, título, pregunta, foto de Unsplash]
+      ['fa-person-walking', 'Cruces peatonales seguros', 'Para revisar tu cruce, cuéntame: ¿cuántos carriles tiene la calle, qué hay cerca (escuela, clínica, parada) y si tiene semáforo?', '1608487583634-0f31766e4cb1'],
+      ['fa-bicycle', 'Ciclovías y movilidad activa', 'Para tu ciclovía, cuéntame: ¿qué ancho tiene la calle, si hay estacionamiento y entre qué puntos iría?', '1485381771061-e2cbd5317d9c'],
+      ['fa-map-location-dot', 'Usos de suelo y zonificación', 'Marca tu predio en el mapa (en teléfono, pestaña del mapa) y dime qué quieres construir y cuántos m² tiene.', '1682957205821-413f996c0e87'],
+      ['fa-list-ol', 'Priorización de obra pública', 'Para ordenar tus obras, dime cuáles son, dónde están y a quién afectan (escuela, clínica, transporte).', '1772852331753-fc11e83a7288']
     ];
     var cards = uses.map(function (u) {
-      return '<button type="button" class="caso-card" data-caso="' + esc(u[1]) + '" data-pide="' + esc(u[2]) + '"><i class="fa-solid ' + u[0] + '" aria-hidden="true"></i><strong>' + esc(u[1]) + '</strong><em>Preguntar a URBIN <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></em></button>';
+      return '<button type="button" class="caso-card" data-caso="' + esc(u[1]) + '" data-pide="' + esc(u[2]) + '"><img src="https://images.unsplash.com/photo-' + u[3] + '?q=60&w=360&h=220&fit=crop&auto=format" alt="" width="360" height="220" loading="lazy" decoding="async"><strong>' + esc(u[1]) + '</strong><em>Preguntar a URBIN <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></em></button>';
     }).join('');
     var casos = el('section', { id: 'casos-uso', class: 'ub-section hik-section', 'aria-label': 'Casos de uso' },
       '<div class="hik-wrap"><div class="text-center mb-6"><h2 class="text-3xl font-extrabold uppercase tracking-wider mb-2">Casos de uso</h2><div class="w-12 h-1 bg-hikred mx-auto mb-4"></div><p class="text-gray-500 text-sm">Elige un caso y URBIN te pide los datos que necesita.</p></div><div class="caso-grid">' + cards + '</div></div>');
