@@ -713,11 +713,12 @@ test('la compilación puede leer la configuración de Tailwind de cada página q
   const decir = async (pregunta) => (await responderChat(cargarCorpus(), { pregunta })).respuesta_texto;
 
   test('preguntas vagas o ajenas no se contestan con "lo más cercano"', async () => {
-    for (const q of ['háblame de eso', 'que opinas de la ciudad', '¿Quién gobierna Jalisco?', 'necesito ayuda', 'Atlas de riesgo']) {
+    for (const q of ['háblame de eso', 'que opinas de la ciudad', '¿Quién gobierna Jalisco?', 'necesito ayuda']) {
       assert.match(await decir(q), /No tengo eso cargado/, q);
     }
   });
   test('SARE, CUS, mapa y video tienen respuesta concreta', async () => {
+    assert.match(await decir('Consulta el Atlas de Riesgo.'), /No tengo cargado el Atlas/);
     assert.match(await decir('¿Qué es SARE?'), /Apertura Rápida/);
     assert.match(await decir('cuál es el CUS'), /CUS \(Coeficiente/);
     assert.match(await decir('¿Cómo funciona el mapa?'), /CUDA/);
