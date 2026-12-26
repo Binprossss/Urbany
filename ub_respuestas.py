@@ -463,6 +463,13 @@ def responder_chat(corpus: Corpus, pregunta: str, lat: Any = None, lon: Any = No
     hacer: List[str] = []
     detalle: List[str] = []
 
+    concreta = re.search(r"\b(art(iculo|\.)? *\d+|licencia|permiso|construir|construccion|obra|uso de suelo|reglamento|codigo urbano|ley de|cos|cus|sare)\b", norm(pregunta))
+    if not es_predio and not temas and not concreta:
+        return {
+            "respuesta_texto": "No tengo eso cargado, así que no lo contesto. Pregúntame algo concreto sobre COS, CUS, SARE, uso de suelo, el mapa, el video, banquetas, rampas, estacionamiento o movilidad.",
+            "datos_normativos": {"status": "sin_fundamento"},
+        }
+
     if es_predio:
         if gis_con_datos:
             corto.append("Ya consulté la zonificación de tu punto en los visores públicos; abajo está el dato exacto.")

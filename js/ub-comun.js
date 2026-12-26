@@ -98,6 +98,12 @@
       while (shown < target) { words[shown].classList.add('on'); shown++; }
       words[shown - 1].after(caret);
       if (opts.onTick) opts.onTick();
+      if (opts.detenido && opts.detenido()) {
+        words.slice(shown).forEach(function (w) { w.remove(); });
+        if (caret.parentNode) caret.parentNode.removeChild(caret);
+        if (opts.onDone) opts.onDone(true);
+        return;
+      }
       if (shown < words.length) { root.requestAnimationFrame(step); return; }
       caret.classList.add('end');
       setTimeout(function () { if (caret.parentNode) caret.parentNode.removeChild(caret); }, 600);
@@ -169,6 +175,24 @@
     s.msgs.push({ r: rol === 'user' ? 'user' : 'assistant', t: texto.slice(0, MAX_TXT) });
     if (s.msgs.length > MAX_MSGS) s.msgs = s.msgs.slice(-MAX_MSGS);
     guardarAlmacen(a);
+  }
+  /** Borra del historial un mensaje de la persona y todo lo posterior (para corregirlo). `saltar`: repetidos más nuevos. */
+  function recortar(texto, saltar) {
+    var n = nivelElegido(); if (!n) return;
+    var a = almacen(), s = a[n]; if (!s || !s.msgs) return;
+    var t = String(texto).trim().slice(0, MAX_TXT), k = saltar || 0;
+    for (var i = s.msgs.length - 1; i >= 0; i--) {
+      if (s.msgs[i].r !== 'user' || s.msgs[i].t !== t) continue;
+      if (k-- > 0) continue;
+      s.msgs = s.msgs.slice(0, i); guardarAlmacen(a); programarSubida(n); return;
+    }
+  }
+  /** Sustituye la última respuesta guardada por lo que alcanzó a verse antes de detenerla. */
+  function reemplazarUltima(texto) {
+    var n = nivelElegido(); if (!n) return;
+    var a = almacen(), s = a[n], u = s && s.msgs && s.msgs[s.msgs.length - 1];
+    if (!u || u.r !== 'assistant') return;
+    u.t = String(texto).trim().slice(0, MAX_TXT) || 'Respuesta detenida.'; guardarAlmacen(a); programarSubida(n);
   }
   /* ---- Respaldo en la nube (MongoDB Atlas) ----
      Opcional: si /api/ub-memoria dice que no está configurada, todo sigue solo en este navegador.
@@ -292,7 +316,7 @@
     return p.join('\n');
   }
 
-  root.UrbinMem = { get: get, set: set, reset: reset, registrar: registrar, mensajes: mensajes, traer: traer, nivelElegido: nivelElegido, elegirNivel: elegirNivel, chips: chips, mostrarChips: mostrarChips, fuentes: fuentes };
+  root.UrbinMem = { recortar: recortar, reemplazarUltima: reemplazarUltima, get: get, set: set, reset: reset, registrar: registrar, mensajes: mensajes, traer: traer, nivelElegido: nivelElegido, elegirNivel: elegirNivel, chips: chips, mostrarChips: mostrarChips, fuentes: fuentes };
 })(window);
 
 

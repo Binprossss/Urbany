@@ -148,7 +148,7 @@ test('la memoria que llega del navegador se sanea', () => {
 
 test('sin coincidencias ofrece temas en vez de un error', async () => {
   const [r] = await hablar(['asdf qwerty']);
-  assert.match(r.respuesta_texto, /elige un tema/);
+  assert.match(r.respuesta_texto, /No tengo eso cargado/);
   assert.strictEqual(r.sugerencias.length, 4);
 });
 
@@ -705,4 +705,34 @@ test('la compilación puede leer la configuración de Tailwind de cada página q
     assert.ok(bloque); require('vm').runInNewContext(bloque[1], caja); assert.ok(caja.tailwind.config.theme);
   }
 });
+}
+
+{
+  const test = require('node:test'); const assert = require('node:assert/strict');
+  const { cargarCorpus, responderChat } = require('../lib/ub-normativa');
+  const { llm } = require('../lib/ub-servidor');
+  const decir = async (pregunta) => (await responderChat(cargarCorpus(), { pregunta })).respuesta_texto;
+
+  test('preguntas vagas o ajenas no se contestan con "lo más cercano"', async () => {
+    for (const q of ['háblame de eso', 'que opinas de la ciudad', '¿Quién gobierna Jalisco?', 'necesito ayuda']) {
+      assert.match(await decir(q), /No tengo eso cargado/, q);
+    }
+  });
+  test('SARE, CUS, mapa y video tienen respuesta concreta', async () => {
+    assert.match(await decir('Consulta el Atlas de Riesgo.'), /No tengo cargado el Atlas/);
+    assert.match(await decir('¿Qué es SARE?'), /Apertura Rápida/);
+    assert.match(await decir('cuál es el CUS'), /CUS \(Coeficiente/);
+    assert.match(await decir('¿Cómo funciona el mapa?'), /CUDA/);
+    assert.match(await decir('¿Cómo procesas el video?'), /CUDA/);
+  });
+  test('un punto del mapa sin CUDA no se analiza', async () => {
+    const prev = [process.env.URBIN_API_BASE_URL, process.env.URBIN_LLM_URL];
+    delete process.env.URBIN_API_BASE_URL; delete process.env.URBIN_LLM_URL;
+    try {
+      await assert.rejects(llm.mejorarRespuesta({ respuesta_texto: 'x'.repeat(80) }, 'q', { exigirCuda: true }), (e) => e.cuda === true);
+    } finally {
+      if (prev[0]) process.env.URBIN_API_BASE_URL = prev[0];
+      if (prev[1]) process.env.URBIN_LLM_URL = prev[1];
+    }
+  });
 }

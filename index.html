@@ -743,7 +743,10 @@
               <button type="button" onclick="toggleVozDictado()" class="text-slate-400 hover:text-slate-600 p-2 text-sm" title="Dictado por voz" aria-label="Dictado por voz">
                 <i class="fa-solid fa-microphone" aria-hidden="true"></i>
               </button>
-              <button type="submit" class="bg-red-600 hover:bg-red-700 text-white rounded-lg w-9 h-9 flex items-center justify-center shrink-0 transition shadow" aria-label="Enviar mensaje">
+              <button type="button" id="chat-stop" onclick="detenerRespuestaUrbin()" class="hidden bg-slate-800 hover:bg-slate-900 text-white rounded-lg w-9 h-9 flex items-center justify-center shrink-0 transition shadow" aria-label="Detener respuesta" title="Detener respuesta">
+                <i class="fa-solid fa-stop text-xs" aria-hidden="true"></i>
+              </button>
+              <button type="submit" id="chat-send" class="bg-red-600 hover:bg-red-700 text-white rounded-lg w-9 h-9 flex items-center justify-center shrink-0 transition shadow" aria-label="Enviar mensaje">
                 <i class="fa-solid fa-paper-plane text-xs" aria-hidden="true"></i>
               </button>
             </form>
