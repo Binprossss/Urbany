@@ -224,6 +224,7 @@ const heroSlides = [
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
                 document.documentElement.classList.add('urbin-open');
+                setTimeout(() => { if (window.pedirNivelUrbin && !modal.classList.contains('hidden')) window.pedirNivelUrbin(); }, 200);
                 setTimeout(() => {
                     if (!mapOlmos) { mapInitialized = !!initMapOlmos(); }
                     else { mapOlmos.invalidateSize(); }
@@ -1826,9 +1827,10 @@ function cambiarSeccionPrincipal(sec) {
         const loadingTextOlmos = document.getElementById('loading-text');
         const bienvenidaChatHTML = chatHistoryOlmos ? chatHistoryOlmos.innerHTML : '';
         // Al empezar, una alerta obliga a elegir cómo quiere las respuestas (simple o técnico); sin elegir no se abre el chat.
-        let pidiendoNivel = null;
+        // Se pregunta en cada visita (al recargar también); dentro de la misma visita no se repite.
+        let pidiendoNivel = null, nivelPreguntado = false;
         function pedirNivel() {
-            if (!window.UrbinMem || UrbinMem.nivelElegido()) return Promise.resolve();
+            if (!window.UrbinMem || (nivelPreguntado && UrbinMem.nivelElegido())) return Promise.resolve();
             if (pidiendoNivel) return pidiendoNivel;
             pidiendoNivel = new Promise((resolve) => {
                 const previo = document.activeElement;
@@ -1852,6 +1854,7 @@ function cambiarSeccionPrincipal(sec) {
                 const desborde = document.body.style.overflow;
                 const cerrar = (n) => {
                     UrbinMem.elegirNivel(n);
+                    nivelPreguntado = true;
                     document.dispatchEvent(new Event('urbin-nivel'));
                     ov.remove(); document.body.style.overflow = desborde;
                     pidiendoNivel = null;
