@@ -592,7 +592,10 @@ async def chat_endpoint(request: Request):
     try:
         lat, lon = data.get("lat"), data.get("lon")
         gis = {}
-        if lat not in (None, "") and lon not in (None, "") and respuestas.pregunta_de_predio(pregunta):
+        es_mapa = lat not in (None, "") and lon not in (None, "") and respuestas.pregunta_de_predio(pregunta)
+        if es_mapa and not CUDA_AVAILABLE:
+            return {"respuesta_texto": "CUDA no está conectado, así que no analizo puntos del mapa. Conecta el motor CUDA y vuelve a preguntar.", "sin_cuda": True}
+        if es_mapa:
             loop = asyncio.get_running_loop()
             gis = await loop.run_in_executor(None, respuestas.consultar_gis, lat, lon)
         return respuestas.responder_chat(corpus, pregunta, lat, lon, session_id, gis)

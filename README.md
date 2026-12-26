@@ -18,7 +18,7 @@ Sitio de movilidad y normativa urbana. Detecta vehículos y personas en el naveg
 | `lib/ub-servidor.js` | HTTP y límites, MongoDB Atlas y conexión con el LLM |
 | `lib/ub-normativa.js` | Conversación de URBIN y motor de búsqueda normativa |
 | `pdf/`, `rag/` | PDFs normativos y su índice de búsqueda |
-| `vendor/`, `yolov8n.onnx` | Motor y modelo de detección que corren en el navegador |
+| `vendor/`, `yolov8n.onnx` | Modelo de detección (lo usa el motor local con CUDA) |
 | `ub-build.js` | Compilación: índice, copia a `public/` y minificado |
 | `ub-server.js` | Servidor de vista local |
 | `ub_*.py`, `iniciar_con_cuda.bat`, `herramientas/` | Motor local opcional (GPU y Qwen) |
@@ -44,7 +44,8 @@ El sitio funciona completo en Vercel, sin motor externo ni variables obligatoria
 
 El índice `rag/` no se publica: las funciones usan su propia copia.
 
-- **En el navegador:** detección en imágenes, video y cámara. La imagen no sale del equipo. La primera vez se descargan el motor (unos 11 MB) y el modelo (unos 13 MB).
+- **Video, imágenes y cámara:** solo con el motor CUDA conectado directamente (el sitio abierto desde `ub_cuda_ai_service.py` en una computadora con GPU NVIDIA). Sin él no se procesan. En Vercel tampoco se analizan puntos del mapa si no hay motor CUDA conectado en el panel.
+- **Chat:** copiar respuestas, editar un mensaje y detener la respuesta. Las preguntas vagas o ajenas a lo cargado no se contestan.
 - **En Vercel:** chat normativo, zonificación (IMEPLAN y Guadalajara), análisis de aforo, lectura de documentos y Excel.
 
 ### Límite de solicitudes

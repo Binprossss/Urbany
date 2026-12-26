@@ -2188,6 +2188,12 @@ function cambiarSeccionPrincipal(sec) {
                 const textContainer = document.createElement('div');
                 textContainer.textContent = content;
                 bubble.appendChild(textContainer);
+                div.dataset.pregunta = content;
+                const memoriaAntes = window.UrbinMem && !opts.restaurar ? UrbinMem.get() : null;
+                if (memoriaAntes) div.dataset.mem = JSON.stringify(memoriaAntes);
+                const acciones = document.createElement('div');
+                acciones.className = 'ub-accs';
+                acciones.append(botonCopiar(() => content), botonAccion('fa-pen', 'Editar', () => editarMensaje(div, content)));
                 if (userFile) {
                     const isImg = userFile.type.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif|bmp)$/i.test(userFile.name);
                     if (isImg) {
@@ -2203,6 +2209,7 @@ function cambiarSeccionPrincipal(sec) {
                         bubble.appendChild(badge);
                     }
                 }
+                bubble.appendChild(acciones);
             } else {
                 avatar.className = 'w-8 h-8 rounded-full bg-gradient-to-tr from-red-600 to-rose-500 flex items-center justify-center text-white shrink-0 text-xs shadow';
                 avatar.innerHTML = '<i class="fa-solid fa-robot"></i>';
@@ -2275,6 +2282,10 @@ function cambiarSeccionPrincipal(sec) {
                     }
                     bubble.appendChild(actions);
                 }
+                const accs = document.createElement('div');
+                accs.className = 'ub-accs';
+                accs.appendChild(botonCopiar(() => (answer.innerText || answer.textContent || '').trim()));
+                bubble.appendChild(accs);
             }
             div.append(avatar, bubble);
             chatHistoryOlmos.appendChild(div);
@@ -2297,7 +2308,18 @@ function cambiarSeccionPrincipal(sec) {
                         ejecutarEnvioConsulta(t, selectedLat, selectedLng);
                     }));
                 };
-                if (textoIA) UrbinFX.reveal(textoIA, { onTick: abajo, onDone: () => { mostrarSugs(); abajo(); soltar(); } }); else soltar();
+                if (textoIA) {
+                    pararEscritura = false; escrituraActiva = true; pintarDetener();
+                    UrbinFX.reveal(textoIA, {
+                        onTick: abajo,
+                        detenido: () => pararEscritura,
+                        onDone: (detenida) => {
+                            escrituraActiva = false; pintarDetener(); soltar();
+                            if (detenida) { if (window.UrbinMem && !opts.noGuardar) UrbinMem.reemplazarUltima(textoIA.innerText); return; }
+                            mostrarSugs(); abajo();
+                        }
+                    });
+                } else soltar();
             }
         }
 
@@ -2634,6 +2656,8 @@ function cambiarSeccionPrincipal(sec) {
 
 /* ===== app4.js ===== */
 async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
+            if (isApiBusy) return;
+            detenerEscritura();
     if (window.pedirNivelUrbin) await pedirNivelUrbin();
             const archivoAEnviar = currentFile;
             let esDoc = false;
@@ -2659,26 +2683,17 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
             appendMessage('user', mensajeUsuario, null, archivoAEnviar);
             loadingIndicatorOlmos.classList.remove('hidden');
             isApiBusy = true;
+            const controller = new AbortController();
+            envioActual = controller;
+            pintarDetener();
             try {
-                let url, options, local = null;
-                if (archivoAEnviar && esMedia && !esDoc) {
-                    // La detección corre en el navegador (onnxruntime-web): no depende de ningún servidor de IA.
-                    if (!window.URBIN_DET) throw new Error('El motor de detección no se cargó. Recarga la página.');
-                    const esVideoLocal = archivoAEnviar.type.startsWith('video/') || /\.(mp4|avi|mov|webm|mkv)$/i.test(archivoAEnviar.name);
-                    const avance = (t) => { loadingTextOlmos.textContent = t; };
-                    local = esVideoLocal ? await URBIN_DET.analizarVideo(archivoAEnviar, avance) : await URBIN_DET.analizarImagen(archivoAEnviar, avance);
-                    loadingTextOlmos.textContent = 'Redactando el análisis con URBIN...';
-                    url = `${API_BASE}/ub-analizar`;
-                    options = {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            tipo: esVideoLocal ? 'video' : 'imagen', conteo: local.conteo, nombre: archivoAEnviar.name,
-                            duracion: local.duracion || 0, muestras: local.muestras || 0, promedio: local.promedio || null,
-                            dispositivo: 'el navegador (WebAssembly)', pregunta: mensajeUsuario
-                        })
-                    };
-                } else if (archivoAEnviar) {
+                let url, options;
+                if (archivoAEnviar && esMedia && !esDoc && !(await cudaDirecto())) {
+                    if (!controller.signal.aborted) appendMessage('assistant', AVISO_CUDA_VISION, null, null, { noGuardar: true });
+                    return;
+                }
+                if (controller.signal.aborted) return;
+                if (archivoAEnviar) {
                     if (esDoc) {
                         loadingTextOlmos.textContent = "Analizando documento oficial y marco normativo con el API de OLMOS...";
                     } else if (archivoAEnviar.type.startsWith('video/') || /\.(mp4|avi|mov|webm|mkv)$/i.test(archivoAEnviar.name)) {
@@ -2708,7 +2723,6 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
                         body: JSON.stringify({ pregunta: (window.__urbinCaso ? window.__urbinCaso + ': ' : '') + mensajeUsuario, usar_vector_store: true, session_id: sessionId, lat, lon, previa: window.__urbinPrevia || '', memoria: window.UrbinMem ? UrbinMem.get() : null })
                     };
                 }
-                const controller = new AbortController();
                 const timeoutId = setTimeout(() => controller.abort(), 240000);
                 options.signal = controller.signal;
                 let response;
@@ -2739,18 +2753,20 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
                 if (!response.ok) {
                     throw new Error(data.detail || data.error || data.message || `Error del servidor HTTP ${response.status}`);
                 }
+                if (controller.signal.aborted) return;
                 if (!archivoAEnviar) window.__urbinPrevia = mensajeUsuario;
                 if (window.UrbinMem && data.memoria) UrbinMem.set(data.memoria);
                 appendMessage('assistant', data.respuesta_texto || data.respuesta || data.mensaje || data.texto || 'Análisis completado exitosamente.', {
-                    media_base64: local ? local.dataUrl : (data.media_base64 || data.imagen_base64 || data.image_base64 || data.image || data.annotated_image),
-                    media_type: local ? 'image' : (data.media_type || (esDoc ? 'document' : 'image')),
-                    grafico_base64: local ? local.grafico : (data.grafico_base64 || data.grafica_base64),
+                    media_base64: data.media_base64 || data.imagen_base64 || data.image_base64 || data.image || data.annotated_image,
+                    media_type: data.media_type || (esDoc ? 'document' : 'image'),
+                    grafico_base64: data.grafico_base64 || data.grafica_base64,
                     conteo: data.conteo || data.counts || data.detecciones || data.detections,
                     contexto_gis: data.contexto_gis,
                     datos_normativos: data.datos_normativos,
                     sugerencias: data.sugerencias
                 });
             } catch (err) {
+                if (controller.detenidoPorUsuario) return;
                 console.error("Error al consultar API / procesar imagen:", err);
                 const tecnico = /onnx|wasm|session|tensor|ort\b|memory|out of bounds|webassembly|abort/i.test(String(err && err.message));
                 const message = err.name === 'AbortError'
@@ -2760,9 +2776,14 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
                     : `No se pudo procesar la solicitud: ${err.message || 'Error de conexion.'}\n\nIntenta de nuevo en unos segundos.`;
                 appendMessage('assistant', message, null, null, { noGuardar: true });
             } finally {
-                isApiBusy = false;
-                loadingIndicatorOlmos.classList.add('hidden');
-                limpiarArchivoSeleccionado();
+                // Si se detuvo y ya salió otra consulta, esta no debe tocar el estado de la nueva.
+                if (envioActual === controller) {
+                    envioActual = null;
+                    isApiBusy = false;
+                    loadingIndicatorOlmos.classList.add('hidden');
+                    limpiarArchivoSeleccionado();
+                    pintarDetener();
+                }
             }
         }
         if(chatFormOlmos) {
@@ -2799,6 +2820,79 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
         let isProcessingFrame = false;
         let previousBlobUrl = null;
         let isApiBusy = false;
+        let envioActual = null;       // AbortController de la consulta en curso
+        let escrituraActiva = false;  // la respuesta se está escribiendo en pantalla
+        let pararEscritura = false;
+        const AVISO_CUDA_VISION = 'CUDA no está conectado, así que no proceso video, imágenes ni cámara. Abre el sitio desde tu computadora con el motor CUDA encendido.';
+        /** Solo cuenta el motor conectado directamente: el sitio servido por el motor local con GPU NVIDIA. */
+        async function cudaDirecto() {
+            try {
+                const r = await fetch(`${API_BASE}/ub-health`, { cache: 'no-store' });
+                const j = await r.json();
+                return r.ok && j.cuda_available === true;
+            } catch (_) { return false; }
+        }
+        function pintarDetener() {
+            const parar = document.getElementById('chat-stop');
+            const enviar = document.getElementById('chat-send');
+            const activo = isApiBusy || escrituraActiva;
+            if (parar) parar.classList.toggle('hidden', !activo);
+            if (enviar) enviar.classList.toggle('hidden', activo);
+        }
+        function detenerEscritura() { if (escrituraActiva) pararEscritura = true; }
+        /** Detiene la consulta o la escritura en curso sin añadir ninguna respuesta. */
+        function detenerRespuesta() {
+            if (envioActual) {
+                envioActual.detenidoPorUsuario = true;
+                envioActual.abort();
+                envioActual = null;
+                isApiBusy = false;
+                loadingIndicatorOlmos.classList.add('hidden');
+                limpiarArchivoSeleccionado();
+            }
+            detenerEscritura();
+            pintarDetener();
+        }
+        window.detenerRespuestaUrbin = detenerRespuesta;
+        function copiarTexto(texto) {
+            if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(texto);
+            return new Promise((ok, mal) => {
+                const t = document.createElement('textarea');
+                t.value = texto; t.style.position = 'fixed'; t.style.opacity = '0';
+                document.body.appendChild(t); t.select();
+                const hecho = document.execCommand('copy'); t.remove();
+                if (hecho) ok(); else mal(new Error('sin permiso'));
+            });
+        }
+        function botonAccion(icono, etiqueta, alPulsar) {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'ub-acc';
+            b.innerHTML = `<i class="fa-solid ${icono}" aria-hidden="true"></i> <span>${etiqueta}</span>`;
+            b.addEventListener('click', () => alPulsar(b.querySelector('span')));
+            return b;
+        }
+        function botonCopiar(leer) {
+            return botonAccion('fa-copy', 'Copiar', (rotulo) => {
+                copiarTexto(leer()).then(() => { rotulo.textContent = 'Copiado'; }, () => { rotulo.textContent = 'No se pudo copiar'; })
+                    .finally(() => setTimeout(() => { rotulo.textContent = 'Copiar'; }, 1500));
+            });
+        }
+        /** Detiene la respuesta, quita ese mensaje y lo posterior y devuelve el texto a la caja para corregirlo. No envía nada. */
+        function editarMensaje(fila, texto) {
+            detenerRespuesta();
+            const despues = [];
+            for (let n = fila.nextElementSibling; n; n = n.nextElementSibling) despues.push(n);
+            const repetidos = despues.filter(n => n.dataset.pregunta === texto).length;
+            if (window.UrbinMem) {
+                UrbinMem.recortar(texto, repetidos);
+                if (fila.dataset.mem) UrbinMem.set(JSON.parse(fila.dataset.mem));
+                const previa = UrbinMem.mensajes().filter(m => m.r === 'user').pop();
+                window.__urbinPrevia = previa ? previa.t : '';
+            }
+            despues.forEach(n => n.remove());
+            fila.remove();
+            if (chatInputOlmos) { chatInputOlmos.value = texto; chatInputOlmos.focus({ preventScroll: true }); }
+        }
         let modalVideoBlobUrl = null;
         function base64ToBlob(base64Data, defaultType = 'video/mp4') {
             if (!base64Data || typeof base64Data !== 'string') return null;
@@ -2836,9 +2930,10 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
                         if (el && streamActivo) el.innerText = texto;
                     };
                     try {
-                        if (!window.URBIN_DET) throw new Error('sin motor');
-                        const cuadro = await URBIN_DET.procesarCuadro(canvas);   // cajas sin texto y franja con cantidades
-                        const imageBlob = await new Promise(r => cuadro.canvas.toBlob(r, 'image/jpeg', 0.7));
+                        const original = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.7));
+                        const r = await fetch(`${directApiBase}/ub-live_frame?session_id=${encodeURIComponent(sessionId)}`, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: original });
+                        if (!r.ok) throw new Error('sin CUDA');
+                        const imageBlob = await r.blob();
                         if (streamActivo && !isApiBusy && imageBlob && imageBlob.size > 100) {
                             const newUrl = URL.createObjectURL(imageBlob);
                             liveImg.src = newUrl;
@@ -2879,6 +2974,11 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
                 statusText.innerText = "INACTIVA";
                 statusText.classList.remove('text-green-600');
                 btn.innerHTML = `<i class="fa-solid fa-video"></i> <span>Cámara Web</span>`;
+                return;
+            }
+            if (!(await cudaDirecto())) {
+                statusText.innerText = 'SIN CUDA';
+                appendMessage('assistant', AVISO_CUDA_VISION, null, null, { noGuardar: true });
                 return;
             }
             try {

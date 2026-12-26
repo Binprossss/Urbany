@@ -1,7 +1,7 @@
 // Todas las rutas /api/ub-* en una sola función (Vercel la resuelve por el nombre [ruta]).
 const crypto = require('node:crypto');
 const { http, atlas, llm } = require('../lib/ub-servidor');
-const { cargarCorpus, responderChat, textoAforo, textoDocumento, FUENTES_GIS, ETIQUETAS, CLAVES_CONTEO } = require('../lib/ub-normativa');
+const { cargarCorpus, responderChat, textoAforo, textoDocumento, preguntaDePredio, FUENTES_GIS, ETIQUETAS, CLAVES_CONTEO } = require('../lib/ub-normativa');
 const { json, readJson, readRaw, parseMultipart, numeroOpcional, coordsValidas, ipDe, permitir, agotado, configLimites, mismoOrigen, bloquear, MAX_BODY } = http;
 const { mejorarRespuesta } = llm;
 const rutas = Object.create(null);
@@ -53,8 +53,16 @@ rutas['ub-chat'] = async (req, res) => {
     // La memoria de la conversación la guarda el navegador y viaja en cada consulta (el servidor no guarda nada).
     const memoria = d.memoria && typeof d.memoria === 'object' && JSON.stringify(d.memoria).length < 4000 ? d.memoria : null;
     const base = await responderChat(cargarCorpus(), { pregunta, lat, lon, previa, memoria });
+    // El análisis de un punto del mapa exige CUDA: sin él no se contesta.
+    const esMapa = lat !== null && lon !== null && preguntaDePredio(pregunta);
     // Si hay un motor local con LLM (Ollama/Qwen3 con CUDA) se redacta mejor; si no, se entrega la respuesta del motor de reglas.
-    const out = await mejorarRespuesta(base, pregunta, { ip });
+    let out;
+    try {
+      out = await mejorarRespuesta(base, pregunta, { ip, exigirCuda: esMapa });
+    } catch (e) {
+      if (!esMapa || !e.cuda) throw e;
+      out = { respuesta_texto: 'CUDA no está conectado, así que no analizo puntos del mapa. Conecta el motor CUDA y vuelve a preguntar.', memoria, sin_cuda: true };
+    }
     return json(res, 200, out);
   } catch (e) {
     return json(res, e.statusCode || 500, { detail: e.statusCode ? e.message : 'No se pudo generar la respuesta de la consulta.' });
