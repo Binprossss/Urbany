@@ -7,7 +7,7 @@ Sitio de movilidad y normativa urbana. Detecta vehículos y personas en el naveg
 | Carpeta o archivo | Para qué sirve |
 |---|---|
 | `*.html` | Las 10 pantallas del sitio |
-| `css/ub.css` | Tema y componentes de las páginas (excepto `videourban.html`) |
+| `css/ub.css` | Tema y componentes de las páginas |
 | `css/ub-portada.css` | Estilos propios del inicio y del visor URBIN |
 | `js/ub-boot.js` | Modo oscuro y preferencias (carga primero) |
 | `js/ub-comun.js` | Código compartido: texto limpio, memoria del chat, menú, pie y parallax |

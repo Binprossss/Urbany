@@ -1059,17 +1059,6 @@ function ubMasIniciar() {
     });
   }
 
-  function videoButton() {
-    if (document.getElementById('video-urban-link')) return;
-    var ref = document.querySelector('nav a[href="login.html"][title]') || document.querySelector('nav a[href="login.html"]:not(.text-hikred)');
-    if (!ref || !ref.parentNode) return;
-    var a = el('a', {
-      id: 'video-urban-link', href: 'videourban.html', target: '_blank', rel: 'noopener noreferrer',
-      class: 'text-gray-600 hover:text-hikred transition focus:outline-none flex items-center gap-1.5', title: 'Video', 'aria-label': 'Video (se abre en una pestaña nueva)'
-    }, '<i class="fas fa-video text-lg" aria-hidden="true"></i>');
-    ref.parentNode.insertBefore(a, ref);
-  }
-
   function brandMeta() {
     if (!document.querySelector('link[rel~="icon"]')) {
       var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
@@ -1462,7 +1451,7 @@ function ubMasIniciar() {
     load(); apply();
     try { heroCopy(); } catch (e) {}
     window.addEventListener('load', function () { setTimeout(function () { try { sectionNav(); } catch (e) {} }, 800); });
-    [urbinNames, a11yFixes, brandMeta, videoButton, prefsPanel, howItWorks, glossary, selfDestruct, excelFix, printFix, layoutFix, toolsBar, tabsFix, robotIcon, filesFix, attachFix].forEach(function (fn) { try { fn(); } catch (e) { if (window.console) console.warn('mas:', fn.name, e); } });
+    [urbinNames, a11yFixes, brandMeta, prefsPanel, howItWorks, glossary, selfDestruct, excelFix, printFix, layoutFix, toolsBar, tabsFix, robotIcon, filesFix, attachFix].forEach(function (fn) { try { fn(); } catch (e) { if (window.console) console.warn('mas:', fn.name, e); } });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

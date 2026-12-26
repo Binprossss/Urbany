@@ -399,7 +399,7 @@
     { t: 'Toma de decisiones', d: 'Panel ejecutivo para priorizar proyectos y presupuesto.', href: 'toma-de-decisiones.html', img: U + 'photo-1529792083865-d23889753466' + Q }
   ];
   var RES = [
-    ['Biblioteca PDF', 'biblioteca.html'], ['Video explicativo', 'videourban.html'],
+    ['Biblioteca PDF', 'biblioteca.html'],
     ['Competencias académicas', 'competencias.html']
   ];
   function el(tag, attrs, html) { var e = document.createElement(tag); for (var k in (attrs || {})) e.setAttribute(k, attrs[k]); if (html) e.innerHTML = html; return e; }

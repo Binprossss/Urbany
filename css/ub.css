@@ -224,8 +224,7 @@ html.mas-dark .ub-qr-modal .ub-qr-sec{color:rgb(253,33,27)!important;border-colo
 
 /* ===== hikvision.css ===== */
 /* UrbanBuild · hikvision.css
-   Sistema de diseño único (ver DESIGN.md). Se carga DESPUÉS de site.css en todas las páginas
-   (excepto videourban.html, que tiene su propio tablero). Aquí viven los tokens y los
+   Sistema de diseño único (ver DESIGN.md). Se carga DESPUÉS de site.css en todas las páginas. Aquí viven los tokens y los
    componentes compartidos: botones, tarjetas, campos, enlaces, tablas y tipografía. */
 :root{
   /* Color de marca */
