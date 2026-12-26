@@ -545,8 +545,12 @@ async def conexion_local(request: Request):
     cliente = request.client.host if request.client else ""
     if cliente not in ("127.0.0.1", "::1") or request.url.hostname not in ("127.0.0.1", "localhost", "::1"):
         raise HTTPException(status_code=404, detail="No disponible.")
-    return {"session_id": ENGINE_SESSION_ID, "tunnel_url": TUNEL_URL["url"], "clave": clave_api() or None,
-            "pegar_en": "panel-admin.html > Motor CUDA"}
+    codigo = None
+    if TUNEL_URL["url"] and clave_api():
+        datos = json.dumps({"u": TUNEL_URL["url"], "k": clave_api()}).encode()
+        codigo = "urbin1." + base64.urlsafe_b64encode(datos).decode().rstrip("=")
+    return {"session_id": ENGINE_SESSION_ID, "codigo": codigo, "tunnel_url": TUNEL_URL["url"], "clave": clave_api() or None,
+            "pegar_en": "panel-admin.html > Código de conexión"}
 
 
 @app.get("/api/ub-health")

@@ -2697,13 +2697,28 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
             envioActual = controller;
             pintarDetener();
             try {
-                let url, options;
-                if (archivoAEnviar && esMedia && !esDoc && !(await cudaDirecto())) {
-                    if (!controller.signal.aborted) appendMessage('assistant', AVISO_CUDA_VISION, null, null, { noGuardar: true });
-                    return;
-                }
+                let url, options, local = null;
+                // Video e imágenes: con CUDA directo los procesa el motor; si no, ONNX Runtime en el navegador.
+                const enNavegador = !!(archivoAEnviar && esMedia && !esDoc) && !(await cudaDirecto());
                 if (controller.signal.aborted) return;
-                if (archivoAEnviar) {
+                if (enNavegador) {
+                    if (!window.URBIN_DET) throw new Error('El motor de detección no se cargó. Recarga la página.');
+                    const esVideoLocal = archivoAEnviar.type.startsWith('video/') || /\.(mp4|avi|mov|webm|mkv)$/i.test(archivoAEnviar.name);
+                    const avance = (t) => { if (!controller.signal.aborted) loadingTextOlmos.textContent = t; };
+                    local = esVideoLocal ? await URBIN_DET.analizarVideo(archivoAEnviar, avance) : await URBIN_DET.analizarImagen(archivoAEnviar, avance);
+                    if (controller.signal.aborted) return;
+                    loadingTextOlmos.textContent = 'Redactando el análisis con URBIN...';
+                    url = `${API_BASE}/ub-analizar`;
+                    options = {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            tipo: esVideoLocal ? 'video' : 'imagen', conteo: local.conteo, nombre: archivoAEnviar.name,
+                            duracion: local.duracion || 0, muestras: local.muestras || 0, promedio: local.promedio || null,
+                            dispositivo: 'el navegador (ONNX Runtime)', pregunta: mensajeUsuario
+                        })
+                    };
+                } else if (archivoAEnviar) {
                     if (esDoc) {
                         loadingTextOlmos.textContent = "Analizando documento oficial y marco normativo con el API de OLMOS...";
                     } else if (archivoAEnviar.type.startsWith('video/') || /\.(mp4|avi|mov|webm|mkv)$/i.test(archivoAEnviar.name)) {
@@ -2767,9 +2782,9 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
                 if (!archivoAEnviar) window.__urbinPrevia = mensajeUsuario;
                 if (window.UrbinMem && data.memoria) UrbinMem.set(data.memoria);
                 appendMessage('assistant', data.respuesta_texto || data.respuesta || data.mensaje || data.texto || 'Análisis completado exitosamente.', {
-                    media_base64: data.media_base64 || data.imagen_base64 || data.image_base64 || data.image || data.annotated_image,
-                    media_type: data.media_type || (esDoc ? 'document' : 'image'),
-                    grafico_base64: data.grafico_base64 || data.grafica_base64,
+                    media_base64: local ? local.dataUrl : (data.media_base64 || data.imagen_base64 || data.image_base64 || data.image || data.annotated_image),
+                    media_type: local ? 'image' : (data.media_type || (esDoc ? 'document' : 'image')),
+                    grafico_base64: local ? local.grafico : (data.grafico_base64 || data.grafica_base64),
                     conteo: data.conteo || data.counts || data.detecciones || data.detections,
                     contexto_gis: data.contexto_gis,
                     datos_normativos: data.datos_normativos,
@@ -2833,7 +2848,6 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
         let envioActual = null;       // AbortController de la consulta en curso
         let escrituraActiva = false;  // la respuesta se está escribiendo en pantalla
         let pararEscritura = false;
-        const AVISO_CUDA_VISION = 'CUDA no está conectado, así que no proceso video, imágenes ni cámara. Abre el sitio desde tu computadora con el motor CUDA encendido.';
         /** Solo cuenta el motor conectado directamente: el sitio servido por el motor local con GPU NVIDIA. */
         async function cudaDirecto() {
             try {
@@ -2956,10 +2970,17 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
                         if (el && streamActivo) el.innerText = texto;
                     };
                     try {
-                        const original = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.7));
-                        const r = await fetch(`${directApiBase}/ub-live_frame?session_id=${encodeURIComponent(sessionId)}`, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: original });
-                        if (!r.ok) throw new Error('sin CUDA');
-                        const imageBlob = await r.blob();
+                        let imageBlob;
+                        if (conCuda) {
+                            const original = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.7));
+                            const r = await fetch(`${directApiBase}/ub-live_frame?session_id=${encodeURIComponent(sessionId)}`, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: original });
+                            if (!r.ok) throw new Error('sin CUDA');
+                            imageBlob = await r.blob();
+                        } else {
+                            if (!window.URBIN_DET) throw new Error('sin motor');
+                            const cuadro = await URBIN_DET.procesarCuadro(canvas);   // ONNX Runtime en el navegador
+                            imageBlob = await new Promise(r => cuadro.canvas.toBlob(r, 'image/jpeg', 0.7));
+                        }
                         if (streamActivo && !isApiBusy && imageBlob && imageBlob.size > 100) {
                             const newUrl = URL.createObjectURL(imageBlob);
                             liveImg.src = newUrl;
@@ -3002,11 +3023,7 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
                 btn.innerHTML = `<i class="fa-solid fa-video"></i> <span>Cámara Web</span>`;
                 return;
             }
-            if (!(await cudaDirecto())) {
-                statusText.innerText = 'SIN CUDA';
-                appendMessage('assistant', AVISO_CUDA_VISION, null, null, { noGuardar: true });
-                return;
-            }
+            const conCuda = await cudaDirecto();
             try {
                 streamActivo = await navigator.mediaDevices.getUserMedia({
                     video: { facingMode: { ideal: "environment" }, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false
