@@ -1,0 +1,298 @@
+// Todas las rutas /api/ub-* en una sola función (Vercel la resuelve por el nombre [ruta]).
+const crypto = require('node:crypto');
+const { http, atlas, llm } = require('../lib/ub-servidor');
+const { cargarCorpus, responderChat, textoAforo, textoDocumento, FUENTES_GIS, ETIQUETAS, CLAVES_CONTEO } = require('../lib/ub-normativa');
+const { json, readJson, readRaw, parseMultipart, numeroOpcional, coordsValidas, ipDe, permitir, agotado, configLimites, mismoOrigen, bloquear, MAX_BODY } = http;
+const { mejorarRespuesta } = llm;
+const rutas = Object.create(null);
+
+// ===================== /api/ub-health =====================
+{
+// Respuesta mínima a propósito: no se publica nada de la configuración del servidor.
+rutas['ub-health'] = (req, res) => json(res, 200, { status: 'online' });
+}
+
+// ===================== /api/ub-buscar =====================
+{
+// Buscador de la lupa. El índice (rag/) no se publica: se consulta aquí.
+rutas['ub-buscar'] = (req, res) => {
+  if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return json(res, 405, { detail: 'Método no permitido.' }); }
+  if (bloquear(req, res, 'buscar', 60)) return;
+  try {
+    const q = String(new URL(req.url, 'http://x').searchParams.get('q') || '').trim().slice(0, 200);
+    if (q.length < 3) return json(res, 200, { resultados: [] });
+    const corpus = cargarCorpus();
+    const resultados = corpus.buscar(q, { topK: 5 }).map((h) => {
+      const d = corpus.docs.find((x) => x.title === h.documento);
+      return { doc: { title: h.documento, file: d ? d.file : '' }, chunk: { p: h.pagina, ref: h.ref, t: h.fragmento } };
+    });
+    return json(res, 200, { resultados });
+  } catch (e) {
+    return json(res, 500, { detail: 'No se pudo buscar en los documentos.' });
+  }
+};
+}
+
+// ===================== /api/ub-chat =====================
+{
+rutas['ub-chat'] = async (req, res) => {
+  if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return json(res, 405, { detail: 'Método no permitido.' }); }
+  if (!mismoOrigen(req)) return json(res, 403, { detail: 'Origen no permitido.' });
+  const ip = ipDe(req);
+  const cupo = permitir('chat:' + ip, configLimites().chatPorMin, 60 * 1000);
+  if (!cupo.ok) {
+    res.setHeader('Retry-After', String(cupo.reintentarEn));
+    return json(res, 429, { detail: `Demasiadas consultas seguidas. Intenta de nuevo en ${cupo.reintentarEn} s.` });
+  }
+  try {
+    const d = await readJson(req);
+    const pregunta = String(d.pregunta || d.prompt || '').slice(0, 2000);
+    const previa = String(d.previa || '').slice(0, 600);
+    let lat = numeroOpcional(d.lat), lon = numeroOpcional(d.lon);
+    if (!coordsValidas(lat, lon)) { lat = null; lon = null; }
+    // La memoria de la conversación la guarda el navegador y viaja en cada consulta (el servidor no guarda nada).
+    const memoria = d.memoria && typeof d.memoria === 'object' && JSON.stringify(d.memoria).length < 4000 ? d.memoria : null;
+    const base = await responderChat(cargarCorpus(), { pregunta, lat, lon, previa, memoria });
+    // Si hay un motor local con LLM (Ollama/Qwen3 con CUDA) se redacta mejor; si no, se entrega la respuesta del motor de reglas.
+    const out = await mejorarRespuesta(base, pregunta, { ip });
+    return json(res, 200, out);
+  } catch (e) {
+    return json(res, e.statusCode || 500, { detail: e.statusCode ? e.message : 'No se pudo generar la respuesta de la consulta.' });
+  }
+};
+}
+
+// ===================== /api/ub-memoria =====================
+{
+// Memoria de URBIN por modo (simple / técnico) guardada en MongoDB Atlas.
+// El visitante se identifica con un id aleatorio que genera su navegador (no hay cuentas).
+//   GET  /api/ub-memoria                -> { disponible }
+//   GET  /api/ub-memoria?uid=..&modo=.. -> { mem, msgs }
+//   POST /api/ub-memoria  { uid, modo, mem, msgs }        guarda
+//   POST /api/ub-memoria  { uid, borrar: true }           borra los dos modos
+const UID = /^[A-Za-z0-9_-]{16,64}$/;
+const MODOS = ['casual', 'tecnico'];
+const MAX_MSGS = 40, MAX_TXT = 6000;
+
+function limpiarMsgs(msgs) {
+  if (!Array.isArray(msgs)) return [];
+  return msgs.slice(-MAX_MSGS)
+    .filter((m) => m && (m.r === 'user' || m.r === 'assistant') && typeof m.t === 'string' && m.t.trim())
+    .map((m) => ({ r: m.r, t: m.t.slice(0, MAX_TXT) }));
+}
+function limpiarMem(mem, modo) {
+  if (!mem || typeof mem !== 'object' || JSON.stringify(mem).length > 4000) return null;
+  return Object.assign({}, mem, { nivel: modo });
+}
+
+rutas['ub-memoria'] = async (req, res) => {
+  if (!mismoOrigen(req)) return json(res, 403, { detail: 'Origen no permitido.' });
+  try {
+    const url = new URL(req.url, 'http://x');
+    if (req.method === 'GET' && !url.searchParams.get('uid')) return json(res, 200, { disponible: atlas.configurado() });
+    if (!atlas.configurado()) return json(res, 503, { disponible: false, detail: 'La memoria en la nube no está configurada.' });
+    const cupo = permitir('memoria:' + ipDe(req), configLimites().memoriaPorMin, 60 * 1000);
+    if (!cupo.ok) {
+      res.setHeader('Retry-After', String(cupo.reintentarEn));
+      return json(res, 429, { detail: 'Demasiadas operaciones de memoria seguidas.' });
+    }
+    const col = await atlas.coleccion();
+
+    if (req.method === 'GET') {
+      const uid = url.searchParams.get('uid'), modo = url.searchParams.get('modo');
+      if (!UID.test(uid || '') || !MODOS.includes(modo)) return json(res, 400, { detail: 'Datos no válidos.' });
+      const d = await col.findOne({ uid, modo }, { projection: { _id: 0, mem: 1, msgs: 1 } });
+      return json(res, 200, { mem: (d && d.mem) || null, msgs: (d && d.msgs) || [] });
+    }
+    if (req.method === 'POST') {
+      const b = await readJson(req);
+      b.uid = String(b.uid || ''); // siempre texto antes de llegar a la base de datos
+      if (!UID.test(String(b.uid || ''))) return json(res, 400, { detail: 'Datos no válidos.' });
+      if (b.borrar === true) { const r = await col.deleteMany({ uid: b.uid }); return json(res, 200, { borrados: r.deletedCount }); }
+      if (!MODOS.includes(b.modo)) return json(res, 400, { detail: 'Datos no válidos.' });
+      const msgs = limpiarMsgs(b.msgs), mem = limpiarMem(b.mem, b.modo);
+      await col.updateOne({ uid: b.uid, modo: b.modo }, { $set: { mem, msgs, actualizado: new Date() } }, { upsert: true });
+      return json(res, 200, { guardado: true, mensajes: msgs.length });
+    }
+    res.setHeader('Allow', 'GET, POST');
+    return json(res, 405, { detail: 'Método no permitido.' });
+  } catch (e) {
+    return json(res, e.statusCode || 500, { detail: e.statusCode ? e.message : 'No se pudo usar la memoria en la nube.' });
+  }
+};
+}
+
+// ===================== /api/ub-motor =====================
+{
+// Conexión del motor CUDA (Ollama + Qwen en tu computadora) desde el panel de administración, sin tocar variables de Vercel.
+//   POST /api/ub-motor   Cabecera X-Admin-Key: <URBIN_ADMIN_CLAVE>
+//     { accion: 'estado' }
+//     { accion: 'probar',  origen, clave? }          prueba sin guardar
+//     { accion: 'guardar', origen, clave?, modo? }   prueba y, si el motor responde, guarda (la clave queda cifrada en Atlas)
+//     { accion: 'desconectar' }                      borra lo guardado (vuelven las variables de entorno, si existen)
+// Requiere URBIN_ADMIN_CLAVE (una sola vez, en Vercel) y MONGODB_URI para guardar. Sin URBIN_ADMIN_CLAVE el endpoint queda apagado.
+const CLAVE_MINIMA = 16;
+const MODOS = ['critico', 'estricto', 'opcional', 'off'];
+const hash = (t) => crypto.createHash('sha256').update(String(t || '')).digest();
+
+function claveValida(recibida) {
+  const esperada = (process.env.URBIN_ADMIN_CLAVE || '').trim();
+  return esperada.length > 0 && crypto.timingSafeEqual(hash(recibida), hash(esperada));
+}
+function origenHost(o) { try { return new URL(o).host; } catch (_) { return null; } }
+
+rutas['ub-motor'] = async (req, res) => {
+  if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return json(res, 405, { detail: 'Método no permitido.' }); }
+  if (!mismoOrigen(req)) return json(res, 403, { detail: 'Origen no permitido.' });
+  if ((process.env.URBIN_ADMIN_CLAVE || '').trim().length < CLAVE_MINIMA) {
+    return json(res, 503, { adminHabilitado: false, detail: 'El panel está apagado: define URBIN_ADMIN_CLAVE (16 caracteres o más) en Vercel (Settings → Environment Variables, entornos Production) y vuelve a desplegar.' });
+  }
+  const ip = ipDe(req);
+  if (agotado('admin-fallo:' + ip, 5, 15 * 60 * 1000)) return json(res, 429, { detail: 'Demasiados intentos fallidos. Espera 15 minutos.' });
+  if (!claveValida(req.headers['x-admin-key'])) {
+    permitir('admin-fallo:' + ip, 5, 15 * 60 * 1000);
+    return json(res, 401, { detail: 'Clave de administración incorrecta.' });
+  }
+  const cupo = permitir('admin:' + ip, 30, 60 * 1000);
+  if (!cupo.ok) { res.setHeader('Retry-After', String(cupo.reintentarEn)); return json(res, 429, { detail: 'Demasiadas operaciones seguidas.' }); }
+
+  try {
+    const d = await readJson(req);
+    const accion = String(d.accion || '');
+
+    if (accion === 'estado') {
+      const guardado = atlas.configurado() ? await atlas.estadoMotor() : null;
+      const motor = await llm.motorActual();
+      return json(res, 200, {
+        adminHabilitado: true, atlas: atlas.configurado(),
+        activo: motor.fuente ? { fuente: motor.fuente, host: origenHost(motor.origen), modo: motor.modo || llm.modo() } : null,
+        guardado: guardado ? { host: origenHost(guardado.origen), modo: guardado.modo, tieneClave: guardado.tieneClave, actualizado: guardado.actualizado } : null,
+      });
+    }
+
+    if (accion === 'probar' || accion === 'guardar') {
+      const origen = await llm.normalizarOrigen(d.origen);
+      let clave = String(d.clave || '').trim();
+      if (!clave) { // sin clave nueva se reutiliza la ya guardada (o la de las variables)
+        const actual = await llm.motorActual();
+        clave = actual.clave || '';
+      }
+      const modo = d.modo ? String(d.modo) : null;
+      if (modo && !MODOS.includes(modo)) return json(res, 400, { detail: 'Modo no válido.' });
+      const prueba = await llm.probarMotor(origen, clave);
+      if (accion === 'probar') return json(res, 200, { ...prueba, host: origenHost(origen) });
+      if (!prueba.ok) return json(res, 400, { detail: prueba.error || 'No se pudo conectar con el motor.', ...prueba });
+      if (!atlas.configurado()) return json(res, 503, { detail: 'No se puede guardar: falta MONGODB_URI en Vercel. El motor sí respondió.', ...prueba });
+      await atlas.guardarMotor({ origen, clave, modo });
+      return json(res, 200, { ...prueba, guardado: true, host: origenHost(origen) });
+    }
+
+    if (accion === 'desconectar') {
+      if (!atlas.configurado()) return json(res, 503, { detail: 'Atlas no está configurado; no hay nada guardado.' });
+      await atlas.borrarMotor();
+      return json(res, 200, { desconectado: true });
+    }
+    return json(res, 400, { detail: 'Acción no válida.' });
+  } catch (e) {
+    return json(res, e.statusCode || 500, { detail: e.statusCode ? e.message : 'No se pudo completar la operación del panel.' });
+  }
+};
+}
+
+// ===================== /api/ub-analizar =====================
+{
+// Imagen y video se detectan en el navegador (onnxruntime-web); aquí llega el conteo en JSON
+// para redactar el análisis. Los documentos (pdf, docx, txt) llegan como multipart.
+function contenidoValido(nombre, datos) {
+  if (/\.pdf$/i.test(nombre)) return datos.subarray(0, 5).toString() === '%PDF-';
+  if (/\.docx$/i.test(nombre)) return datos.subarray(0, 4).toString('hex') === '504b0304';
+  return !datos.includes(0);
+}
+
+rutas['ub-analizar'] = async (req, res) => {
+  if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return json(res, 405, { detail: 'Método no permitido.' }); }
+  if (bloquear(req, res, 'analizar', 15)) return;
+  try {
+    const tipoContenido = String(req.headers['content-type'] || '');
+    const raw = await readRaw(req, MAX_BODY);
+    const corpus = cargarCorpus();
+
+    if (/multipart\/form-data/i.test(tipoContenido)) {
+      const { campos, archivos } = parseMultipart(raw, tipoContenido);
+      const f = archivos[0];
+      if (!f) return json(res, 400, { detail: 'No se recibió ningún archivo para analizar.' });
+      if (!/\.(pdf|txt|docx)$/i.test(f.nombre)) {
+        return json(res, 415, { detail: 'Formato no compatible en el servidor. Las imágenes y videos se analizan en el navegador; los documentos pueden ser .pdf, .docx o .txt.' });
+      }
+      if (!contenidoValido(f.nombre, f.datos)) return json(res, 415, { detail: 'El contenido del archivo no corresponde a su extensión.' });
+      return json(res, 200, await textoDocumento(corpus, f.nombre, f.datos, campos.prompt || campos.pregunta || ''));
+    }
+
+    let d = {};
+    try { d = JSON.parse(raw.toString('utf8') || '{}'); } catch (_) { return json(res, 400, { detail: 'JSON no válido.' }); }
+    const r = textoAforo(corpus, {
+      conteo: d.conteo, tipo: d.tipo === 'video' ? 'video' : 'imagen',
+      nombre: String(d.nombre || '').slice(0, 120), duracion: Number(d.duracion) || 0,
+      muestras: Number(d.muestras) || 0, promedio: d.promedio && typeof d.promedio === 'object' ? d.promedio : null,
+      dispositivo: String(d.dispositivo || 'el navegador').slice(0, 80), consulta: String(d.pregunta || '').slice(0, 1000),
+    });
+    return json(res, 200, { respuesta_texto: r.texto, conteo: r.conteo, total: r.total, densidad: r.densidad,
+      media_type: 'image', sugerencias: r.sugerencias, datos_normativos: { status: 'aforo_local' } });
+  } catch (e) {
+    return json(res, e.statusCode || 500, { detail: e.statusCode ? e.message : 'No se pudo procesar el archivo.' });
+  }
+};
+}
+
+// ===================== /api/ub-exportar_excel =====================
+{
+rutas['ub-exportar_excel'] = async (req, res) => {
+  if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return json(res, 405, { detail: 'Método no permitido.' }); }
+  if (bloquear(req, res, 'excel', 10)) return;
+  try {
+    const d = await readJson(req);
+    const ExcelJS = require('exceljs');
+    const conteo = {};
+    for (const k of CLAVES_CONTEO) conteo[k] = Math.min(1e9, Math.max(0, Math.round(Number((d.conteo || {})[k]) || 0)));
+    const total = CLAVES_CONTEO.reduce((a, k) => a + conteo[k], 0);
+    const lat = numeroOpcional(d.lat), lon = numeroOpcional(d.lon);
+    const wb = new ExcelJS.Workbook(); wb.creator = 'UrbanBuild';
+    const ws = wb.addWorksheet('Aforo URBIN');
+    ws.getCell('A1').value = 'REPORTE TÉCNICO DE AFORO Y MOVILIDAD URBANA'; ws.getCell('A1').font = { bold: true, size: 14, color: { argb: 'FF0F172A' } };
+    const fecha = new Date().toLocaleString('es-MX', { timeZone: 'America/Mexico_City', hour12: false });
+    ws.getCell('A2').value = `Generado por UrbanBuild (detección en el navegador con onnxruntime-web) el ${fecha}`;
+    ws.getCell('A3').value = `Ubicación georreferenciada: latitud ${lat === null ? 'N/D' : lat}, longitud ${lon === null ? 'N/D' : lon}`;
+    ws.addRow([]);
+    const enc = ws.addRow(['Categoría de movilidad', 'Conteo registrado', 'Porcentaje del aforo']);
+    enc.eachCell((c) => { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } }; c.alignment = { horizontal: 'center' }; });
+    for (const k of CLAVES_CONTEO) { const r = ws.addRow([ETIQUETAS[k], conteo[k], total ? conteo[k] / total : 0]); r.getCell(3).numFmt = '0.0%'; }
+    const t = ws.addRow(['TOTAL', total, total ? 1 : 0]); t.font = { bold: true }; t.getCell(3).numFmt = '0.0%';
+    ws.addRow([]);
+    ws.addRow(['Nota: conteo de la imagen o del fotograma con más elementos; es una estimación, no un aforo por periodo.']);
+    ws.columns = [{ width: 32 }, { width: 20 }, { width: 22 }];
+    const buf = Buffer.from(await wb.xlsx.writeBuffer());
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', 'attachment; filename=URBIN_Reporte_Estadistico.xlsx');
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(buf);
+  } catch (e) {
+    return json(res, e.statusCode || 500, { detail: 'No se pudo generar el Excel.' });
+  }
+};
+}
+
+// ===================== /api/ub-live_reset =====================
+{
+// La cámara en vivo se procesa en el navegador; no hay sesión en el servidor que reiniciar.
+rutas['ub-live_reset'] = (req, res) => json(res, 200, { status: 'reset_completado' });
+}
+
+rutas['ub-analyze'] = rutas['ub-analizar']; // alias en inglés
+
+module.exports = (req, res) => {
+  const ruta = (req.query && req.query.ruta) || new URL(req.url, 'http://x').pathname.split('/').pop();
+  if (!rutas[ruta]) return json(res, 404, { detail: 'Ruta de API no disponible.' });
+  return rutas[ruta](req, res);
+};
+module.exports.config = { api: { bodyParser: false } };

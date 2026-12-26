@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+  <meta property="og:title" content="Panel del motor | UrbanBuild">
+  <meta property="og:description" content="Aforos, normativa y recomendaciones de movilidad urbana para la Zona Metropolitana de Guadalajara.">
+  <meta property="og:url" content="https://urbapple.vercel.app/panel-admin.html">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://urbapple.vercel.app/img/og-urbanbuild.jpg?v=2">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel del motor | UrbanBuild</title>
+    <link rel="icon" type="image/png" href="img/apple-touch-icon.png">
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { theme: { extend: { colors: { hikred: '#c8102e', 'hikred-hover': '#a30d25', 'hikgray-900': '#171717' } } } };
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/ub.css">
+  <script src="js/ub-boot.js"></script>
+</head>
+<body class="min-h-screen bg-gray-100 text-gray-800 flex flex-col">
+    <nav class="bg-hikgray-900 border-b-4 border-hikred text-white">
+        <div class="max-w-6xl mx-auto px-5 py-5 flex items-center justify-between gap-4">
+            <div><a href="index.html" class="text-2xl font-bold">Urban<span class="text-hikred">Build</span></a><p class="text-xs text-gray-400 mt-1">Estado de servicios</p></div>
+            <a href="index.html" class="text-sm hover:text-red-300"><i class="fa-solid fa-arrow-left mr-2"></i>Volver al sitio</a>
+        </div>
+    </nav>
+    <main class="flex-1 max-w-6xl w-full mx-auto px-5 py-10">
+        
+        <section class="bg-white rounded-lg shadow border-t-4 border-hikred p-6 md:p-8 mt-8" id="motor-cuda">
+            <h2 class="text-xl font-extrabold uppercase">Motor CUDA (Qwen en tu computadora)</h2>
+            <p class="text-sm text-gray-500 mt-1">Pega aquí la dirección del túnel y la clave del motor para conectarlo, sin tocar variables de Vercel. La clave se guarda cifrada.</p>
+            <div id="motor-aviso" class="hidden rounded border p-4 text-sm mt-4" aria-live="polite"></div>
+            <form id="motor-form" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5" autocomplete="off">
+                <label class="block text-sm font-semibold md:col-span-2">Clave de administración
+                    <input id="m-admin" type="password" class="mt-1 w-full border rounded px-3 py-2 text-sm font-normal" placeholder="URBIN_ADMIN_CLAVE" autocomplete="off">
+                    <span class="text-xs font-normal text-gray-500">La defines una sola vez en Vercel como URBIN_ADMIN_CLAVE. No se guarda en el navegador.</span>
+                </label>
+                <label class="block text-sm font-semibold md:col-span-2">Dirección del motor
+                    <input id="m-url" type="url" class="mt-1 w-full border rounded px-3 py-2 text-sm font-normal" placeholder="https://algo.trycloudflare.com" autocomplete="off">
+                    <span class="text-xs font-normal text-gray-500">La imprime ub_cuda_ai_service.py al abrir el túnel. Solo dominio, con https.</span>
+                </label>
+                <label class="block text-sm font-semibold">Clave del motor
+                    <input id="m-clave" type="password" class="mt-1 w-full border rounded px-3 py-2 text-sm font-normal" placeholder="Contenido de .urbin_key (vacío = conservar la guardada)" autocomplete="off">
+                </label>
+                <label class="block text-sm font-semibold">Cuánto depende de CUDA
+                    <select id="m-modo" class="mt-1 w-full border rounded px-3 py-2 text-sm font-normal bg-white">
+                        <option value="">Valor de Vercel (por defecto: crítico)</option>
+                        <option value="critico">Crítico: respuestas con norma usan CUDA; si no hay, reglas con aviso</option>
+                        <option value="estricto">Estricto: todo exige CUDA (sin CUDA responde error)</option>
+                        <option value="opcional">Opcional: CUDA si está, si no reglas sin aviso</option>
+                        <option value="off">Apagado: nunca usa el modelo</option>
+                    </select>
+                </label>
+                <div class="md:col-span-2 flex flex-wrap gap-3">
+                    <button type="button" id="m-estado" class="border border-gray-300 hover:bg-gray-50 rounded px-4 py-2 text-sm font-bold">Ver estado</button>
+                    <button type="button" id="m-probar" class="border border-gray-300 hover:bg-gray-50 rounded px-4 py-2 text-sm font-bold">Probar conexión</button>
+                    <button type="button" id="m-guardar" class="bg-hikred hover:bg-hikred-hover text-white rounded px-4 py-2 text-sm font-bold">Probar y conectar</button>
+                    <button type="button" id="m-desconectar" class="border border-red-300 text-red-700 hover:bg-red-50 rounded px-4 py-2 text-sm font-bold">Desconectar</button>
+                </div>
+            </form>
+            <ul id="motor-detalle" class="mt-5 text-sm space-y-1"></ul>
+        </section>
+    </main>
+    <footer class="bg-hikgray-900 text-gray-400 py-6 text-center text-xs border-t-4 border-hikred">UrbanBuild · Panel informativo de servicios</footer>
+    <script>
+        // ---- Motor CUDA: todo se pinta con textContent (nada de innerHTML con datos del servidor) ----
+        (function () {
+            const $ = (id) => document.getElementById(id);
+            const aviso = $('motor-aviso'), detalle = $('motor-detalle');
+            function mostrar(tipo, texto) {
+                const clases = { ok: 'border-green-200 bg-green-50 text-green-800', error: 'border-red-200 bg-red-50 text-red-800', info: 'border-gray-200 bg-gray-50 text-gray-700' };
+                aviso.className = 'rounded border p-4 text-sm mt-4 font-semibold ' + clases[tipo];
+                aviso.textContent = texto;
+            }
+            function lineas(items) { detalle.textContent = ''; items.forEach((t) => { const li = document.createElement('li'); li.textContent = t; detalle.appendChild(li); }); }
+            function resumen(d) {
+                const l = [];
+                if (d.host) l.push('Motor: ' + d.host);
+                if (d.salud) l.push('Salud: ' + (d.salud.estado || '—') + (d.salud.equipo ? ' · ' + d.salud.equipo : '') + (d.salud.modelo ? ' · modelo ' + d.salud.modelo : '') + (d.salud.session_id ? ' · sesión ' + d.salud.session_id : '') + ' · ' + d.salud.ms + ' ms');
+                if (d.llm) l.push('Modelo: ' + (d.llm.gpu ? 'en GPU' : 'NO está en GPU') + ' (' + d.llm.gpu_pct + ' % en VRAM) · ' + d.llm.ms + ' ms');
+                (d.avisos || []).forEach((a) => l.push('Aviso: ' + a));
+                return l;
+            }
+            async function llamar(accion, extra) {
+                const clave = $('m-admin').value.trim();
+                if (!clave) { mostrar('error', 'Escribe la clave de administración.'); return null; }
+                mostrar('info', 'Consultando…'); lineas([]);
+                try {
+                    const r = await fetch('/api/ub-motor', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': clave }, body: JSON.stringify(Object.assign({ accion }, extra || {})) });
+                    const d = await r.json().catch(() => ({}));
+                    return { ok: r.ok, d };
+                } catch (_) { mostrar('error', 'No se pudo contactar al sitio.'); return null; }
+            }
+            const campos = () => ({ origen: $('m-url').value.trim(), clave: $('m-clave').value.trim(), modo: $('m-modo').value });
+            function pedirUrl() { if (!$('m-url').value.trim()) { mostrar('error', 'Escribe la dirección del motor.'); return false; } return true; }
+
+            $('m-estado').addEventListener('click', async () => {
+                const x = await llamar('estado'); if (!x) return;
+                if (!x.ok) return mostrar('error', x.d.detail || 'Error.');
+                mostrar('ok', x.d.activo ? 'Motor conectado (' + (x.d.activo.fuente === 'panel' ? 'desde este panel' : 'desde variables de Vercel') + ').' : 'No hay motor conectado: el chat usa el motor de reglas.');
+                const l = [];
+                if (x.d.activo) l.push('Activo: ' + x.d.activo.host + ' · modo ' + x.d.activo.modo);
+                if (x.d.guardado) l.push('Guardado en el panel: ' + x.d.guardado.host + (x.d.guardado.tieneClave ? ' (con clave)' : '') + (x.d.guardado.actualizado ? ' · ' + new Date(x.d.guardado.actualizado).toLocaleString() : ''));
+                l.push(x.d.atlas ? 'Atlas: configurado' : 'Atlas: falta MONGODB_URI (sin él no se puede guardar)');
+                lineas(l);
+            });
+            $('m-probar').addEventListener('click', async () => {
+                if (!pedirUrl()) return;
+                const x = await llamar('probar', campos()); if (!x) return;
+                if (!x.ok) return mostrar('error', x.d.detail || 'Error.');
+                mostrar(x.d.ok ? 'ok' : 'error', x.d.ok ? 'El motor responde.' : x.d.error); lineas(resumen(x.d));
+            });
+            $('m-guardar').addEventListener('click', async () => {
+                if (!pedirUrl()) return;
+                const x = await llamar('guardar', campos()); if (!x) return;
+                if (!x.ok) { mostrar('error', x.d.detail || 'Error.'); return lineas(resumen(x.d)); }
+                mostrar('ok', 'Conectado y guardado. El chat ya usa tu motor (puede tardar hasta 20 s en reflejarse).');
+                $('m-clave').value = ''; lineas(resumen(x.d));
+            });
+            $('m-desconectar').addEventListener('click', async () => {
+                if (!confirm('¿Desconectar el motor guardado? El chat volverá al motor de reglas (o a las variables de Vercel).')) return;
+                const x = await llamar('desconectar'); if (!x) return;
+                mostrar(x.ok ? 'ok' : 'error', x.ok ? 'Motor desconectado.' : (x.d.detail || 'Error.'));
+            });
+        })();
+    </script>
+  <script src="js/ub-comun.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+ub-server.js
+README.md
+ub_cuda_ai_service.py
+requirements.txt
+yolov8n.pt
+cloudflared.exe
+*.bat
+__pycache__/
+dev/
+tests/
+ub_respuestas.py
+.urbin_key
+.vercel/
+ub_detector_onnx.py
+herramientas/
+.urbin_env
+.env
