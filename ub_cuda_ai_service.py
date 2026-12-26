@@ -96,8 +96,6 @@ app = FastAPI(title="UrbanBuild DirectML Neural Engine", version="2.0.0")
 # Solo el sitio de UrbanBuild y las páginas locales pueden usar el motor desde un
 # navegador. Para agregar otro: URBIN_ORIGINS=https://uno.example,https://dos.example
 ORIGEN_REGEX = (r"https://(www\.)?sectaaldiosdeloscamastros\.com"
-                r"|https://parallax-eight-ivory\.vercel\.app"
-                r"|https://parallax-urban-build\.vercel\.app"
                 r"|http://(localhost|127\.0\.0\.1)(:\d+)?")
 ORIGENES_EXTRA = [o.strip().rstrip("/") for o in os.environ.get("URBIN_ORIGINS", "").split(",") if o.strip()]
 
@@ -1290,19 +1288,13 @@ def _preparar_variables_panel():
         _guardar_env_local(guardado)
 
 
-def _mostrar_conexion(url, clave):
-    """Bloque final con lo que se pega en el panel de administración (Motor CUDA): dirección del túnel y clave."""
+def _mostrar_conexion(port):
+    """Bloque final: dónde ver el código de conexión. Las claves no se escriben en la consola."""
     linea = "=" * 66
     print(f"\n{linea}", flush=True)
-    print(" CONEXIÓN DEL MOTOR (panel-admin > Motor CUDA)", flush=True)
-    print(linea, flush=True)
-    print(f" Sesión del motor : {ENGINE_SESSION_ID}", flush=True)
-    print(f" Dirección (túnel): {url}", flush=True)
-    print(f" Clave (.urbin_key): {clave}", flush=True)
-    print(f" Archivo de clave : {KEY_FILE}", flush=True)
-    print(f" Clave del panel  : {os.environ.get('URBIN_ADMIN_CLAVE', '(no definida)')}  (URBIN_ADMIN_CLAVE)", flush=True)
-    print(f" MongoDB Atlas    : {'configurado (MONGODB_URI)' if os.environ.get('MONGODB_URI') else 'NO configurado: el panel solo podrá probar, no guardar'}", flush=True)
-    print(" La dirección cambia en cada arranque; la clave se conserva.", flush=True)
+    print(" CONEXIÓN DEL MOTOR", flush=True)
+    print(f" Abre en este equipo: http://127.0.0.1:{port}/conexion", flush=True)
+    print(" Copia el codigo y pégalo en panel-admin.html. No lo compartas.", flush=True)
     print(f"{linea}\n", flush=True)
 
 
@@ -1388,7 +1380,7 @@ def _flujo_tunel(port):
         except Exception as e:
             logger.warning(f"El LLM no respondió por el túnel ({e}). Sin él, el chat usará el motor de reglas.")
 
-        _mostrar_conexion(url, clave)
+        _mostrar_conexion(port)
     except Exception as e:
         logger.warning(f"No se pudo completar el túnel: {e}")
 

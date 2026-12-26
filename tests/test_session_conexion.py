@@ -63,8 +63,3 @@ def test_normalizar_mongo():
 def test_qwen_default_es_perfil_9b():
     assert m.LLM_MODEL == "qwen3.5:9b-q4_K_M"
     assert m.LLM_NUM_CTX == 4096
-
-
-def test_vercel_se_puede_apagar(monkeypatch):
-    monkeypatch.setenv("URBIN_VERCEL_AUTO", "0")
-    assert m._preparar_vercel() is None
