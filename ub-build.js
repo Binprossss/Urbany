@@ -50,6 +50,16 @@ function limpiar(t) {
     .trim();
 }
 
+// Líneas que aparecen en muchas páginas (membretes, pies, número de página) no son contenido.
+function sinRepetidos(paginas) {
+  const clave = (l) => l.replace(/\d+/g, '#').replace(/\s+/g, ' ').trim();
+  const veces = new Map();
+  for (const p of paginas) for (const k of new Set(p.split('\n').map(clave))) if (k) veces.set(k, (veces.get(k) || 0) + 1);
+  const tope = Math.max(5, paginas.length * 0.4);
+  return paginas.map((p) => p.split('\n')
+    .filter((l) => /^\s*(?:Art[ií]culo|ARTÍCULO)\b/.test(l) || (veces.get(clave(l)) || 0) < tope).join('\n'));
+}
+
 function parrafos(txt) {
   return limpiar(txt)
     .split(/\n(?=\s*(?:Art[ií]culo|ARTÍCULO|CAP[ÍI]TULO|T[ÍI]TULO|Secci[oó]n)\b)|\n\n/)
@@ -76,8 +86,9 @@ function trocear(parr, pagina, doc, out, estado) {
   for (const p of parr.flatMap(partir)) {
     const h = p.match(/^(CAP[ÍI]TULO|T[ÍI]TULO|Secci[oó]n)\s+[^.]{0,80}/i);
     if (h) estado.encabezado = h[0].trim();
-    const art = p.match(/^Art[ií]culo\s+(\d+[\w.\-]*)/i);
+    const art = p.match(/^(?:Art[ií]culo|ARTÍCULO)\s+(\d+[\w.\-]*?)(?=\s*(?:[.\-:º°]|$))/);
     if (estado.buf && (art || estado.buf.length + p.length > MAX)) vaciar(doc, out, estado);
+    if (art || h) { estado.buf = ''; estado.nuevo = false; } // cada fragmento trae solo el texto de su artículo
     if (art) estado.art = 'Art. ' + art[1].replace(/[.\-]+$/, '');
     if (!estado.nuevo) { estado.pagina = pagina; estado.nuevo = true; }
     estado.buf = estado.buf ? estado.buf + ' ' + p : p;
@@ -89,7 +100,7 @@ function vaciar(doc, out, estado) {
   const t = estado.buf.trim();
   if (!estado.nuevo || t.length < 40) { estado.buf = ''; estado.nuevo = false; return; }
   out.push({ i: out.length, d: doc, p: estado.pagina, ref: estado.art || '', h: estado.encabezado || '', t });
-  estado.buf = t.length > OVERLAP * 2 ? t.slice(-OVERLAP) : '';
+  estado.buf = t.length > OVERLAP * 2 ? t.slice(-OVERLAP).replace(/^\S*\s+/, '') : ''; // sin palabras a medias
   estado.nuevo = false;
 }
 
@@ -100,7 +111,7 @@ return (async () => {
   for (const f of files) {
     const id = docs.length;
     docs.push({ id, file: 'pdf/' + f, title: TITULOS[f] || f.replace(/[-_]/g, ' ').replace(/\.pdf$/i, '') });
-    const pages = await leerPaginas(fs.readFileSync(path.join(PDF_DIR, f)));
+    const pages = sinRepetidos(await leerPaginas(fs.readFileSync(path.join(PDF_DIR, f))));
     const estado = { buf: '', pagina: 1, encabezado: '', art: '', nuevo: false };
     const local = [];
     pages.forEach((txt, n) => trocear(parrafos(txt), n + 1, id, local, estado));
