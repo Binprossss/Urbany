@@ -45,7 +45,7 @@ El sitio funciona completo en Vercel, sin motor externo ni variables obligatoria
 El índice `rag/` no se publica: las funciones usan su propia copia.
 
 - **Video, imágenes y cámara:** solo con el motor CUDA conectado directamente (el sitio abierto desde `ub_cuda_ai_service.py` en una computadora con GPU NVIDIA). Sin él no se procesan. En Vercel tampoco se analizan puntos del mapa si no hay motor CUDA conectado en el panel.
-- **Chat:** copiar respuestas, editar un mensaje y detener la respuesta. Las preguntas vagas o ajenas a lo cargado no se contestan.
+- **Chat:** iconos al final para copiar y editar, botón para detener, y tocar una pregunta la contesta otra vez. Las preguntas vagas o ajenas a lo cargado no se contestan.
 - **En Vercel:** chat normativo, zonificación (IMEPLAN y Guadalajara), análisis de aforo, lectura de documentos y Excel.
 
 ### Límite de solicitudes

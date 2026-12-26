@@ -2191,9 +2191,19 @@ function cambiarSeccionPrincipal(sec) {
                 div.dataset.pregunta = content;
                 const memoriaAntes = window.UrbinMem && !opts.restaurar ? UrbinMem.get() : null;
                 if (memoriaAntes) div.dataset.mem = JSON.stringify(memoriaAntes);
-                const acciones = document.createElement('div');
-                acciones.className = 'ub-accs';
-                acciones.append(botonCopiar(() => content), botonAccion('fa-pen', 'Editar', () => editarMensaje(div, content)));
+                // Tocar una pregunta la vuelve a contestar.
+                bubble.classList.add('ub-pregunta');
+                bubble.tabIndex = 0;
+                bubble.setAttribute('role', 'button');
+                bubble.title = 'Tocar para que URBIN la conteste otra vez';
+                const repetir = () => {
+                    if (isApiBusy || String(window.getSelection() || '')) return;
+                    ejecutarEnvioConsulta(content, selectedLat, selectedLng);
+                };
+                bubble.addEventListener('click', repetir);
+                bubble.addEventListener('keydown', (e) => {
+                    if (e.target === bubble && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); repetir(); }
+                });
                 if (userFile) {
                     const isImg = userFile.type.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif|bmp)$/i.test(userFile.name);
                     if (isImg) {
@@ -2209,7 +2219,6 @@ function cambiarSeccionPrincipal(sec) {
                         bubble.appendChild(badge);
                     }
                 }
-                bubble.appendChild(acciones);
             } else {
                 avatar.className = 'w-8 h-8 rounded-full bg-gradient-to-tr from-red-600 to-rose-500 flex items-center justify-center text-white shrink-0 text-xs shadow';
                 avatar.innerHTML = '<i class="fa-solid fa-robot"></i>';
@@ -2282,13 +2291,11 @@ function cambiarSeccionPrincipal(sec) {
                     }
                     bubble.appendChild(actions);
                 }
-                const accs = document.createElement('div');
-                accs.className = 'ub-accs';
-                accs.appendChild(botonCopiar(() => (answer.innerText || answer.textContent || '').trim()));
-                bubble.appendChild(accs);
+                if (content) div.dataset.respuesta = '1';
             }
             div.append(avatar, bubble);
             chatHistoryOlmos.appendChild(div);
+            ponerAcciones();
             chatHistoryOlmos.scrollTo({ top: chatHistoryOlmos.scrollHeight, behavior: 'smooth' });
             if (role !== 'user' && !opts.restaurar) {
                 const textoIA = bubble.firstElementChild;
@@ -2866,16 +2873,31 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
         }
         function botonAccion(icono, etiqueta, alPulsar) {
             const b = document.createElement('button');
-            b.type = 'button'; b.className = 'ub-acc';
-            b.innerHTML = `<i class="fa-solid ${icono}" aria-hidden="true"></i> <span>${etiqueta}</span>`;
-            b.addEventListener('click', () => alPulsar(b.querySelector('span')));
+            b.type = 'button'; b.className = 'ub-acc'; b.title = etiqueta; b.setAttribute('aria-label', etiqueta);
+            b.innerHTML = `<i class="fa-solid ${icono}" aria-hidden="true"></i>`;
+            b.addEventListener('click', (e) => { e.stopPropagation(); alPulsar(b.firstElementChild, b); });
             return b;
         }
-        function botonCopiar(leer) {
-            return botonAccion('fa-copy', 'Copiar', (rotulo) => {
-                copiarTexto(leer()).then(() => { rotulo.textContent = 'Copiado'; }, () => { rotulo.textContent = 'No se pudo copiar'; })
-                    .finally(() => setTimeout(() => { rotulo.textContent = 'Copiar'; }, 1500));
-            });
+        /** Una sola barra de iconos, al final del chat: copiar lo último y corregir la última pregunta. */
+        function ponerAcciones() {
+            if (!chatHistoryOlmos) return;
+            chatHistoryOlmos.querySelectorAll('.ub-accs').forEach(n => n.remove());
+            const filas = Array.from(chatHistoryOlmos.children).filter(n => n.dataset.pregunta !== undefined || n.dataset.respuesta);
+            const ultima = filas[filas.length - 1];
+            if (!ultima) return;
+            const pregunta = filas.filter(n => n.dataset.pregunta !== undefined).pop();
+            const barra = document.createElement('div');
+            barra.className = 'ub-accs';
+            barra.appendChild(botonAccion('fa-copy', 'Copiar', (icono, boton) => {
+                const texto = ultima.dataset.respuesta
+                    ? (ultima.lastElementChild.firstElementChild.innerText || '').trim() : ultima.dataset.pregunta;
+                const marcar = (clase, rotulo) => { icono.className = `fa-solid ${clase}`; boton.title = rotulo; boton.setAttribute('aria-label', rotulo); };
+                copiarTexto(texto).then(() => marcar('fa-check', 'Copiado'), () => marcar('fa-xmark', 'No se pudo copiar'))
+                    .finally(() => setTimeout(() => marcar('fa-copy', 'Copiar'), 1500));
+            }));
+            if (pregunta) barra.appendChild(botonAccion('fa-pen', 'Editar la pregunta', () => editarMensaje(pregunta, pregunta.dataset.pregunta)));
+            const burbuja = ultima.lastElementChild, sugerencias = burbuja.querySelector('.ub-sugs');
+            burbuja.insertBefore(barra, sugerencias);
         }
         /** Detiene la respuesta, quita ese mensaje y lo posterior y devuelve el texto a la caja para corregirlo. No envía nada. */
         function editarMensaje(fila, texto) {
@@ -2891,6 +2913,7 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
             }
             despues.forEach(n => n.remove());
             fila.remove();
+            ponerAcciones();
             if (chatInputOlmos) { chatInputOlmos.value = texto; chatInputOlmos.focus({ preventScroll: true }); }
         }
         let modalVideoBlobUrl = null;
