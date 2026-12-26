@@ -88,7 +88,7 @@ Perfil pensado para una laptop con RTX 5050 de 8 GB y 16 GB de RAM.
 
 1. Instala Python 3.10 o posterior, Node.js 20 y Ollama.
 2. Ejecuta `iniciar_con_cuda.bat` o `python ub_cuda_ai_service.py` y deja la ventana abierta.
-3. Abre `http://localhost:3000` o `http://localhost:8000`.
+3. Se abre `http://127.0.0.1:8000/inicio`, con un acceso a cada parte del sitio.
 
 El script instala las dependencias, descarga el modelo, abre un túnel de Cloudflare, **actualiza las variables del proyecto `parallax` en Vercel y lo vuelve a publicar**. Para que no toque Vercel, usa `URBIN_VERCEL_AUTO=0`.
 
