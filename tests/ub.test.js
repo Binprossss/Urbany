@@ -790,7 +790,7 @@ const assert = require('node:assert');
 test('estadísticas: cuenta siniestros por folio, no por persona', async () => {
   const api = require('../api/[ruta].js');
   const original = global.fetch;
-  const csv = 'id,anio,mun_xyint,lesionado,muerto\nA,2015,Zapopan,1,0\nA,2015,Zapopan,0,1\nB,2016,"Guadalajara",1,0\n';
+  const csv = 'consecutivo,Id,anio,mun,dherido,dmuerto\n1,A,2015,Zapopan,1,0\n2,A,2015,Zapopan,0,1\n3,B,2016,"Guadalajara",1,0\n';
   global.fetch = async (url) => new Response(String(url).endsWith('.csv') ? csv : '<p>Total de viajes realizados: 1,234</p>');
   try {
     let cuerpo;

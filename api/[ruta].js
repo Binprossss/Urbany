@@ -413,10 +413,11 @@ function* filasCsv(texto) {
 function resumirSiniestros(texto) {
   const filas = filasCsv(texto.replace(/^\uFEFF/, ''));
   const cab = (filas.next().value || []).map(c => c.trim().toLowerCase());
+  // Nombres del CSV publicado; el diccionario del IIEG usa los segundos.
   const col = {};
-  for (const n of ['id', 'anio', 'mun_xyint', 'lesionado', 'muerto']) {
-    col[n] = cab.indexOf(n);
-    if (col[n] < 0) throw new Error('Falta la columna ' + n);
+  for (const [n, nombres] of Object.entries({ id: ['id'], anio: ['anio'], mun: ['mun', 'mun_xyint'], les: ['dherido', 'lesionado'], mue: ['dmuerto', 'muerto'] })) {
+    col[n] = nombres.map(x => cab.indexOf(x)).find(x => x >= 0);
+    if (col[n] === undefined) throw new Error('Falta la columna ' + nombres[0]);
   }
   const vistos = new Set(), anios = {}, municipios = {};
   let personas = 0, lesionados = 0, fallecidos = 0;
@@ -424,8 +425,8 @@ function resumirSiniestros(texto) {
     const id = (f[col.id] || '').trim();
     if (!id) continue;
     personas++;
-    const les = Number(f[col.lesionado]) === 1 ? 1 : 0;
-    const mue = Number(f[col.muerto]) === 1 ? 1 : 0;
+    const les = Number(f[col.les]) === 1 ? 1 : 0;
+    const mue = Number(f[col.mue]) === 1 ? 1 : 0;
     lesionados += les; fallecidos += mue;
     const anio = (f[col.anio] || '').trim();
     const a = /^(19|20)\d{2}$/.test(anio) ? (anios[anio] = anios[anio] || { anio, total: 0, lesionados: 0, fallecidos: 0 }) : null;
@@ -433,7 +434,7 @@ function resumirSiniestros(texto) {
     if (vistos.has(id)) continue;
     vistos.add(id);
     if (a) a.total++;
-    const mun = (f[col.mun_xyint] || '').trim();
+    const mun = (f[col.mun] || '').trim();
     if (mun && !/^(n\/?[ad]|sin dato|no .*)$/i.test(mun)) municipios[mun] = (municipios[mun] || 0) + 1;
   }
   return {
