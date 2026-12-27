@@ -787,19 +787,30 @@ test('la compilación puede leer la configuración de Tailwind de cada página q
 {
 const test = require('node:test');
 const assert = require('node:assert');
-test('estadísticas: cuenta siniestros por folio, no por persona', async () => {
+
+test('estadísticas: solo cuenta la última semana de cada fuente', async () => {
   const api = require('../api/[ruta].js');
   const original = global.fetch;
-  const csv = 'consecutivo,Id,anio,mun,dherido,dmuerto\n1,A,2015,Zapopan,1,0\n2,A,2015,Zapopan,0,1\n3,B,2016,"Guadalajara",1,0\n4,B,2016,Sin datos,0,0\n';
-  global.fetch = async (url) => new Response(String(url).endsWith('.csv') ? csv : '<p>Total de viajes realizados: 1,234</p>');
+  const iieg = 'consecutivo,Id,fecha,mun,dherido,dmuerto\n1,V,01/12/2025,Zapopan,1,0\n2,P,20/12/2025,Zapopan,1,0\n3,A,31/12/2025,Zapopan,1,0\n4,A,31/12/2025,Zapopan,0,1\n5,B,25/12/2025,Tonalá,1,0\n';
+  const bici = 'Viaje_Id,Usuario_Id,Genero,Anio,Inicio_del_viaje,Fin_del_viaje,Origen_Id,Destino_Id\n1,1,M,1990,2026-10-01 08:00:00,x,5,6\n2,1,M,1990,2026-10-20 08:00:00,x,5,6\n3,1,M,1990,2026-10-31 09:00:00,x,5,6\n';
+  const horas = [], pm = [];
+  for (let d = 19; d <= 27; d++) { horas.push(`2026-12-${d}T00:00`); pm.push(d); }
+  global.fetch = async (u) => {
+    const url = String(u);
+    if (url.includes('iieg')) return new Response(iieg);
+    if (url.includes('open-meteo')) return new Response(JSON.stringify({ hourly: { time: horas, pm2_5: pm, pm10: pm, ozone: pm, nitrogen_dioxide: pm } }));
+    if (url.includes('nomenclatura')) return new Response('id,name,latitude\n5,Centro,0\n');
+    if (url.includes('datos_abiertos_2026_10')) return new Response(bici);
+    return new Response('<a href="/site/assets/files/9/datos_abiertos_2026_09.csv">s</a><a href="/site/assets/files/10/datos_abiertos_2026_10.csv">o</a><a href="/site/assets/files/1/nomenclatura_2026_10.csv">n</a>');
+  };
   try {
-    let cuerpo;
-    const res = { setHeader() {}, end(t) { cuerpo = JSON.parse(t); } };
+    let c;
+    const res = { setHeader() {}, end(t) { c = JSON.parse(t); } };
     await api({ method: 'GET', url: '/api/ub-estadisticas', query: { ruta: 'ub-estadisticas' }, headers: {}, socket: {} }, res);
-    const s = cuerpo.siniestros;
-    assert.deepStrictEqual([s.siniestros, s.personas, s.lesionados, s.fallecidos, s.municipiosUnicos], [2, 4, 2, 1, 2]);
-    assert.deepStrictEqual(s.porAnio.map(a => [a.anio, a.total]), [['2015', 1], ['2016', 1]]);
-    assert.strictEqual(cuerpo.mibici.viajesAcumulados, 1234);
+    const s = c.siniestros;
+    assert.deepStrictEqual([s.desde, s.hasta, s.siniestros, s.personas, s.fallecidos, s.semanaAnterior], ['2025-12-25', '2025-12-31', 2, 3, 1, 1]);
+    assert.deepStrictEqual([c.mibici.desde, c.mibici.viajes, c.mibici.semanaAnterior, c.mibici.estaciones[0].nombre], ['2026-10-25', 1, 1, 'Centro']);
+    assert.deepStrictEqual([c.aire.desde, c.aire.hasta, c.aire.promedio.pm2_5], ['2026-12-20', '2026-12-26', 23]);
   } finally { global.fetch = original; }
 });
 }

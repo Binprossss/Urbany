@@ -375,7 +375,7 @@ rutas['ub-exportar_excel'] = async (req, res) => {
 
 
 // ===================== /api/ub-estadisticas =====================
-// Indicadores públicos reales: IIEG (siniestros viales) y MiBici (viajes acumulados).
+// Última semana publicada: IIEG (siniestros), MiBici (viajes) y CAMS/Open-Meteo (aire).
 // No se generan cifras sintéticas. Si una fuente falla, se informa como no disponible.
 {
 let cacheEstadisticas = null;
@@ -409,94 +409,161 @@ function* filasCsv(texto) {
   }
   if (campo !== '' || fila.length) { fila.push(campo); yield fila; }
 }
+// Días como número entero, para recortar semanas. Acepta aaaa-mm-dd y dd/mm/aaaa.
+function numeroDia(texto) {
+  const t = String(texto || '').trim();
+  let m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return Date.UTC(m[1], m[2] - 1, m[3]) / 864e5;
+  m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  return m ? Date.UTC(m[3], m[2] - 1, m[1]) / 864e5 : null;
+}
+const fechaIso = (dia) => new Date(dia * 864e5).toISOString().slice(0, 10);
+const semanaVacia = (hasta) => Array.from({ length: 7 }, (_, i) => ({ fecha: fechaIso(hasta - 6 + i), total: 0 }));
+function contar(mapa, nombre, muertes = 0) {
+  const x = mapa.get(nombre) || { nombre, total: 0, fallecidos: 0 };
+  x.total++; x.fallecidos += muertes;
+  mapa.set(nombre, x);
+}
 // Cada fila es una persona involucrada; el siniestro se identifica con la columna `id`.
+// Solo se cuentan los últimos 7 días que trae el archivo.
 function resumirSiniestros(texto) {
   const filas = filasCsv(texto.replace(/^\uFEFF/, ''));
   const cab = (filas.next().value || []).map(c => c.trim().toLowerCase());
   // Nombres del CSV publicado; el diccionario del IIEG usa los segundos.
   const col = {};
-  for (const [n, nombres] of Object.entries({ id: ['id'], anio: ['anio'], mun: ['mun', 'mun_xyint'], les: ['dherido', 'lesionado'], mue: ['dmuerto', 'muerto'] })) {
+  for (const [n, nombres] of Object.entries({ id: ['id'], fecha: ['fecha'], mun: ['mun', 'mun_xyint'], les: ['dherido', 'lesionado'], mue: ['dmuerto', 'muerto'] })) {
     col[n] = nombres.map(x => cab.indexOf(x)).find(x => x >= 0);
     if (col[n] === undefined) throw new Error('Falta la columna ' + nombres[0]);
   }
-  // Desgloses opcionales: si el archivo no trae la columna, ese desglose se omite.
-  const porSiniestro = { porHora: 'rango_hora', porDia: 'dia_sem', porTipo: 'tipo_siniestro' };
-  const porPersona = { porUsuario: 'tipo_usuario', porSexo: 'sexo', porEdad: 'rango_edad' };
-  const grupos = {};
-  const sumar = (clave, f, muertes) => {
-    const i = cab.indexOf(porSiniestro[clave] || porPersona[clave]);
-    if (i < 0) return;
-    const nombre = (f[i] || '').trim() || 'Sin datos';
-    const g = (grupos[clave] = grupos[clave] || new Map());
-    const x = g.get(nombre) || { nombre, total: 0, fallecidos: 0 };
-    x.total++; x.fallecidos += muertes;
-    g.set(nombre, x);
-  };
-  const vistos = new Set(), anios = {}, municipios = {};
-  let personas = 0, lesionados = 0, fallecidos = 0;
+  let hasta = null;
+  const recientes = [];
   for (const f of filas) {
-    const id = (f[col.id] || '').trim();
-    if (!id) continue;
+    const dia = numeroDia(f[col.fecha]);
+    if (dia === null || !(f[col.id] || '').trim()) continue;
+    if (hasta === null || dia > hasta) hasta = dia;
+    if (dia >= hasta - 13) recientes.push([dia, f]);
+  }
+  if (hasta === null) return { disponible: false, url: IIEG_PAGINA };
+  // Desgloses opcionales: si el archivo no trae la columna, ese desglose se omite.
+  const porSiniestro = { porMunicipio: col.mun, porHora: cab.indexOf('rango_hora'), porTipo: cab.indexOf('tipo_siniestro') };
+  const porPersona = { porUsuario: cab.indexOf('tipo_usuario'), porEdad: cab.indexOf('rango_edad'), porSexo: cab.indexOf('sexo') };
+  const grupos = {};
+  const sumar = (columnas, f, muertes) => {
+    for (const [clave, i] of Object.entries(columnas)) if (i >= 0) contar((grupos[clave] = grupos[clave] || new Map()), (f[i] || '').trim() || 'Sin datos', muertes);
+  };
+  const vistos = new Set(), anteriores = new Set(), porFecha = semanaVacia(hasta);
+  let personas = 0, lesionados = 0, fallecidos = 0;
+  for (const [dia, f] of recientes) {
+    const id = f[col.id].trim();
+    if (dia < hasta - 6) { if (dia >= hasta - 13) anteriores.add(id); continue; }
     personas++;
-    const les = Number(f[col.les]) === 1 ? 1 : 0;
     const mue = Number(f[col.mue]) === 1 ? 1 : 0;
-    lesionados += les; fallecidos += mue;
-    const anio = (f[col.anio] || '').trim();
-    const a = /^(19|20)\d{2}$/.test(anio) ? (anios[anio] = anios[anio] || { anio, total: 0, lesionados: 0, fallecidos: 0 }) : null;
-    if (a) { a.lesionados += les; a.fallecidos += mue; }
-    for (const clave in porPersona) sumar(clave, f, mue);
+    lesionados += Number(f[col.les]) === 1 ? 1 : 0; fallecidos += mue;
+    sumar(porPersona, f, mue);
     if (vistos.has(id)) continue;
-    for (const clave in porSiniestro) sumar(clave, f, 0);
     vistos.add(id);
-    if (a) a.total++;
-    const mun = (f[col.mun] || '').trim();
-    if (mun && !/^(n\/?[ad]|sin datos?|no .*)$/i.test(mun)) municipios[mun] = (municipios[mun] || 0) + 1;
+    porFecha[dia - hasta + 6].total++;
+    sumar(porSiniestro, f, 0);
   }
   return {
-    disponible: vistos.size > 0,
-    siniestros: vistos.size,
-    personas, lesionados, fallecidos,
-    municipiosUnicos: Object.keys(municipios).length,
-    porAnio: Object.values(anios).sort((a, b) => a.anio.localeCompare(b.anio)),
+    disponible: true,
+    desde: fechaIso(hasta - 6), hasta: fechaIso(hasta),
+    siniestros: vistos.size, semanaAnterior: anteriores.size,
+    personas, lesionados, fallecidos, porFecha,
     ...Object.fromEntries(Object.entries(grupos).map(([k, g]) => [k, [...g.values()]])),
-    porMunicipio: Object.entries(municipios).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([municipio, total]) => ({ municipio, total })),
     fuente: 'Instituto de Información Estadística y Geográfica de Jalisco (IIEG), CC BY 4.0',
     url: IIEG_PAGINA
   };
 }
-function extraerIndicador(html, etiqueta) {
-  const plano = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/\s+/g, ' ');
-  const escaped = etiqueta.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const m = plano.match(new RegExp(escaped + '[\\s.:]*([0-9][0-9,.]*)', 'i'));
-  if (!m) return null;
-  const n = Number(m[1].replace(/[,.]/g, ''));
-  return Number.isFinite(n) ? n : null;
+const MIBICI = 'https://mibici.net';
+// Viajes de los últimos 7 días del archivo mensual más reciente.
+function resumirViajes(texto, estaciones) {
+  const lineas = texto.replace(/^\uFEFF/, '').split(/\r?\n/);
+  const cab = lineas[0].split(',').map(c => c.replace(/"/g, '').trim().toLowerCase());
+  const iInicio = cab.findIndex(c => c.startsWith('inicio')), iOrigen = cab.findIndex(c => c.startsWith('origen'));
+  if (iInicio < 0 || iOrigen < 0) throw new Error('Columnas de MiBici no reconocidas: ' + cab.join('|'));
+  let hasta = null;
+  const recientes = [];
+  for (let n = 1; n < lineas.length; n++) {
+    const f = lineas[n].replace(/"/g, '').split(',');
+    const dia = numeroDia(f[iInicio]);
+    if (dia === null) continue;
+    if (hasta === null || dia > hasta) hasta = dia;
+    if (dia >= hasta - 13) recientes.push([dia, f]);
+  }
+  if (hasta === null) throw new Error('MiBici sin fechas reconocibles');
+  const porFecha = semanaVacia(hasta), origenes = new Map(), horas = new Map();
+  let viajes = 0, semanaAnterior = 0;
+  for (const [dia, f] of recientes) {
+    if (dia < hasta - 6) { if (dia >= hasta - 13) semanaAnterior++; continue; }
+    viajes++;
+    porFecha[dia - hasta + 6].total++;
+    const hora = f[iInicio].match(/[ T](\d{1,2}):/);
+    if (hora) contar(horas, hora[1].padStart(2, '0') + ':00');
+    const id = (f[iOrigen] || '').trim();
+    contar(origenes, estaciones.get(id) || 'Estación ' + id);
+  }
+  return {
+    disponible: true,
+    desde: fechaIso(hasta - 6), hasta: fechaIso(hasta),
+    viajes, semanaAnterior, porFecha,
+    porHora: [...horas.values()],
+    estaciones: [...origenes.values()].sort((a, b) => b.total - a.total).slice(0, 10),
+    url: MIBICI + '/es/datos-abiertos/'
+  };
+}
+async function consultarMibici() {
+  const html = decodificar(await descargar(MIBICI + '/es/datos-abiertos/'));
+  const enlaces = (patron) => (html.match(patron) || []).sort((a, b) => a.slice(a.lastIndexOf('/')).localeCompare(b.slice(b.lastIndexOf('/'))));
+  const viajes = enlaces(/\/site\/assets\/files\/\d+\/datos_abiertos_\d{4}_\d{2}[^"']*?\.csv/g).pop();
+  const nombres = enlaces(/\/site\/assets\/files\/\d+\/nomenclatura_[^"']*?\.csv/g).pop();
+  if (!viajes) throw new Error('No se encontró el archivo mensual de MiBici');
+  const estaciones = new Map();
+  if (nombres) {
+    try {
+      let primera = true;
+      for (const f of filasCsv(decodificar(await descargar(MIBICI + nombres)))) {
+        if (primera) { primera = false; continue; }
+        if (f[0] && f[1]) estaciones.set(f[0].trim(), f[1].trim());
+      }
+    } catch (e) { console.warn('estadisticas MiBici nombres:', e.message); }
+  }
+  return resumirViajes(decodificar(await descargar(MIBICI + viajes, 40000)), estaciones);
+}
+// Calidad del aire: estimación de modelo (CAMS vía Open-Meteo), no estaciones de medición.
+const AIRE = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=20.6736&longitude=-103.344&hourly=pm2_5,pm10,ozone,nitrogen_dioxide&past_days=7&forecast_days=1&timezone=America%2FMexico_City';
+function resumirAire(datos) {
+  const h = datos.hourly, claves = ['pm2_5', 'pm10', 'ozone', 'nitrogen_dioxide'];
+  // El último día devuelto es hoy, todavía incompleto: se excluye.
+  const dias = [...new Set(h.time.map(t => t.slice(0, 10)))].slice(0, -1).slice(-7);
+  const media = (clave, filtro) => {
+    const v = h[clave].filter((x, i) => x !== null && filtro(h.time[i].slice(0, 10)));
+    return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10 : null;
+  };
+  if (!dias.length) return { disponible: false };
+  return {
+    disponible: true, desde: dias[0], hasta: dias[dias.length - 1],
+    promedio: Object.fromEntries(claves.map(c => [c, media(c, d => dias.includes(d))])),
+    porFecha: dias.map(fecha => ({ fecha, total: media('pm2_5', d => d === fecha) }))
+  };
 }
 rutas['ub-estadisticas'] = async (req, res) => {
   if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return json(res, 405, { detail: 'Método no permitido.' }); }
   if (cacheEstadisticas && Date.now() < cacheEstadisticasHasta) return json(res, 200, cacheEstadisticas);
-  const [iieg, mibici] = await Promise.allSettled([
-    descargar(IIEG_CSV, 30000).then(b => resumirSiniestros(decodificar(b))),
-    descargar('https://mibici.net/es/datos-abiertos/').then(b => decodificar(b))
-  ]);
-  const salida = { actualizado: new Date().toISOString() };
-  if (iieg.status === 'fulfilled') salida.siniestros = iieg.value;
-  else {
-    console.warn('estadisticas IIEG:', iieg.reason.message);
-    salida.siniestros = { disponible: false, fuente: 'IIEG', url: IIEG_PAGINA };
-  }
-  const html = mibici.status === 'fulfilled' ? mibici.value : '';
-  const viajes = extraerIndicador(html, 'Total de viajes realizados');
-  salida.mibici = {
-    disponible: viajes !== null,
-    viajesAcumulados: viajes,
-    registros: extraerIndicador(html, 'Registros totales'),
-    fuente: 'MiBici — Datos abiertos',
-    url: 'https://mibici.net/es/datos-abiertos/',
-    cobertura: 'Histórico de viajes descargable por mes y año; el total acumulado se actualiza en el portal de MiBici.'
+  const fuentes = {
+    siniestros: descargar(IIEG_CSV, 30000).then(b => resumirSiniestros(decodificar(b))),
+    mibici: consultarMibici(),
+    aire: descargar(AIRE).then(b => resumirAire(JSON.parse(decodificar(b))))
   };
+  const resultados = await Promise.allSettled(Object.values(fuentes));
+  const salida = { actualizado: new Date().toISOString() };
+  Object.keys(fuentes).forEach((nombre, i) => {
+    const r = resultados[i];
+    if (r.status === 'fulfilled') salida[nombre] = r.value;
+    else { console.warn('estadisticas ' + nombre + ':', r.reason.message); salida[nombre] = { disponible: false }; }
+  });
   // Solo se guarda una respuesta completa, para reintentar pronto si una fuente falló.
-  if (salida.siniestros.disponible && salida.mibici.disponible) {
+  if (Object.keys(fuentes).every(n => salida[n].disponible)) {
     cacheEstadisticas = salida;
     cacheEstadisticasHasta = Date.now() + 6 * 60 * 60 * 1000;
   }
