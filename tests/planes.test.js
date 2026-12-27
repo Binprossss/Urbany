@@ -34,7 +34,7 @@ test('contenido de los planes municipales', async () => {
   assert.match(movilidad, /Pág\. \d+/);
   assert.match(movilidad, /2024-2027/);
   assert.match(await responder('¿Qué dice el plan 2021-2024 sobre seguridad?'), /ya terminó/);
-  assert.match(await responder('¿Qué dice el plan de centro de población sobre áreas verdes?'), /versión 2017/);
+  assert.match(await responder('¿Qué dice el plan de centro de población 2017 sobre áreas verdes?'), /versión 2017/);
 });
 
 test('planes parciales de Minerva y Oblatos', async () => {
@@ -50,7 +50,7 @@ test('planes parciales de Minerva y Oblatos', async () => {
 
 test('búsqueda semántica: preguntas generales llegan a los planes y las ajenas no', async () => {
   assert.match(await responder('¿Qué se hace contra la delincuencia?'), /planes de desarrollo[\s\S]*pág\. \d+/);
-  assert.match(await responder('déficit de vivienda'), /Centro de Población|Gobernanza/);
+  assert.match(await responder('déficit de vivienda'), /Programa Municipal de Desarrollo Urbano|Gobernanza/);
   assert.match(await responder('precio del dólar'), /No tengo eso cargado/);
   assert.match(await responder('¿Quién gobierna Jalisco?'), /No tengo eso cargado/);
 });
@@ -65,4 +65,15 @@ test('una pregunta corta de otro tema no se pega a la anterior', async () => {
   const antes = await motor.responderChat(corpus, { pregunta: 'uso de suelo en Jardines del Bosque' });
   const r = await motor.responderChat(corpus, { pregunta: '¿Qué se hace contra la delincuencia?', previa: 'uso de suelo en Jardines del Bosque', memoria: antes.memoria });
   assert.match(r.respuesta_texto, /planes de desarrollo[\s\S]*pág\. \d+/);
+});
+
+test('el Programa Municipal de Desarrollo Urbano 2026 está cargado y se indica la página', async () => {
+  const r = await responder('¿Qué dice el programa municipal de desarrollo urbano sobre vivienda?');
+  assert.match(r, /pág\. \d+ del PDF/);
+  assert.match(r, /Registro Público/);
+  assert.match(r, /GacetaTomoVEjemplar29Octubre20-2026\.pdf/);
+  assert.doesNotMatch(r, /"/); // el texto de dos columnas no se cita literal
+  assert.match(await responder('¿Cuáles son los distritos urbanos?'), /Cruz del Sur[\s\S]*2026/);
+  assert.doesNotMatch(await responder('¿Cuándo se actualizó el Programa Municipal de Desarrollo Urbano?'), /No tengo cargada/);
+  assert.match(await responder('¿Qué dice el plan de centro de población 2017 sobre áreas verdes?'), /versión 2017/);
 });

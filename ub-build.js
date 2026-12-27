@@ -111,6 +111,7 @@ function construirPlanes() {
     'plan-centro-de-poblacion-2017.txt': 'Plan de Desarrollo Urbano de Centro de Población 2017-2042',
     'plan-municipal-2021-2024.txt': 'Plan Municipal de Desarrollo 2021-2024',
     'plan-municipal-2024-2027.txt': 'Plan Municipal de Desarrollo y Gobernanza 2024-2027',
+    'programa-municipal-2026.txt': 'Programa Municipal de Desarrollo Urbano 2026',
   };
   const docs = [];
   const chunks = [];

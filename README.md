@@ -19,7 +19,7 @@ Sitio de movilidad y normativa urbana. Detecta vehículos y personas en el naveg
 | `lib/ub-normativa.js` | Conversación de URBIN y motor de búsqueda normativa |
 | `pdf/`, `rag/` | PDFs normativos y su índice de búsqueda |
 | `vendor/`, `yolov8n.onnx` | Modelo de detección (lo usa el motor local con CUDA) |
-| `textos/` | Texto de los planes municipales; la compilación crea `rag/planes.json` |
+| `textos/` | Texto de los planes municipales y del Programa Municipal de Desarrollo Urbano 2026 (se indica la página, sin cita literal); la compilación crea `rag/planes.json` |
 | `ub-semantica.js` | Búsqueda semántica: aprende de los PDF y planes qué palabras se usan igual y genera `rag/semantica.json` |
 | `ub-build.js` | Compilación: índice, copia a `public/` y minificado |
 | `ub-server.js` | Servidor de vista local |
