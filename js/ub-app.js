@@ -277,6 +277,10 @@ const heroSlides = [
         let cartoDarkLayer = null;
         let topoLayer = null;
         let visorUrbanoWMS = null;
+        // Visor de consulta pública del PMDU 2026 y su GeoServer
+        const VISOR_PMDU = 'https://mapa.guadalajara.gob.mx/ConsultapublicaPMDU2026';
+        const PMDU_WMS = 'https://mapa.guadalajara.gob.mx:8443/geoserver/ordenamiento/wms';
+        const capaPmdu = (nombre) => L.tileLayer.wms(PMDU_WMS, { layers: 'ordenamiento:' + nombre, format: 'image/png', transparent: true, opacity: 0.65 });
         let imeplanZonifWMS = null;
         let imeplanMovilidadWMS = null;
         let capaZonificacionActiva = true;
@@ -330,6 +334,18 @@ const heroSlides = [
                 });
             } catch (_) {}
         }
+        // Añade las demás capas E1 del visor (centralidades, movilidad, ecosistemas) con el nombre que publique el servidor.
+        async function cargarCapasPmdu() {
+            try {
+                const r = await fetch(`${PMDU_WMS}?service=WMS&version=1.1.1&request=GetCapabilities`);
+                if (!r.ok) return;
+                const xml = new DOMParser().parseFromString(await r.text(), 'text/xml');
+                const nombres = [...xml.getElementsByTagName('Layer')]
+                    .map(l => [...l.children].find(c => c.localName === 'Name')?.textContent?.trim().replace(/^ordenamiento:/, ''))
+                    .filter(n => n && /^E1-[B-D] /.test(n) && !/\d{8}$/.test(n));
+                nombres.forEach(n => controlCapas.addOverlay(capaPmdu(n), `PMDU 2026 · ${n.slice(5)} (${n.slice(0, 4)})`));
+            } catch (_) {}
+        }
         function initMapOlmos() {
             const cont = document.getElementById('map');
             if (!cont) return false;
@@ -369,12 +385,9 @@ const heroSlides = [
                 subdomains: 'abc',
                 attribution: '&copy; OpenTopoMap'
             });
-            visorUrbanoWMS = L.tileLayer.wms('https://mapa.guadalajara.gob.mx:8443/geoserver/ordenamiento/wms', {
-                layers: 'ordenamiento:E3-Zonificaci\u00f3n Primaria',
-                format: 'image/png',
-                transparent: true,
-                opacity: 0.65
-            });
+            visorUrbanoWMS = capaPmdu('E3-Zonificación Primaria');
+            const capaVialPmdu = capaPmdu('E1-A Sistema Vial');
+            const capaAreasPmdu = capaPmdu('E2-Clasificación de áreas');
             imeplanZonifWMS = L.tileLayer.wms(IMEPLAN_WMS, {
                 layers: 'Zonificaci\u00f3n primaria',
                 format: 'image/png',
@@ -410,13 +423,16 @@ const heroSlides = [
                         'Relieve (Topográfico)': topoLayer
                     },
                     {
-                        'Zonificación Guadalajara (E3)': visorUrbanoWMS,
+                        'PMDU 2026 · Zonificación primaria (E3)': visorUrbanoWMS,
+                        'PMDU 2026 · Clasificación de áreas (E2)': capaAreasPmdu,
+                        'PMDU 2026 · Sistema vial (E1-A)': capaVialPmdu,
                         'Zonificación ZMG (IMEPLAN)': imeplanZonifWMS,
                         'Accesibilidad y Movilidad (IMEPLAN)': imeplanMovilidadWMS
                     },
                     { collapsed: true, position: 'topright' }
                 ).addTo(mapOlmos);
                 cargarCapasPpdu();
+                cargarCapasPmdu();
             } catch (_) {}
             mapOlmos.on('click', function (e) {
                 if (!dentroDeJalisco(e.latlng)) { avisoFueraDeJalisco(); return; }
@@ -1634,6 +1650,7 @@ function cambiarSeccionPrincipal(sec) {
                 <button type="button" class="ub-pop-sec" data-click="quitarUbicacionSeleccionada" aria-label="Quitar ubicación de URBIN"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Quitar ubicación</button>
                 <div class="ub-pop-links">
                   <button type="button" data-click="cargarCoordenadasEnCalculadora" data-args="[${latlng.lat}, ${latlng.lng}]">Calcular COS / CUS</button>
+                  <a href="${VISOR_PMDU}" target="_blank" rel="noopener noreferrer">Visor PMDU 2026</a>
                   <a href="https://www.google.com/maps?q=${latlng.lat},${latlng.lng}" target="_blank" rel="noopener noreferrer">Google Maps <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
                 </div>
               </div>

@@ -1,0 +1,173 @@
+[
+ {
+  "mapa": "5.1",
+  "titulo": "Resultados de la cartografía participativa",
+  "pagina": 85,
+  "capa": "",
+  "claves": "",
+  "descripcion": "",
+  "revisado": false
+ },
+ {
+  "mapa": "5.2",
+  "titulo": "Resultados del taller de mesas temáticas",
+  "pagina": 92,
+  "capa": "",
+  "claves": "",
+  "descripcion": "",
+  "revisado": false
+ },
+ {
+  "mapa": "5.3",
+  "titulo": "Identificación de prácticas cotidianas",
+  "pagina": 94,
+  "capa": "",
+  "claves": "",
+  "descripcion": "",
+  "revisado": false
+ },
+ {
+  "mapa": "5.4",
+  "titulo": "Validación y delimitación de los PDC",
+  "pagina": 97,
+  "capa": "",
+  "claves": "",
+  "descripcion": "",
+  "revisado": false
+ },
+ {
+  "mapa": "5.5",
+  "titulo": "Cartografía participativa del taller",
+  "pagina": 103,
+  "capa": "",
+  "claves": "",
+  "descripcion": "",
+  "revisado": false
+ },
+ {
+  "mapa": "5.6",
+  "titulo": "Espacios prioritarios de atención",
+  "pagina": 106,
+  "capa": "",
+  "claves": "",
+  "descripcion": "",
+  "revisado": false
+ },
+ {
+  "mapa": "5.7",
+  "titulo": "Polígonos de implementación propuestos para las estrategias",
+  "pagina": 109,
+  "capa": "",
+  "claves": "",
+  "descripcion": "",
+  "revisado": false
+ },
+ {
+  "mapa": "5.8",
+  "titulo": "Principales temáticas y problemáticas",
+  "pagina": 115,
+  "capa": "",
+  "claves": "",
+  "descripcion": "",
+  "revisado": false
+ },
+ {
+  "mapa": "6.1",
+  "titulo": "Ubicación del municipio de Guadalajara",
+  "pagina": 118,
+  "capa": "",
+  "claves": "",
+  "descripcion": "",
+  "revisado": false
+ },
+ {
+  "mapa": "10.1",
+  "titulo": "Unidades de Gestión Territorial",
+  "pagina": 698,
+  "capa": "",
+  "claves": "unidad(es)? de gestion",
+  "descripcion": "",
+  "revisado": false
+ },
+ {
+  "mapa": "10.2",
+  "titulo": "Distritos y subdistritos urbanos",
+  "pagina": 699,
+  "capa": "",
+  "claves": "distritos? (y subdistritos|urbanos?)|subdistritos?",
+  "descripcion": "",
+  "revisado": false
+ },
+ {
+  "mapa": "10.3",
+  "titulo": "Sistema vial",
+  "pagina": 704,
+  "capa": "E1-A Sistema vial",
+  "claves": "sistema vial|vialidad(es)?",
+  "descripcion": "",
+  "revisado": false
+ },
+ {
+  "mapa": "10.4",
+  "titulo": "Sistema de centralidades",
+  "pagina": 708,
+  "capa": "E1-B Sistema de Centralidades",
+  "claves": "centralidad(es)?",
+  "descripcion": "",
+  "revisado": false
+ },
+ {
+  "mapa": "10.5",
+  "titulo": "Sistema de acciones de movilidad",
+  "pagina": 714,
+  "capa": "E1-C Sistema de Acciones de Movilidad",
+  "claves": "acciones de movilidad",
+  "descripcion": "",
+  "revisado": false
+ },
+ {
+  "mapa": "10.6",
+  "titulo": "Sistema de funciones ecosistémicas",
+  "pagina": 721,
+  "capa": "E1-D Sistema de Funciones Ecosistémicas",
+  "claves": "funciones ecosistemicas",
+  "descripcion": "",
+  "revisado": false
+ },
+ {
+  "mapa": "10.7",
+  "titulo": "Clasificación de áreas",
+  "pagina": 726,
+  "capa": "E2 Clasificación de áreas",
+  "claves": "clasificacion de areas",
+  "descripcion": "",
+  "revisado": false
+ },
+ {
+  "mapa": "10.8",
+  "titulo": "Zonificación primaria",
+  "pagina": 733,
+  "capa": "E3 Zonificación primaria",
+  "claves": "zonificacion",
+  "descripcion": "",
+  "revisado": false
+ },
+ {
+  "mapa": "10.9",
+  "titulo": "Intervenciones estratégicas: entornos de equipamientos",
+  "pagina": 738,
+  "capa": "",
+  "claves": "intervenciones estrategicas|entornos de equipamiento",
+  "descripcion": "",
+  "revisado": false
+ },
+ {
+  "mapa": "12.1",
+  "titulo": "Sedes para recibir observaciones de la consulta",
+  "pagina": 839,
+  "capa": "",
+  "claves": "",
+  "descripcion": "",
+  "revisado": false
+ }
+]
