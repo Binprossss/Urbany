@@ -5,7 +5,36 @@
   const setText = (id, value) => { const el = $(id); if (el) el.textContent = value; };
   const unavailable = 'No disponible';
 
+  const escapar = (t) => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const sinAcentos = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const DIAS = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom'];
+  const posicionDia = (t) => { const i = DIAS.indexOf(sinAcentos(t).slice(0, 3)); return i < 0 ? DIAS.length : i; };
+  const porTotal = (a, b) => b.total - a.total;
+  const porNombre = (a, b) => a.nombre.localeCompare(b.nombre, 'es', { numeric: true });
+  const DESGLOSES = [
+    ['porMunicipio', 'Siniestros por municipio', porTotal],
+    ['porTipo', 'Siniestros por tipo', porTotal],
+    ['porHora', 'Siniestros por horario', porNombre],
+    ['porDia', 'Siniestros por día de la semana', (a, b) => posicionDia(a.nombre) - posicionDia(b.nombre)],
+    ['porUsuario', 'Personas involucradas por tipo de usuario', porTotal, true],
+    ['porEdad', 'Personas involucradas por edad', porNombre, true],
+    ['porSexo', 'Personas involucradas por sexo', porTotal, true]
+  ];
+
+  function renderDesgloses(data) {
+    const caja = $('iieg-desgloses');
+    if (!caja) return;
+    caja.innerHTML = DESGLOSES.map(([clave, titulo, orden, conMuertes]) => {
+      const filas = (data?.[clave] || []).map(x => ({ ...x, nombre: String(x.nombre ?? x.municipio) })).sort(orden);
+      if (!filas.length) return '';
+      const max = Math.max(...filas.map(x => x.total), 1);
+      const barras = filas.map(x => `<div class="bar-row"><span class="text-gray-300">${escapar(x.nombre)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.max(1, x.total / max * 100).toFixed(2)}%"></div></div><strong class="text-right font-mono">${fmt(x.total)}</strong></div>${conMuertes ? `<p class="text-xs text-gray-400 text-right">${fmt(x.fallecidos)} fallecidas</p>` : ''}`).join('');
+      return `<div class="panel text-white rounded-xl p-5 min-w-0"><h3 class="font-bold mb-4">${titulo}</h3><div class="space-y-3">${barras}</div></div>`;
+    }).join('');
+  }
+
   function renderSiniestros(data) {
+    renderDesgloses(data?.disponible ? data : null);
     if (!data || !data.disponible) {
       setText('iieg-total', unavailable);
       setText('iieg-lesionados', unavailable);

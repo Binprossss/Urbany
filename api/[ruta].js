@@ -419,6 +419,19 @@ function resumirSiniestros(texto) {
     col[n] = nombres.map(x => cab.indexOf(x)).find(x => x >= 0);
     if (col[n] === undefined) throw new Error('Falta la columna ' + nombres[0]);
   }
+  // Desgloses opcionales: si el archivo no trae la columna, ese desglose se omite.
+  const porSiniestro = { porHora: 'rango_hora', porDia: 'dia_sem', porTipo: 'tipo_siniestro' };
+  const porPersona = { porUsuario: 'tipo_usuario', porSexo: 'sexo', porEdad: 'rango_edad' };
+  const grupos = {};
+  const sumar = (clave, f, muertes) => {
+    const i = cab.indexOf(porSiniestro[clave] || porPersona[clave]);
+    if (i < 0) return;
+    const nombre = (f[i] || '').trim() || 'Sin datos';
+    const g = (grupos[clave] = grupos[clave] || new Map());
+    const x = g.get(nombre) || { nombre, total: 0, fallecidos: 0 };
+    x.total++; x.fallecidos += muertes;
+    g.set(nombre, x);
+  };
   const vistos = new Set(), anios = {}, municipios = {};
   let personas = 0, lesionados = 0, fallecidos = 0;
   for (const f of filas) {
@@ -431,7 +444,9 @@ function resumirSiniestros(texto) {
     const anio = (f[col.anio] || '').trim();
     const a = /^(19|20)\d{2}$/.test(anio) ? (anios[anio] = anios[anio] || { anio, total: 0, lesionados: 0, fallecidos: 0 }) : null;
     if (a) { a.lesionados += les; a.fallecidos += mue; }
+    for (const clave in porPersona) sumar(clave, f, mue);
     if (vistos.has(id)) continue;
+    for (const clave in porSiniestro) sumar(clave, f, 0);
     vistos.add(id);
     if (a) a.total++;
     const mun = (f[col.mun] || '').trim();
@@ -443,6 +458,7 @@ function resumirSiniestros(texto) {
     personas, lesionados, fallecidos,
     municipiosUnicos: Object.keys(municipios).length,
     porAnio: Object.values(anios).sort((a, b) => a.anio.localeCompare(b.anio)),
+    ...Object.fromEntries(Object.entries(grupos).map(([k, g]) => [k, [...g.values()]])),
     porMunicipio: Object.entries(municipios).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([municipio, total]) => ({ municipio, total })),
     fuente: 'Instituto de Información Estadística y Geográfica de Jalisco (IIEG), CC BY 4.0',
     url: IIEG_PAGINA
