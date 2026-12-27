@@ -13,6 +13,15 @@ const rutas = Object.create(null);
 rutas['ub-health'] = (req, res) => json(res, 200, { status: 'online' });
 }
 
+// ===================== /api/ub-mapa =====================
+{
+// Token público de Mapbox (pk.) para dibujar el mapa. Se guarda en Vercel y no en el repositorio; nunca se entrega uno secreto.
+rutas['ub-mapa'] = (req, res) => {
+  const token = String(process.env.MAPBOX_TOKEN || '').trim();
+  return json(res, 200, { token: token.startsWith('pk.') ? token : null });
+};
+}
+
 // ===================== /api/ub-buscar =====================
 {
 // Buscador de la lupa. El índice (rag/) no se publica: se consulta aquí.

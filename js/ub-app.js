@@ -355,36 +355,40 @@ const heroSlides = [
                 return false;
             }
             if (cont._leaflet_id) { try { cont._leaflet_id = null; cont.innerHTML = ''; } catch (_) {} }
-            function conRespaldo(principal, respaldo, opts) {
-                const capa = L.tileLayer(principal, opts);
-                let fallos = 0, cargadas = 0, cambiado = false;
-                capa.on('tileload', () => { cargadas++; });
-                capa.on('tileerror', () => {
-                    fallos++;
-                    if (!cambiado && fallos >= 4 && cargadas === 0) {
-                        cambiado = true;
-                        capa.setUrl(respaldo.url);
-                        if (respaldo.attribution) capa.options.attribution = respaldo.attribution;
-                    }
-                });
+            // Diseño del mapa: estilos de Mapbox. El token público llega del servidor (variable MAPBOX_TOKEN);
+            // sin token, o si Mapbox no responde, se quedan las capas libres.
+            const estilos = [];
+            const capaMapbox = (estilo, libre) => {
+                const capa = L.tileLayer(libre.url, { maxZoom: 20, maxNativeZoom: libre.zoom, subdomains: 'abc', attribution: libre.attribution });
+                estilos.push({ capa, estilo, libre });
                 return capa;
+            };
+            osmLayer = capaMapbox('streets-v12', { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', zoom: 19, attribution: '&copy; OpenStreetMap' });
+            googleSatelliteLayer = capaMapbox('satellite-streets-v12', { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', zoom: 19, attribution: 'Esri World Imagery' });
+            cartoDarkLayer = capaMapbox('dark-v11', { url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', zoom: 19, attribution: '&copy; OpenStreetMap &copy; CARTO' });
+            topoLayer = capaMapbox('outdoors-v12', { url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', zoom: 17, attribution: '&copy; OpenTopoMap' });
+            const ATRIBUCION_MAPBOX = '&copy; <a href="https://www.mapbox.com/about/maps/">Mapbox</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+            function ponerFuente(capa, url, opciones) {
+                const visible = mapOlmos && mapOlmos.hasLayer(capa);
+                if (visible) mapOlmos.attributionControl.removeAttribution(capa.options.attribution);
+                Object.assign(capa.options, opciones);
+                if (visible) mapOlmos.attributionControl.addAttribution(capa.options.attribution);
+                capa.setUrl(url);
             }
-            osmLayer = conRespaldo('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', attribution: '&copy; OpenStreetMap &copy; CARTO'
-            }, { maxZoom: 19, subdomains: 'abc', attribution: '&copy; OpenStreetMap' });
-            googleSatelliteLayer = conRespaldo('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
-                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', attribution: 'Esri World Imagery'
-            }, { maxZoom: 20, attribution: '&copy; Google' });
-            cartoDarkLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-                maxZoom: 19,
-                subdomains: 'abcd',
-                attribution: '&copy; OpenStreetMap &copy; CARTO'
-            });
-            topoLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-                maxZoom: 17,
-                subdomains: 'abc',
-                attribution: '&copy; OpenTopoMap'
-            });
+            fetch('/api/ub-mapa').then(r => r.ok ? r.json() : null).then(d => {
+                if (!d || !d.token) return;
+                estilos.forEach(({ capa, estilo, libre }) => {
+                    let fallos = 0, cargadas = 0, devuelta = false;
+                    capa.on('tileload', () => { cargadas++; });
+                    capa.on('tileerror', () => {
+                        if (devuelta || cargadas > 0 || ++fallos < 4) return;
+                        devuelta = true;
+                        ponerFuente(capa, libre.url, { tileSize: 256, zoomOffset: 0, maxNativeZoom: libre.zoom, attribution: libre.attribution });
+                    });
+                    ponerFuente(capa, `https://api.mapbox.com/styles/v1/mapbox/${estilo}/tiles/512/{z}/{x}/{y}{r}?access_token=${encodeURIComponent(d.token)}`,
+                        { tileSize: 512, zoomOffset: -1, maxNativeZoom: undefined, attribution: ATRIBUCION_MAPBOX });
+                });
+            }).catch(() => {});
             visorUrbanoWMS = capaPmdu('E3-Zonificación Primaria');
             const capaVialPmdu = capaPmdu('E1-A Sistema Vial');
             const capaAreasPmdu = capaPmdu('E2-Clasificación de áreas');
@@ -417,10 +421,10 @@ const heroSlides = [
             try {
                 controlCapas = L.control.layers(
                     {
-                        'Calles (OSM)': osmLayer,
-                        'Google Satelital': googleSatelliteLayer,
-                        'Carto Oscuro': cartoDarkLayer,
-                        'Relieve (Topográfico)': topoLayer
+                        'Calles (Mapbox)': osmLayer,
+                        'Satélite (Mapbox)': googleSatelliteLayer,
+                        'Oscuro (Mapbox)': cartoDarkLayer,
+                        'Relieve (Mapbox)': topoLayer
                     },
                     {
                         'PMDU 2026 · Zonificación primaria (E3)': visorUrbanoWMS,
