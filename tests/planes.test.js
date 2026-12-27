@@ -54,3 +54,9 @@ test('búsqueda semántica: preguntas generales llegan a los planes y las ajenas
   assert.match(await responder('precio del dólar'), /No tengo eso cargado/);
   assert.match(await responder('¿Quién gobierna Jalisco?'), /No tengo eso cargado/);
 });
+
+test('"plan municipal" sin decir "de desarrollo" también consulta el plan', async () => {
+  const r = await responder('¿Qué dice el plan municipal sobre movilidad?');
+  assert.match(r, /Pág\. \d+/);
+  assert.match(r, /2024-2027/);
+});
