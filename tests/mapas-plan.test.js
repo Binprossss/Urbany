@@ -1,0 +1,33 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const { buscarMapas, bloqueMapas } = require('../lib/ub-mapas');
+const { responderChat, cargarCorpus } = require('../lib/ub-normativa');
+const mapas = require('../rag/mapas.json');
+const preguntar = (pregunta) => responderChat(cargarCorpus(), { pregunta });
+
+test('cada mapa apunta a la página donde está su título en el programa', () => {
+  const paginas = fs.readFileSync('textos/programa-municipal-2026.txt', 'utf8').split('\f');
+  for (const m of mapas) assert.ok(paginas[m.pagina - 1].includes(`Mapa ${m.mapa}`), m.mapa);
+});
+
+test('URBIN dice dónde está el mapa y qué capa activar', async () => {
+  for (const [q, num, capa] of [['¿Dónde veo el mapa de zonificación primaria?', '10.8', 'E3'],
+    ['¿Qué mapa muestra la clasificación de áreas?', '10.7', 'E2'], ['enséñame el plano del sistema vial', '10.3', 'E1-A']]) {
+    const r = await preguntar(q);
+    assert.match(r.respuesta_texto, new RegExp(`Mapa ${num.replace('.', '\\.')}`), q);
+    assert.ok(r.respuesta_texto.includes(`capa ${capa}`), q);
+    assert.match(r.respuesta_texto, /\.pdf#page=\d+/);
+  }
+});
+
+test('no añade mapas a preguntas de otro tema ni de otro municipio', () => {
+  assert.strictEqual(buscarMapas('¿qué ancho debe tener una banqueta?').length, 0);
+  assert.strictEqual(buscarMapas('zonificación en Zapopan').length, 0);
+});
+
+test('una descripción de CUDA solo se muestra si alguien la marcó como revisada', () => {
+  const m = { mapa: '10.8', titulo: 'x', pagina: 1, descripcion: 'colores por zona', revisado: false };
+  assert.doesNotMatch(bloqueMapas([m], 'u'), /colores por zona/);
+  assert.match(bloqueMapas([{ ...m, revisado: true }], 'u'), /colores por zona/);
+});
