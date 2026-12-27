@@ -39,12 +39,15 @@ test('contenido de los planes municipales', async () => {
 
 test('planes parciales de Minerva y Oblatos', async () => {
   const lista = await responder('¿Qué planes parciales tienes?');
-  assert.strictEqual((lista.match(/^- \d+:/gm) || []).length, 14);
+  assert.strictEqual((lista.match(/^- \d+:/gm) || []).length, 15);
   assert.match(await responder('¿Qué zonas tiene el plan parcial de Chapalita?'), /subdistrito 8\) tiene 75 zonas/);
   assert.match(await responder('uso de suelo en Jardines del Bosque'), /zonas con clave/);
   assert.match(await responder('¿Qué dice el plan parcial de Oblatos sobre cajones de estacionamiento?'), /Pág\. \d+/);
   assert.match(await responder('¿Qué dice el plan parcial de Balcones sobre altura?'), /Balcones \(distrito 4/);
-  assert.match(await responder('plan parcial de Minerva subdistrito 1'), /No tengo el plan parcial/);
+  assert.match(await responder('zonas del plan parcial de Colomos'), /subdistrito 1\) tiene \d+ zonas/);
+  assert.match(await responder('zonas del plan parcial de Colomos Providencia'), /subdistrito 2\) tiene 97 zonas/);
+  assert.match(await responder('plan parcial de Minerva subdistrito 1'), /Colomos \(distrito 2, subdistrito 1\)/);
+  assert.match(await responder('plan parcial de Oblatos subdistrito 9'), /No tengo el plan parcial/);
   assert.match(await responder('¿Qué significa H1?'), /800 m2/);
 });
 
