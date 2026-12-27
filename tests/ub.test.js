@@ -782,3 +782,24 @@ test('la compilación puede leer la configuración de Tailwind de cada página q
     }
   });
 }
+
+// ===== estadísticas =====
+{
+const test = require('node:test');
+const assert = require('node:assert');
+test('estadísticas: cuenta siniestros por folio, no por persona', async () => {
+  const api = require('../api/[ruta].js');
+  const original = global.fetch;
+  const csv = 'id,anio,mun_xyint,lesionado,muerto\nA,2015,Zapopan,1,0\nA,2015,Zapopan,0,1\nB,2016,"Guadalajara",1,0\n';
+  global.fetch = async (url) => new Response(String(url).endsWith('.csv') ? csv : '<p>Total de viajes realizados: 1,234</p>');
+  try {
+    let cuerpo;
+    const res = { setHeader() {}, end(t) { cuerpo = JSON.parse(t); } };
+    await api({ method: 'GET', url: '/api/ub-estadisticas', query: { ruta: 'ub-estadisticas' }, headers: {}, socket: {} }, res);
+    const s = cuerpo.siniestros;
+    assert.deepStrictEqual([s.siniestros, s.personas, s.lesionados, s.fallecidos, s.municipiosUnicos], [2, 3, 2, 1, 2]);
+    assert.deepStrictEqual(s.porAnio.map(a => [a.anio, a.total]), [['2015', 1], ['2016', 1]]);
+    assert.strictEqual(cuerpo.mibici.viajesAcumulados, 1234);
+  } finally { global.fetch = original; }
+});
+}

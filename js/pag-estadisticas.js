@@ -8,16 +8,18 @@
   function renderSiniestros(data) {
     if (!data || !data.disponible) {
       setText('iieg-total', unavailable);
-      setText('iieg-fechas', unavailable);
+      setText('iieg-lesionados', unavailable);
+      setText('iieg-fallecidos', unavailable);
       setText('iieg-municipios', unavailable);
       setText('iieg-coverage', 'Fuente temporalmente no disponible');
-      $('iieg-chart').innerHTML = '<p class="text-sm text-gray-400">No fue posible obtener registros de la API. No se muestran cifras de sustitución.</p>';
+      $('iieg-chart').innerHTML = '<p class="text-sm text-gray-400">No fue posible obtener el archivo del IIEG. No se muestran cifras de sustitución.</p>';
       setText('iieg-note', 'Puedes consultar y descargar el conjunto original desde el portal del IIEG.');
       return false;
     }
-    setText('iieg-total', fmt(data.totalRegistros));
-    setText('iieg-fechas', fmt(data.registrosConFecha));
-    setText('iieg-municipios', fmt(data.municipiosUnicos ?? data.registrosConMunicipio));
+    setText('iieg-total', fmt(data.siniestros));
+    setText('iieg-lesionados', fmt(data.lesionados));
+    setText('iieg-fallecidos', fmt(data.fallecidos));
+    setText('iieg-municipios', fmt(data.municipiosUnicos));
     const years = Array.isArray(data.porAnio) ? data.porAnio : [];
     if (!years.length) {
       $('iieg-chart').innerHTML = '<p class="text-sm text-gray-400">La fuente respondió, pero no se pudo identificar el campo de fecha para construir la serie anual.</p>';
@@ -30,7 +32,7 @@
       }).join('');
     }
     setText('iieg-coverage', years.length ? `${years[0].anio}–${years[years.length - 1].anio}` : 'Cobertura por confirmar');
-    setText('iieg-note', 'Conteo de filas y agrupación anual calculados desde la respuesta de la API. Para interpretación de variables, límites y cobertura consulta la metodología oficial.');
+    setText('iieg-note', 'Calculado desde el archivo CSV oficial: un siniestro por folio, aunque involucre a varias personas. Para interpretación de variables, límites y cobertura consulta la metodología oficial.');
     return true;
   }
 

@@ -86,17 +86,18 @@
           <div><p class="text-xs font-bold tracking-[.16em] uppercase text-hikred">Seguridad vial</p><h2 id="siniestros-title" class="text-xl font-extrabold text-gray-900">Siniestros viales registrados</h2></div>
           <span id="siniestros-periodo" class="text-xs text-gray-500">Fuente: IIEG Jalisco</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <article class="metric"><p class="metric-label">Registros recibidos</p><p id="iieg-total" class="metric-value mt-2">—</p><p class="text-xs text-gray-500 mt-2">Filas devueltas por la API oficial</p></article>
-          <article class="metric"><p class="metric-label">Registros con fecha</p><p id="iieg-fechas" class="metric-value mt-2">—</p><p class="text-xs text-gray-500 mt-2">Filas con año identificable</p></article>
-          <article class="metric"><p class="metric-label">Municipios identificados</p><p id="iieg-municipios" class="metric-value mt-2">—</p><p class="text-xs text-gray-500 mt-2">Municipios presentes en los registros</p></article>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <article class="metric"><p class="metric-label">Siniestros</p><p id="iieg-total" class="metric-value mt-2">—</p><p class="text-xs text-gray-500 mt-2">Folios distintos en el archivo</p></article>
+          <article class="metric"><p class="metric-label">Personas lesionadas</p><p id="iieg-lesionados" class="metric-value mt-2">—</p><p class="text-xs text-gray-500 mt-2">Suma de todo el periodo</p></article>
+          <article class="metric"><p class="metric-label">Personas fallecidas</p><p id="iieg-fallecidos" class="metric-value mt-2">—</p><p class="text-xs text-gray-500 mt-2">Suma de todo el periodo</p></article>
+          <article class="metric"><p class="metric-label">Municipios</p><p id="iieg-municipios" class="metric-value mt-2">—</p><p class="text-xs text-gray-500 mt-2">Con al menos un siniestro ubicado</p></article>
         </div>
         <div class="panel text-white rounded-xl p-5 sm:p-6">
           <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-5">
-            <div><h3 class="font-bold">Registros por año</h3><p class="text-xs text-gray-400 mt-1">Conteo calculado a partir de la fecha de cada registro disponible.</p></div>
+            <div><h3 class="font-bold">Siniestros por año</h3><p class="text-xs text-gray-400 mt-1">Folios distintos en cada año del archivo.</p></div>
             <span id="iieg-coverage" class="text-xs text-gray-400">Esperando datos oficiales</span>
           </div>
-          <div id="iieg-chart" class="space-y-3"><p class="text-sm text-gray-400">Cargando registros del IIEG…</p></div>
+          <div id="iieg-chart" class="space-y-3"><p class="text-sm text-gray-400">Descargando el archivo del IIEG; la primera consulta puede tardar…</p></div>
           <p id="iieg-note" class="text-xs text-gray-400 mt-5"></p>
           <p class="text-xs mt-3"><a class="source-link" href="https://iieg.jalisco.gob.mx/datos-abiertos/es/dataset/sinestralimap-2015-2025" target="_blank" rel="noopener">Consultar dataset y metodología del IIEG <i class="fas fa-arrow-up-right-from-square ml-1"></i></a></p>
         </div>
