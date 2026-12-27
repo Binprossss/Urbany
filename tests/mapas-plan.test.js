@@ -29,5 +29,8 @@ test('no añade mapas a preguntas de otro tema ni de otro municipio', () => {
 test('una descripción de CUDA solo se muestra si alguien la marcó como revisada', () => {
   const m = { mapa: '10.8', titulo: 'x', pagina: 1, descripcion: 'colores por zona', revisado: false };
   assert.doesNotMatch(bloqueMapas([m], 'u'), /colores por zona/);
-  assert.match(bloqueMapas([{ ...m, revisado: true }], 'u'), /colores por zona/);
+  assert.match(bloqueMapas([m], 'u'), /aún no está revisada/);
+  const revisado = bloqueMapas([{ ...m, revisado: true }], 'u');
+  assert.match(revisado, /colores por zona/);
+  assert.doesNotMatch(revisado, /revisada/);
 });

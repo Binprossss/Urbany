@@ -5,8 +5,8 @@
   "pagina": 85,
   "capa": "",
   "claves": "",
-  "descripcion": "",
-  "revisado": false
+  "descripcion": "El mapa muestra los resultados de la cartografía participativa en materia de movilidad para Guadalajara. La leyenda indica que el límite municipal está marcado en azul, el límite distrital en negro, las manzanas en blanco, las vialidades en gris y los espacios abiertos en verde. Las vialidades se clasifican como nuevas vialidades en rojo y mejoramiento de vialidad en verde claro. Las intervenciones específicas, como el retiro de puente peatonal, se indican con puntos rojos.",
+  "revisado": true
  },
  {
   "mapa": "5.2",
@@ -14,8 +14,8 @@
   "pagina": 92,
   "capa": "",
   "claves": "",
-  "descripcion": "",
-  "revisado": false
+  "descripcion": "El mapa muestra los resultados del taller de mesas temáticas del programa de desarrollo urbano de Guadalajara para el período 2024-2027. La leyenda indica que el color azul representa el límite municipal y distrital, el color verde claro los espacios abiertos, el color verde oscuro las viaductos, y el color naranja las áreas de desarrollo social y económica. No se especifican los colores para el patrimonio y cultura, servicios públicos, medio ambiente, riesgos y gestión integral de recursos, propiedad, vivienda y suelo, y movilidad e infraestructura.",
+  "revisado": true
  },
  {
   "mapa": "5.3",
@@ -23,8 +23,8 @@
   "pagina": 94,
   "capa": "",
   "claves": "",
-  "descripcion": "",
-  "revisado": false
+  "descripcion": "El mapa muestra la identificación de prácticas cotidianas de las personas de pueblos originarios en Guadalajara. Los colores de la leyenda representan diferentes grupos étnicos y sus movilidades. El color azul representa a los participantes pertenecientes al Pueblo Originario Mazahua, el color azul claro a los pertenecientes al Pueblo Originario Nahuatl, el naranja a los pertenecientes al Pueblo Originario Otomí, el amarillo a los pertenecientes al Pueblo Originario Purepecha, y el verde a los pertenecientes al Pueblo Originario Wixarica.",
+  "revisado": true
  },
  {
   "mapa": "5.4",
@@ -32,8 +32,8 @@
   "pagina": 97,
   "capa": "",
   "claves": "",
-  "descripcion": "",
-  "revisado": false
+  "descripcion": "El mapa muestra la validación y delimitación de los Polígonos de Desarrollo Controlado (PDC) en Guadalajara. Los colores en la leyenda representan diferentes condiciones de incorporación o desincorporación de los PDC. Por ejemplo, el color azul indica que un PDC está siendo incorporado, mientras que el color morado indica que un PDC está siendo desincorporado. Los colores intermedios representan áreas en las que se están considerando ajustes o cambios en la delimitación de los PDC.",
+  "revisado": true
  },
  {
   "mapa": "5.5",
@@ -41,8 +41,8 @@
   "pagina": 103,
   "capa": "",
   "claves": "",
-  "descripcion": "",
-  "revisado": false
+  "descripcion": "La leyenda del mapa muestra diferentes estrategias y acciones propuestas para mejorar la seguridad y el bienestar urbano. Los colores representan diversas medidas, como la instalación de cámaras de seguridad, la activación de espacios públicos, la recuperación de viviendas abandonadas, y la implementación de talleres y limpieza de colonias. Cada color está asociado a una acción específica que se propone realizar en diferentes puntos del municipio para mejorar la seguridad y la calidad de vida de los habitantes.",
+  "revisado": true
  },
  {
   "mapa": "5.6",
@@ -50,8 +50,8 @@
   "pagina": 106,
   "capa": "",
   "claves": "",
-  "descripcion": "",
-  "revisado": false
+  "descripcion": "El mapa muestra los espacios prioritarios de atención en Guadalajara, México, para el período 2024-2027. Los colores de la leyenda representan diferentes aspectos de cuidados urbanos, como alta siniestralidad, ampliación de ciclovías, cruces inseguros, acondicionamiento de parques, mantenimiento, mayor seguridad, mejoramiento urbano, renovación urbana, zonas inseguras y alta siniestralidad. Cada color indica áreas específicas que requieren atención y mejoramiento para mejorar la seguridad, movilidad y calidad de vida de los ciudadanos.",
+  "revisado": true
  },
  {
   "mapa": "5.7",
@@ -59,8 +59,8 @@
   "pagina": 109,
   "capa": "",
   "claves": "",
-  "descripcion": "",
-  "revisado": false
+  "descripcion": "La leyenda del mapa muestra los polígonos propuestos para la implementación de diferentes estrategias de vivienda en Guadalajara. El color azul claro representa los polígonos propuestos para la Estrategia 4: \"Reactivar propiedades subutilizadas o vacantes para vivienda a largo plazo\". El color amarillo representa los polígonos propuestos para el \"Programa piloto de viviendas de alquiler para jóvenes\". El color rosa representa los polígonos propuestos para el \"Programa piloto de cooperativas de vivienda\".",
+  "revisado": true
  },
  {
   "mapa": "5.8",
@@ -68,8 +68,8 @@
   "pagina": 115,
   "capa": "",
   "claves": "",
-  "descripcion": "",
-  "revisado": false
+  "descripcion": "El mapa muestra las principales temáticas y problemáticas detectadas durante el proceso de participación social en el Programa Municipal de Desarrollo Urbano de Guadalajara. Los colores de la leyenda representan diferentes aspectos del desarrollo urbano, como conectividad, movilidad, vivienda y ambiental. Por ejemplo, el color rojo indica áreas de alta siniestralidad, mientras que el color verde representa zonas prioritarias de mantenimiento vial y cruces peligrosos. Los detalles específicos de cada color se detallan en la leyenda, pero no se pueden leer completamente en la imagen.",
+  "revisado": true
  },
  {
   "mapa": "6.1",
@@ -77,8 +77,8 @@
   "pagina": 118,
   "capa": "",
   "claves": "",
-  "descripcion": "",
-  "revisado": false
+  "descripcion": "La leyenda del mapa muestra tres colores: rojo para el municipio de Guadalajara, blanco para el límite municipal y verde para la vegetación densa. El rojo indica la ubicación exacta del municipio dentro de la macrorregión Centro Occidente y el Sistema Urbano Rural (SUR) Centro Occidente IV. El blanco representa el área municipal, mientras que el verde indica la vegetación densa en el entorno.",
+  "revisado": true
  },
  {
   "mapa": "10.1",
@@ -86,8 +86,8 @@
   "pagina": 698,
   "capa": "",
   "claves": "unidad(es)? de gestion",
-  "descripcion": "",
-  "revisado": false
+  "descripcion": "La leyenda del mapa muestra las áreas protegidas y las zonas de conservación ecológica municipales, así como las áreas típicas y los perimetros A y B. Los colores representan diferentes unidades de gestión territorial, como áreas naturales protegidas, zonas de conservación ecológica, y áreas típicas. Los perimetros A y B están marcados con colores específicos para identificar zonas de protección patrimonial.",
+  "revisado": true
  },
  {
   "mapa": "10.2",
@@ -95,8 +95,8 @@
   "pagina": 699,
   "capa": "",
   "claves": "distritos? (y subdistritos|urbanos?)|subdistritos?",
-  "descripcion": "",
-  "revisado": false
+  "descripcion": "La leyenda del mapa muestra los siguientes elementos: el límite municipal, el límite distrital, el límite subdistrital, las manzanas, las vialidades y los espacios abiertos. Cada uno de estos elementos está representado por un color diferente para facilitar la identificación y la organización del territorio urbano de Guadalajara.",
+  "revisado": true
  },
  {
   "mapa": "10.3",
@@ -104,8 +104,8 @@
   "pagina": 704,
   "capa": "E1-A Sistema vial",
   "claves": "sistema vial|vialidad(es)?",
-  "descripcion": "",
-  "revisado": false
+  "descripcion": "El mapa muestra el sistema vial de Guadalajara para el período 2024-2027. La leyenda indica que el límite municipal está marcado en azul. Las vialidades principales existentes están en rojo, las propuestas en rojo punteado, las colectoras existentes en naranja, las colectoras propuestas en naranja punteado, las vialidades locales existentes en amarillo, las propuestas en amarillo punteado, la infraestructura ciclista existente en verde, el carril busbici en rojo con puntos blancos, las ciclovías existentes en verde punteado, y los corredores peatonales en azul.",
+  "revisado": true
  },
  {
   "mapa": "10.4",
@@ -113,8 +113,8 @@
   "pagina": 708,
   "capa": "E1-B Sistema de Centralidades",
   "claves": "centralidad(es)?",
-  "descripcion": "",
-  "revisado": false
+  "descripcion": "El mapa muestra el Sistema de Centralidades de Guadalajara para el período 2024-2027. La leyenda indica que el límite municipal está marcado en blanco, las manzanas en gris y las vialidades en blanco. Las centralidades de impulso están representadas en azul, las centralidades metropolitanas en verde y las centralidades periféricas en amarillo.",
+  "revisado": true
  },
  {
   "mapa": "10.5",
@@ -122,8 +122,8 @@
   "pagina": 714,
   "capa": "E1-C Sistema de Acciones de Movilidad",
   "claves": "acciones de movilidad",
-  "descripcion": "",
-  "revisado": false
+  "descripcion": "El mapa muestra el Sistema de Acciones de Movilidad de Guadalajara. La leyenda indica que el color azul representa límites municipales, manzanas y vialidades. El color verde muestra zonas de intervención logística de carga y descarga. El color rojo señala zonas potenciales para acciones de intermodalidad especial. El color naranja indica zonas potenciales para acciones de intermodalidad integral. El color azul claro representa zonas potenciales para mejoramiento e implementación de infraestructura ciclista. El color verde claro muestra líneas de transporte público masivo. El color negro indica estaciones de transporte masivo.",
+  "revisado": true
  },
  {
   "mapa": "10.6",
@@ -131,8 +131,8 @@
   "pagina": 721,
   "capa": "E1-D Sistema de Funciones Ecosistémicas",
   "claves": "funciones ecosistemicas",
-  "descripcion": "",
-  "revisado": false
+  "descripcion": "El mapa muestra el Sistema de funciones ecosistémicas de Guadalajara. La leyenda indica que el límite municipal está marcado en azul, las manzanas en blanco, y las vialidades en gris. Los manantiales activos están representados en naranja, los manantiales inactivos en negro, las zonas prioritarias para densificación arbórea en verde claro, las zonas de regulación hidrológica en azul claro, las áreas verdes en verde oscuro, y los corredores verdes en verde oscuro con líneas diagonales.",
+  "revisado": true
  },
  {
   "mapa": "10.7",
@@ -140,8 +140,8 @@
   "pagina": 726,
   "capa": "E2 Clasificación de áreas",
   "claves": "clasificacion de areas",
-  "descripcion": "",
-  "revisado": false
+  "descripcion": "El mapa muestra la clasificación de áreas urbanizables y no urbanizables en Guadalajara. Los colores en la leyenda representan diferentes categorías: el límite municipal está en azul, las manzanas en blanco, las vialidades en gris, y el decreto en verde. Las áreas urbanizables están marcadas en amarillo, mientras que las no urbanizables están en verde.",
+  "revisado": true
  },
  {
   "mapa": "10.8",
@@ -149,8 +149,8 @@
   "pagina": 733,
   "capa": "E3 Zonificación primaria",
   "claves": "zonificacion",
-  "descripcion": "",
-  "revisado": false
+  "descripcion": "El mapa muestra la zonificación primaria de Guadalajara, con diferentes colores que representan usos específicos del suelo. El color verde indica áreas residenciales, el amarillo representa comercios y servicios, el azul muestra equipamientos, el morado designa áreas industriales, el gris muestra restricciones por infraestructura, y el verde oscuro representa áreas de protección ambiental.",
+  "revisado": true
  },
  {
   "mapa": "10.9",
@@ -158,8 +158,8 @@
   "pagina": 738,
   "capa": "",
   "claves": "intervenciones estrategicas|entornos de equipamiento",
-  "descripcion": "",
-  "revisado": false
+  "descripcion": "El mapa muestra las intervenciones estratégicas en los entornos de equipamientos y espacios abiertos de Guadalajara. La leyenda indica que los colores representan diferentes grupos de equipamientos públicos, como educación y cultura, comercio y abasto, salud y asistencia social, transporte público, y espacios abiertos y deporte. Los colores rojo, naranja, verde, azul y amarillo indican la concentración de estos equipamientos, con rojo para menor concentración y amarillo para mayor concentración.",
+  "revisado": true
  },
  {
   "mapa": "12.1",
@@ -167,7 +167,7 @@
   "pagina": 839,
   "capa": "",
   "claves": "",
-  "descripcion": "",
-  "revisado": false
+  "descripcion": "El mapa muestra las sedes para recibir observaciones de la consulta pública del Programa Municipal de Desarrollo Urbano (PMDU) en Guadalajara. Las sedes están marcadas con puntos rojos y azules, representando sedes permanentes y semanales, respectivamente. Las comunidades están coloreadas en diferentes tonos de gris y rosa, identificando diferentes áreas urbanas. La leyenda no proporciona información adicional sobre el significado de estos colores.",
+  "revisado": true
  }
 ]
