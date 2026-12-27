@@ -129,6 +129,47 @@ function construirPlanes() {
   console.log('rag/planes.json listo:', chunks.length, 'fragmentos');
 }
 
+// Planes parciales (textos/planes-parciales-*.zip). Casi todo su texto se repite: cada fragmento se guarda una sola vez
+// con la página que ocupa en cada subdistrito. Las zonas salen de las claves "001/RN/H3" de cada plan.
+async function construirParciales() {
+  const JSZip = require('jszip');
+  const dir = path.join(__dirname, 'textos');
+  const docs = [];
+  const unicos = new Map();
+  for (const f of fs.readdirSync(dir).filter((x) => /^planes-parciales-.*\.zip$/.test(x)).sort()) {
+    const zip = await JSZip.loadAsync(fs.readFileSync(path.join(dir, f)));
+    for (const nombre of Object.keys(zip.files).sort()) {
+      const texto = await zip.files[nombre].async('string');
+      const portada = texto.split('\f').slice(0, 4).join(' ').replace(/\s+/g, ' ');
+      const m = portada.match(/DISTRITO URBANO (\d) ([A-ZÁÉÍÓÚÑ ]+?), SUBDISTRITO URBANO (\d+),? (.+?) (?:\d+ )?DECRETO QUE APRUEBA/);
+      if (!m) throw new Error('No reconozco el subdistrito de ' + nombre);
+      const distrito = Number(m[1]); const numero = Number(m[3]);
+      if (docs.some((d) => d.distrito === distrito && d.sub === numero)) continue; // archivo repetido
+      const colonia = m[4].replace(/\s*-\s*/g, '-').toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (_, a, b) => a + b.toUpperCase())
+        .replace(/ (Del|De|La) /g, (x) => x.toLowerCase());
+      const id = docs.length;
+      docs.push({ id, distrito, sub: numero, nombre: colonia, title: `Plan Parcial ${colonia} (distrito ${distrito}, subdistrito ${numero})`,
+        zonas: [...new Set(texto.match(/\b\d{3}\/(?:RN|AU|RU|UP|NU)\/[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)?/g) || [])].sort() });
+      sinRepetidos(texto.split('\f')).forEach((pagina, n) => {
+        const lineas = pagina.split('\n').filter((l) => l.trim());
+        const largo = lineas.reduce((a, l) => a + l.trim().length, 0) / (lineas.length || 1);
+        if (largo < 25 || /\.{8}/.test(pagina)) return; // mapas, listas de claves e índices
+        const estado = { buf: '', pagina: n + 1, encabezado: '', art: '', nuevo: false };
+        const local = [];
+        trocear(parrafos(pagina), n + 1, 0, local, estado);
+        if (estado.buf) vaciar(0, local, estado);
+        for (const c of local) {
+          if (!unicos.has(c.t)) unicos.set(c.t, { t: c.t, en: {} });
+          unicos.get(c.t).en[id] = n + 1;
+        }
+      });
+    }
+  }
+  const chunks = [...unicos.values()];
+  fs.writeFileSync(path.join(OUT_DIR, 'parciales.json'), JSON.stringify({ v: 1, docs, chunks }));
+  console.log('rag/parciales.json listo:', docs.length, 'planes,', chunks.length, 'fragmentos');
+}
+
 return (async () => {
   const docs = [];
   const chunks = [];
@@ -149,6 +190,7 @@ return (async () => {
   fs.writeFileSync(path.join(OUT_DIR, 'index.json'), JSON.stringify({ v: 1, built: new Date().toISOString(), docs, chunks }));
   console.log('rag/index.json listo:', chunks.length, 'fragmentos');
   construirPlanes();
+  await construirParciales();
 })();
 }
 

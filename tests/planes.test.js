@@ -36,3 +36,14 @@ test('contenido de los planes municipales', async () => {
   assert.match(await responder('¿Qué dice el plan 2021-2024 sobre seguridad?'), /ya terminó/);
   assert.match(await responder('¿Qué dice el plan de centro de población sobre áreas verdes?'), /versión 2017/);
 });
+
+test('planes parciales de Minerva y Oblatos', async () => {
+  const lista = await responder('¿Qué planes parciales tienes?');
+  assert.strictEqual((lista.match(/^- \d+:/gm) || []).length, 14);
+  assert.match(await responder('¿Qué zonas tiene el plan parcial de Chapalita?'), /subdistrito 8\) tiene 75 zonas/);
+  assert.match(await responder('uso de suelo en Jardines del Bosque'), /zonas con clave/);
+  assert.match(await responder('¿Qué dice el plan parcial de Oblatos sobre cajones de estacionamiento?'), /Pág\. \d+/);
+  assert.match(await responder('¿Qué dice el plan parcial de Balcones sobre altura?'), /Balcones \(distrito 4/);
+  assert.match(await responder('plan parcial de Minerva subdistrito 1'), /No tengo el plan parcial/);
+  assert.match(await responder('¿Qué significa H1?'), /800 m2/);
+});
