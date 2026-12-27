@@ -694,11 +694,11 @@ const heroSlides = [
                   Arrastra los puntos <strong>A</strong> o <strong>B</strong> para reajustar el tramo vial.
                 </div>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px;">
-                  <button type="button" onclick="consultarTramoAB('${distStr}', '${jerarquia.replace(/'/g, "\\'")}')"
+                  <button type="button" data-click="consultarTramoAB" data-args="${escapeHTML(JSON.stringify([distStr, jerarquia]))}"
                     style="background:#ea580c; color:#fff; font-size:10px; font-weight:700; padding:4px 6px; border-radius:6px; border:0; cursor:pointer;">
                     Evaluar Vialidad
                   </button>
-                  <button type="button" onclick="invertirPuntosAB()"
+                  <button type="button" data-click="invertirPuntosAB"
                     style="background:#334155; color:#fff; font-size:10px; font-weight:700; padding:4px 6px; border-radius:6px; border:0; cursor:pointer;">
                     Invertir A ⇄ B
                   </button>
@@ -865,17 +865,17 @@ function limpiarMedicionAB() {
                           <i class="fa-solid fa-arrows-up-down-left-right text-[8.5px]"></i> Puedes arrastrar cualquier vértice numerado para calibrar el trazo.
                         </div>
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-bottom:4px;">
-                          <button type="button" onclick="consultarPoligonoPredio(${areaM2.toFixed(1)}, ${perim.toFixed(1)}, ${verticesPoligono.length}, ${centroide.lat}, ${centroide.lng})"
+                          <button type="button" data-click="consultarPoligonoPredio" data-args="[${areaM2.toFixed(1)}, ${perim.toFixed(1)}, ${verticesPoligono.length}, ${centroide.lat}, ${centroide.lng}]"
                             style="background:#D7150E; color:#fff; font-size:10.5px; font-weight:700; padding:4px 6px; border-radius:6px; border:0; cursor:pointer;">
                             Dictamen
                           </button>
-                          <button type="button" onclick="cargarAreaPoligonoEnCalc()"
+                          <button type="button" data-click="cargarAreaPoligonoEnCalc"
                             style="background:#334155; color:#fff; font-size:10.5px; font-weight:700; padding:4px 6px; border-radius:6px; border:0; cursor:pointer;">
                             COS/CUS
                           </button>
                         </div>
                         <div style="display:flex; justify-content:space-between; align-items:center; font-size:9.5px; border-top:1px solid #f1f5f9; padding-top:4px;">
-                          <button type="button" onclick="copiarGeoJsonPoligono()" style="background:none; border:0; color:#0284c7; font-weight:600; cursor:pointer; font-size:9.5px; padding:0;">
+                          <button type="button" data-click="copiarGeoJsonPoligono" style="background:none; border:0; color:#0284c7; font-weight:600; cursor:pointer; font-size:9.5px; padding:0;">
                             Copiar GeoJSON
                           </button>
                         </div>
@@ -1626,14 +1626,14 @@ function cambiarSeccionPrincipal(sec) {
                     placeSub = [data.address.suburb, data.address.city || data.address.town || data.address.municipality, data.address.state].filter(Boolean).join(", ") || placeSub;
                 }
             } catch (e) {}
-            const safePlace = escapeHTML(placeName).replace(/'/g, "\\'");
+            const argsLugar = escapeHTML(JSON.stringify([latlng.lat, latlng.lng, String(placeName)]));
             const popupHtml = `
               <div class="ub-pop">
                 <div class="ub-pop-coords"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> ${latlng.lat.toFixed(5)}, ${latlng.lng.toFixed(5)}</div>
-                <button type="button" class="ub-pop-main" onclick="consultarUbicacionDirecta(${latlng.lat}, ${latlng.lng}, '${safePlace}')">Consultar ubicación</button>
-                <button type="button" class="ub-pop-sec" onclick="quitarUbicacionSeleccionada()" aria-label="Quitar ubicación de URBIN"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Quitar ubicación</button>
+                <button type="button" class="ub-pop-main" data-click="consultarUbicacionDirecta" data-args="${argsLugar}">Consultar ubicación</button>
+                <button type="button" class="ub-pop-sec" data-click="quitarUbicacionSeleccionada" aria-label="Quitar ubicación de URBIN"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> Quitar ubicación</button>
                 <div class="ub-pop-links">
-                  <button type="button" onclick="cargarCoordenadasEnCalculadora(${latlng.lat}, ${latlng.lng})">Calcular COS / CUS</button>
+                  <button type="button" data-click="cargarCoordenadasEnCalculadora" data-args="[${latlng.lat}, ${latlng.lng}]">Calcular COS / CUS</button>
                   <a href="https://www.google.com/maps?q=${latlng.lat},${latlng.lng}" target="_blank" rel="noopener noreferrer">Google Maps <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
                 </div>
               </div>
@@ -2142,6 +2142,7 @@ function cambiarSeccionPrincipal(sec) {
             return DOMPurify.sanitize(String(dirtyHtml || ''), {
                 FORBID_TAGS: ['style', 'form', 'svg', 'math', 'base', 'meta', 'link'],
                 FORBID_ATTR: ['style'],
+                ALLOW_DATA_ATTR: false,
                 ALLOWED_URI_REGEXP: /^(?:https?:|mailto:|#|\/)/i
             });
         }

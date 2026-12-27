@@ -136,7 +136,7 @@
     }
 
     function shortcuts() {
-        var btn = q('button[onclick="toggleSearchModal()"]');
+        var btn = q('button[data-click="toggleSearchModal"]');
         if (btn) btn.setAttribute('title', 'Buscar ( / )');
         document.addEventListener('keydown', function (e) {
             var m = q('#search-modal');
@@ -202,7 +202,7 @@
             ['¿Qué zona cubre la plataforma?', 'La Zona Metropolitana de Guadalajara (ZMG): Guadalajara, Zapopan, San Pedro Tlaquepaque, Tlajomulco de Zúñiga, Tonalá, El Salto, Ixtlahuacán de los Membrillos, Juanacatlán y Zapotlanejo.'],
             ['¿Qué normativa se consulta?', 'El Código Urbano para el Estado de Jalisco, el Reglamento de Zonificación, la Ley de Movilidad, la Ley de Inclusión y los criterios de accesibilidad. Puedes descargarlos en la sección de documentos normativos.'],
             ['¿Qué archivos puedo analizar con URBIN?', 'Imágenes (JPG, PNG, WEBP), videos (MP4, MOV) y documentos (PDF, TXT) de hasta 4 MB. También puedes activar tu cámara para el aforo en vivo.'],
-            ['¿Cómo uso el asistente URBIN?', 'Con el botón flotante «URBIN IA» abajo a la derecha. Ahí puedes seleccionar un predio en el mapa, calcular COS/CUS, consultar indicadores INEGI y pedir dictámenes territoriales.<br><button type="button" onclick="toggleOlmosModal()">Abrir URBIN</button>'],
+            ['¿Cómo uso el asistente URBIN?', 'Con el botón flotante «URBIN IA» abajo a la derecha. Ahí puedes seleccionar un predio en el mapa, calcular COS/CUS, consultar indicadores INEGI y pedir dictámenes territoriales.<br><button type="button" data-click="toggleOlmosModal">Abrir URBIN</button>'],
             ['¿Cómo busco información rápidamente?', 'Usa la lupa del menú o presiona la tecla «/» (o Ctrl/Cmd + K) para abrir la búsqueda documental.']
         ];
         var sec = el('section', { id: 'faq', 'class': 'ub-section' });
@@ -343,7 +343,7 @@
             '<div class="r"><span>Área libre mínima</span><strong id="qc-r3">—</strong></div>' +
             '<div class="r"><span>Niveles que alcanza el CUS</span><strong id="qc-r4">—</strong></div>' +
             '<p class="note">Desplante = superficie × COS · Construible = superficie × CUS · Área libre = superficie − desplante. Los coeficientes reales dependen de la zonificación del predio.</p>' +
-            '<button type="button" onclick="toggleOlmosModal()">Obtener dictamen completo con URBIN</button>' +
+            '<button type="button" data-click="toggleOlmosModal">Obtener dictamen completo con URBIN</button>' +
             '</div></div></div>';
         anchor.parentNode.insertBefore(sec, anchor);
         var f = new Intl.NumberFormat('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

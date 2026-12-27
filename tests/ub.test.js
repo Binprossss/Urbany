@@ -701,8 +701,8 @@ test('la compilación puede leer la configuración de Tailwind de cada página q
   assert.ok(paginas.length > 0);
   for (const h of paginas) {
     const caja = { tailwind: {} };
-    const bloque = h.match(/<script>\s*(tailwind\.config\s*=(?:(?!<\/script>)[\s\S])*)<\/script>/);
-    assert.ok(bloque); require('vm').runInNewContext(bloque[1], caja); assert.ok(caja.tailwind.config.theme);
+    const archivo = h.match(/<script src="(js\/tw-[\w-]+\.js)"><\/script>/);
+    assert.ok(archivo); require('vm').runInNewContext(fs.readFileSync(path.join(raiz, archivo[1]), 'utf8'), caja); assert.ok(caja.tailwind.config.theme);
   }
 });
 }
