@@ -500,13 +500,13 @@
   function footer() {
     var f = document.querySelector('footer');
     if (!f || f.querySelector('.hik-foot-cols')) return;
-    var inner = f.querySelector('div') || f;
+    var inner = f.querySelector('div') || f.firstChild;
     var cols = el('div', { class: 'hik-foot-cols hik-wrap' },
       '<div><h3>UrbanBuild</h3><p>Plataforma de movilidad urbana con IA para la Zona Metropolitana de Guadalajara. Datos de demostración.</p></div>' +
       '<div><h3>Módulos</h3>' + MODS.map(function (m) { return '<a href="' + m.href + '">' + esc(m.t) + '</a>'; }).join('') + '</div>' +
       '<div><h3>Recursos</h3>' + RES.map(function (r) { return '<a href="' + r[1] + '">' + esc(r[0]) + '</a>'; }).join('') + '</div>' +
       '<div><h3>Institución</h3><p>Escuela Politécnica de Guadalajara<br>Universidad de Guadalajara<br>EXPOLITEC 2026B</p><p style="margin-top:10px;font-size:11px">Fotografías: <a href="https://unsplash.com" target="_blank" rel="noopener" style="display:inline">Unsplash</a></p></div>');
-    inner.parentNode.insertBefore(cols, inner);
+    (inner ? inner.parentNode : f).insertBefore(cols, inner);
   }
 
   function init() {
@@ -744,7 +744,8 @@
     var encendido = f * (chico ? 1.1 : 1.35) * palabras.length;
     for (var i = 0; i < palabras.length; i++) {
       var luz = tramo(encendido - i);
-      palabras[i].style.opacity = String(0.36 + 0.64 * luz);
+      var base = palabras[i].className === 'apl-clave' ? 0.65 : 0.48; // contraste mínimo WCAG sobre negro
+      palabras[i].style.opacity = String(base + (1 - base) * luz);
       palabras[i].style.translate = '0 ' + Math.round(16 * (1 - curva(luz))) + 'px';
     }
     texto.style.scale = String(0.94 + 0.1 * f);
