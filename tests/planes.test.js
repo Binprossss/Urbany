@@ -67,12 +67,11 @@ test('una pregunta corta de otro tema no se pega a la anterior', async () => {
   assert.match(r.respuesta_texto, /planes de desarrollo[\s\S]*pág\. \d+/);
 });
 
-test('el Programa Municipal de Desarrollo Urbano 2026 está cargado y se indica la página', async () => {
+test('el Programa Municipal de Desarrollo Urbano 2026 está cargado y se cita con su página', async () => {
   const r = await responder('¿Qué dice el programa municipal de desarrollo urbano sobre vivienda?');
-  assert.match(r, /pág\. \d+ del PDF/);
+  assert.match(r, /[Pp]ág\. \d+: "/);
   assert.match(r, /Registro Público/);
   assert.match(r, /GacetaTomoVEjemplar29Octubre20-2026\.pdf/);
-  assert.doesNotMatch(r, /"/); // el texto de dos columnas no se cita literal
   assert.match(await responder('¿Cuáles son los distritos urbanos?'), /Cruz del Sur[\s\S]*2026/);
   assert.doesNotMatch(await responder('¿Cuándo se actualizó el Programa Municipal de Desarrollo Urbano?'), /No tengo cargada/);
   assert.match(await responder('¿Qué dice el plan de centro de población 2017 sobre áreas verdes?'), /versión 2017/);
