@@ -47,3 +47,10 @@ test('planes parciales de Minerva y Oblatos', async () => {
   assert.match(await responder('plan parcial de Minerva subdistrito 1'), /No tengo el plan parcial/);
   assert.match(await responder('¿Qué significa H1?'), /800 m2/);
 });
+
+test('búsqueda semántica: preguntas generales llegan a los planes y las ajenas no', async () => {
+  assert.match(await responder('¿Qué se hace contra la delincuencia?'), /planes de desarrollo[\s\S]*pág\. \d+/);
+  assert.match(await responder('déficit de vivienda'), /Centro de Población|Gobernanza/);
+  assert.match(await responder('precio del dólar'), /No tengo eso cargado/);
+  assert.match(await responder('¿Quién gobierna Jalisco?'), /No tengo eso cargado/);
+});

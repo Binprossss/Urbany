@@ -191,6 +191,7 @@ return (async () => {
   console.log('rag/index.json listo:', chunks.length, 'fragmentos');
   construirPlanes();
   await construirParciales();
+  require('./ub-semantica').construirSemantica(require('./lib/ub-normativa').tokens);
 })();
 }
 

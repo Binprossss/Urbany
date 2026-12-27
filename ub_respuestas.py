@@ -6,6 +6,7 @@
 
 Las respuestas salen en texto plano: el proxy elimina asteriscos y emojis.
 """
+import base64
 import math
 import os
 import re
@@ -159,6 +160,59 @@ def limpiar(texto: Any) -> str:
     return re.sub(r"\s+", " ", str(texto or "")).strip()
 
 
+# Búsqueda semántica: vectores de palabras de rag/semantica.json (los genera ub-semantica.js).
+def _rag(nombre: str) -> Optional[Dict[str, Any]]:
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rag", nombre), encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+_SEMANTICA: List[Any] = []
+_CERCA: Dict[str, List[Tuple[str, float]]] = {}
+
+
+def semantica() -> Optional[Dict[str, Any]]:
+    if not _SEMANTICA:
+        d = _rag("semantica.json")
+        if d:
+            datos = base64.b64decode(d["vectores"])
+            dim = d["dim"]
+            d["v"] = [[b - 256 if b > 127 else b for b in datos[i * dim:(i + 1) * dim]] for i in range(len(d["palabras"]))]
+            d["id"] = {w: i for i, w in enumerate(d["palabras"])}
+        _SEMANTICA.append(d)
+    return _SEMANTICA[0]
+
+
+def _vector(pesos) -> List[float]:
+    s = semantica()
+    r = [0.0] * s["dim"]
+    for w, peso in pesos:
+        i = s["id"].get(w)
+        if i is not None:
+            r = [a + peso * b for a, b in zip(r, s["v"][i])]
+    n = math.sqrt(sum(a * a for a in r)) or 1.0
+    return [a / n for a in r]
+
+
+def parecidas(w: str) -> List[Tuple[str, float]]:
+    """Palabras que en los documentos se usan como la buscada (coseno de 0.6 o más)."""
+    s = semantica()
+    i = s["id"].get(w) if s else None
+    if i is None:
+        return []
+    if w not in _CERCA:
+        v = s["v"][i]
+        lista = []
+        for j, u in enumerate(s["v"]):
+            d = sum(a * b for a, b in zip(v, u))
+            if j != i and d >= 0.6 * 16129:
+                lista.append((s["palabras"][j], d / 16129))
+        _CERCA[w] = sorted(lista, key=lambda x: -x[1])[:4]
+    return _CERCA[w]
+
+
 class Corpus:
     """Índice BM25 en memoria sobre los fragmentos de rag/index.json."""
 
@@ -216,6 +270,15 @@ class Corpus:
         palabras = re.findall(r"[a-z0-9]+", norm(consulta))
         pares = [f"{a} {b}" for a, b in zip(palabras, palabras[1:]) if a not in STOP and b not in STOP]
 
+        vecinas: Dict[str, float] = {}
+        for t in base:
+            for w, cos in parecidas(t):
+                if w not in base and w not in extra:
+                    vecinas[w] = max(cos, vecinas.get(w, 0))
+        vq = _vector((t, self.idf.get(t, 0)) for t in base) if semantica() else None
+        if not hasattr(self, "_vectores"):
+            self._vectores: Dict[int, List[float]] = {}
+
         puntuados: List[Tuple[float, int, float]] = []
         for i, cnt in enumerate(self.tf):
             score, hits = 0.0, 0
@@ -227,8 +290,17 @@ class Corpus:
                         if peso == 1.0:
                             hits += 1
                         score += peso * self.idf.get(t, 0) * f * (self.K1 + 1) / (f + self.K1 * norma_len)
+            for t, cos in vecinas.items():
+                f = cnt.get(t, 0)
+                if f:
+                    score += 0.25 * cos * self.idf.get(t, 0) * f * (self.K1 + 1) / (f + self.K1 * norma_len)
             if not score:
                 continue
+            if vq:
+                if i not in self._vectores:
+                    self._vectores[i] = _vector((w, min(f, 3) * self.idf.get(w, 0)) for w, f in cnt.items())
+                cos = sum(a * b for a, b in zip(vq, self._vectores[i]))
+                score *= 1 + 0.6 * max(0.0, cos - 0.3)
             for p in pares:
                 if p in self.norm_text[i]:
                     score += 1.5
@@ -260,7 +332,8 @@ class Corpus:
                 if len(propias) >= 3 and c.get("ref") not in articulos:
                     cubiertas = sum(
                         1 for t in propias
-                        if t in self.tf[i] or any(x in self.tf[i] for s in SINONIMOS.get(t, []) for x in tokens(s)))
+                        if t in self.tf[i] or any(x in self.tf[i] for s in SINONIMOS.get(t, []) for x in tokens(s))
+                        or any(x in self.tf[i] for x, _ in parecidas(t)))
                     if cubiertas < 2:
                         continue
                 vistos.add(clave)
@@ -444,7 +517,7 @@ def _recordar(session_id: str, consulta: str) -> str:
 # Planes vigentes y tipos de uso de suelo de Guadalajara (mismos textos que lib/ub-normativa.js).
 USOS_SUELO = {"H1": "Habitacional 1", "H2": "Habitacional 2", "H3": "Habitacional 3", "H4": "Habitacional 4", "H5": "Habitacional 5", "CS1": "Comercio y Servicios de Impacto Mínimo", "CS2": "Comercio y Servicios de Impacto Bajo", "CS3": "Comercio y Servicios de Impacto Medio", "CS4": "Comercio y Servicios de Impacto Alto", "CS5": "Comercio y Servicios de Impacto Máximo", "I1": "Industrial de Impacto Mínimo", "I2": "Industrial de Impacto Bajo", "I3": "Industrial de Impacto Medio", "I4": "Industrial de Impacto Alto", "I5": "Industrial de Impacto Máximo", "E1": "Equipamiento de Impacto Mínimo", "E2": "Equipamiento de Impacto Bajo", "E3": "Equipamiento de Impacto Medio", "E4": "Equipamiento de Impacto Alto", "E5": "Equipamiento de Impacto Máximo", "EA": "Espacios Abiertos", "RIE": "Infraestructura de instalaciones especiales", "RIS": "Infraestructura de servicios públicos", "RIT": "Infraestructura de transportes", "ARN": "Aprovechamiento de Recursos Naturales", "ANP": "Área Natural Protegida", "PC": "Conservación", "PRH": "Protección de Recursos Hídricos"}
 LISTA_USOS = "En pocas palabras:\nEl listado municipal de Guadalajara tiene 28 tipos de uso de suelo.\n\nHabitacional:\n- H1: Habitacional 1\n- H2: Habitacional 2\n- H3: Habitacional 3\n- H4: Habitacional 4\n- H5: Habitacional 5\n\nComercio y servicios:\n- CS1: Comercio y Servicios de Impacto Mínimo\n- CS2: Comercio y Servicios de Impacto Bajo\n- CS3: Comercio y Servicios de Impacto Medio\n- CS4: Comercio y Servicios de Impacto Alto\n- CS5: Comercio y Servicios de Impacto Máximo\n\nIndustrial:\n- I1: Industrial de Impacto Mínimo\n- I2: Industrial de Impacto Bajo\n- I3: Industrial de Impacto Medio\n- I4: Industrial de Impacto Alto\n- I5: Industrial de Impacto Máximo\n\nEquipamiento:\n- E1: Equipamiento de Impacto Mínimo\n- E2: Equipamiento de Impacto Bajo\n- E3: Equipamiento de Impacto Medio\n- E4: Equipamiento de Impacto Alto\n- E5: Equipamiento de Impacto Máximo\n\nOtros:\n- EA: Espacios Abiertos\n- RIE: Infraestructura de instalaciones especiales\n- RIS: Infraestructura de servicios públicos\n- RIT: Infraestructura de transportes\n- ARN: Aprovechamiento de Recursos Naturales\n- ANP: Área Natural Protegida\n- PC: Conservación\n- PRH: Protección de Recursos Hídricos\n\nPara ver qué clave tiene un predio, consulta el mapa municipal: visorurbano.com/mapa"
-ESTADO_PLANES = "En pocas palabras:\nEn Guadalajara el Programa Municipal de Desarrollo Urbano se actualizó en 2026 y los planes parciales siguen vigentes sin cambios.\n\nPrograma Municipal de Desarrollo Urbano:\n- Aprobado el 30 de septiembre de 2026 (decreto D 53/18/26).\n- Publicado en la Gaceta Municipal el 20 de octubre de 2026.\n- Integra el Plan de Desarrollo Urbano de Centro de Población.\n\nPlanes parciales:\n- Publicados en la Gaceta Municipal el 5 de enero de 2018.\n- Sin actualizaciones ni modificaciones.\n\nNo tengo cargada la actualización de 2026 ni los planes parciales. Del Plan de Centro de Población solo tengo la versión 2017.\n\nFundamento: oficio CGGIC/DOT/1396/2026 del 3 de diciembre de 2026, Dirección de Ordenamiento del Territorio."
+ESTADO_PLANES = "En pocas palabras:\nEn Guadalajara el Programa Municipal de Desarrollo Urbano se actualizó en 2026 y los planes parciales siguen vigentes sin cambios.\n\nPrograma Municipal de Desarrollo Urbano:\n- Aprobado el 30 de septiembre de 2026 (decreto D 53/18/26).\n- Publicado en la Gaceta Municipal el 20 de octubre de 2026.\n- Integra el Plan de Desarrollo Urbano de Centro de Población.\n\nPlanes parciales:\n- Publicados en la Gaceta Municipal el 5 de enero de 2018.\n- Sin actualizaciones ni modificaciones.\n\nNo tengo cargada la actualización de 2026. Sí tengo el Plan de Centro de Población 2017 y los planes parciales de Minerva (subdistritos 2 a 10) y Oblatos (1 a 5).\n\nFundamento: oficio CGGIC/DOT/1396/2026 del 3 de diciembre de 2026, Dirección de Ordenamiento del Territorio."
 MAPA_USOS = "Para ver qué clave tiene un predio, consulta el mapa municipal: visorurbano.com/mapa"
 
 
@@ -531,11 +604,110 @@ def respuesta_plan(pregunta: str) -> Optional[str]:
     return cierre(["Qué dice el plan:\n" + "\n".join(lineas)])
 
 
+# Planes parciales 2018 (rag/parciales.json), igual que respuestaParcial en lib/ub-normativa.js.
+HABITACIONAL = {"H1": "lotes de 800 m2 y más de 20 m de frente", "H2": "lotes de 300 m2 y más de 10 m de frente",
+                "H3": "lotes de 120 m2 y más de 8 m de frente", "H4": "lotes de 90 m2 y más de 6 m de frente",
+                "H5": "vivienda de interés social"}
+AVISO_PARCIAL = "Planes parciales publicados el 5 de enero de 2018; el municipio informó en diciembre de 2026 que siguen vigentes."
+_PARCIALES: Dict[str, Any] = {}
+
+
+def _datos_parciales() -> Optional[Dict[str, Any]]:
+    if "d" not in _PARCIALES:
+        _PARCIALES["d"] = _rag("parciales.json")
+    return _PARCIALES["d"]
+
+
+def _corpus_parcial(i: int) -> "Corpus":
+    if i not in _PARCIALES:
+        d = _datos_parciales()
+        _PARCIALES[i] = Corpus([{"id": 0, "title": d["docs"][i]["title"]}],
+                               [{"d": 0, "p": c["en"][str(i)], "t": c["t"], "ref": ""} for c in d["chunks"] if str(i) in c["en"]])
+    return _PARCIALES[i]
+
+
+def respuesta_parcial(pregunta: str) -> Optional[str]:
+    t = norm(pregunta).replace("-", " ")
+    if re.search(r"que (es|son|significa) (un |el |los )?plan(es)? parcial(es)?\??$", norm(pregunta)):
+        return None
+    menciona = bool(re.search(r"plan(es)? parcial|subdistrito", t))
+    if not menciona and not re.search(r"\b(zonas?|zonificacion|claves?|usos?|plan)\b", t):
+        return None
+    datos = _datos_parciales()
+    if not datos:
+        return None
+    docs = datos["docs"]
+    plano = lambda d: norm(d["nombre"]).replace("-", " ")
+    nombrado = next((d for d in docs if (menciona or plano(d) not in ("oriente", "country", "balcones", "artesanos"))
+                     and re.search(rf"\b{plano(d)}\b", t)), None)
+    if not menciona and not nombrado:
+        return None
+    if re.search(r"\b(zapopan|tlaquepaque|tonala|tlajomulco|el salto)\b", t):
+        return "Solo tengo planes parciales del municipio de Guadalajara."
+    num = re.search(r"subdistrito (?:urbano )?(\d+)", t)
+    dist = 4 if re.search(r"oblatos|distrito (?:urbano )?4\b", t) else 2 if re.search(r"minerva|distrito (?:urbano )?2\b", t) else 0
+    doc = nombrado or next((d for d in docs if num and d["distrito"] == dist and d["sub"] == int(num.group(1))), None)
+
+    def lista(n):
+        return "\n".join(f"- {d['sub']}: {d['nombre']}" for d in sorted(docs, key=lambda d: d["sub"]) if d["distrito"] == n)
+
+    asunto = re.sub(r"plan(es)? parcial(es)?( de desarrollo urbano)?|subdistritos?( urbanos?)?( \d+)?|distritos?( urbanos?)?( \d+)?|minerva|oblatos", " ", t)
+    if doc:
+        asunto = asunto.replace(plano(doc), " ")
+    asunto = re.sub(r"\b(que|cual|cuales|como|dice|dicen|hay|es|son|tiene|tienes|tengo|cargados?|de|del|en|el|la|los|las|un|una|para|sobre|segun|colonia|mi|me|puedes?|dame|muestra|lista|guadalajara|plan|planes|y|se|por)\b", " ", asunto)
+    asunto = " ".join(re.findall(r"[a-z0-9ñ]+", asunto))
+    if not doc and num and not dist:
+        return "Dime de qué distrito es ese subdistrito: Minerva (2) u Oblatos (4)."
+    if not doc and num:
+        return f"No tengo el plan parcial de ese subdistrito. Del distrito {dist} tengo:\n\n{lista(dist)}"
+    if doc and (not asunto or re.fullmatch(r"(zonas?|zonificacion|claves?|usos?|suelo|usos suelo|zonas claves)( .{0,10})?", asunto)):
+        conteo = Counter(z.split("/")[2].split("-")[0] for z in doc["zonas"])
+        filas = "\n".join(f"- {c}, {USOS_SUELO.get(c, c)}: {n} {'zona' if n == 1 else 'zonas'}" for c, n in conteo.most_common())
+        return (f"En pocas palabras:\nEl plan parcial {doc['nombre']} (distrito {doc['distrito']}, subdistrito {doc['sub']}) tiene {len(doc['zonas'])} zonas con clave.\n\n"
+                f"Zonas por uso de suelo:\n{filas}\n\nPara saber cuál le toca a un predio y sus medidas (COS, CUS, altura), revisa el plano de zonificación del plan o visorurbano.com/mapa.\n\n{AVISO_PARCIAL}")
+    if not asunto:
+        return ("En pocas palabras:\nTengo los planes parciales de 14 subdistritos de Guadalajara. Dime cuál te interesa.\n\n"
+                f"Distrito 2 Minerva:\n{lista(2)}\n\nDistrito 4 Oblatos:\n{lista(4)}\n\n{AVISO_PARCIAL}")
+    citado = doc or next(d for d in docs if d["distrito"] == (dist or 2))
+    hallazgos = _corpus_parcial(citado["id"]).buscar(asunto, top_k=3)
+    if not hallazgos:
+        return "No encontré eso en los planes parciales que tengo, así que no lo contesto."
+    claves = set(tokens(asunto))
+    lineas = "\n".join(f'- Pág. {h["pagina"]}: "{Corpus._fragmento(h["texto"], claves, 300)}"' for h in hallazgos)
+    nota = f"Fundamento: {doc['title']}." if doc else f"Cité el plan parcial {citado['nombre']}. Dime tu subdistrito para citar el tuyo."
+    return f"Qué dice el plan parcial:\n{lineas}\n\n{nota}\n\n{AVISO_PARCIAL}"
+
+
+def buscar_en_planes(pregunta: str) -> Optional[str]:
+    """Preguntas generales: fragmentos de los planes que tratan todo lo preguntado."""
+    ruido = set(tokens("que hacer hace hay existe tiene sobre contra ciudad guadalajara municipio municipal jalisco plan programa desarrollo quiero saber dice propone acciones"))
+    asunto = [t for t in tokens(pregunta) if t not in ruido]
+    if not asunto or re.search(r"\b(quien|quienes|opinas|opinion|gobernador|alcalde)\b", norm(pregunta)):
+        return None
+    lineas = []
+    for doc in (PMD_ACTUAL, PDUCP):
+        corpus = _corpus_plan(doc)
+        for h in corpus.buscar(" ".join(asunto), top_k=4):
+            palabras = set(tokens(h["texto"]))
+            todas = all(t in palabras or any(x in palabras for s in SINONIMOS.get(t, []) for x in tokens(s))
+                        or any(x in palabras for x, _ in parecidas(t)) for t in asunto)
+            if not todas or not palabras.intersection(asunto):
+                continue
+            if semantica():
+                vq = _vector((t, corpus.idf.get(t, 0)) for t in asunto)
+                vf = _vector((w, corpus.idf.get(w, 0)) for w in palabras)
+                if sum(a * b for a, b in zip(vq, vf)) < 0.4:
+                    continue
+            lineas.append(f'- {doc}, pág. {h["pagina"]}: "{Corpus._fragmento(h["texto"], set(asunto), 300)}"')
+            break
+    return "Qué dicen los planes de desarrollo de Guadalajara:\n" + "\n".join(lineas) if lineas else None
+
+
 def responder_chat(corpus: Corpus, pregunta: str, lat: Any = None, lon: Any = None,
                    session_id: str = "default", gis: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     pregunta = limpiar(pregunta) or "Consulta normativa y de movilidad"
     efectiva = _recordar(session_id, pregunta)
-    planes = respuesta_planes(pregunta) or respuesta_plan(pregunta)
+    planes = respuesta_planes(pregunta) or respuesta_parcial(pregunta) or respuesta_plan(pregunta)
     if planes:
         return {"respuesta_texto": planes, "datos_normativos": {"status": "conversacion"}}
     gis = gis or {}
@@ -559,6 +731,9 @@ def responder_chat(corpus: Corpus, pregunta: str, lat: Any = None, lon: Any = No
 
     concreta = re.search(r"\b(art(iculo|\.)? *\d+|licencia|permiso|construir|construccion|obra|uso de suelo|reglamento|codigo urbano|ley de|cos|cus|sare)\b", norm(pregunta))
     if not es_predio and not temas and not concreta:
+        en_planes = buscar_en_planes(pregunta)
+        if en_planes:
+            return {"respuesta_texto": en_planes, "datos_normativos": {"status": "con_fundamento"}}
         return {
             "respuesta_texto": "No tengo eso cargado, así que no lo contesto. Pregúntame algo concreto sobre COS, CUS, SARE, uso de suelo, el mapa, el video, banquetas, rampas, estacionamiento o movilidad.",
             "datos_normativos": {"status": "sin_fundamento"},
