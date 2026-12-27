@@ -490,7 +490,7 @@
       if (b && window.consultarUrbin) window.consultarUrbin({ caso: b.getAttribute('data-caso'), pide: b.getAttribute('data-pide') });
     });
     var cta = el('section', { id: 'cta-urbin', class: 'hik-cta', 'aria-label': 'Probar URBIN' },
-      '<div class="hik-cta-luz" data-parallax="-0.3" aria-hidden="true"></div><div class="hik-wrap hik-cta-in"><div><h2>Pregúntale a URBIN</h2><p>Consulta el Código Urbano, calcula COS / CUS y obtén recomendaciones con fundamento.</p></div><div class="hik-cta-btns"><button type="button" class="hik-btn hik-btn-solid" onclick="window.toggleOlmosModal&&toggleOlmosModal()">Abrir asistente</button><a class="hik-btn hik-btn-ghost" href="normatividad.html">Ver normativa</a></div></div>');
+      '<div class="hik-cta-luz" data-parallax="-0.3" aria-hidden="true"></div><div class="hik-wrap hik-cta-in"><div><h2>Pregúntale a URBIN</h2><p>Consulta el Código Urbano, calcula COS / CUS y obtén recomendaciones con fundamento.</p></div><div class="hik-cta-btns"><button type="button" class="hik-btn hik-btn-solid" data-click="toggleOlmosModal">Abrir asistente</button><a class="hik-btn hik-btn-ghost" href="normatividad.html">Ver normativa</a></div></div>');
     faq.parentNode.insertBefore(casos, faq);
     faq.parentNode.insertBefore(cta, faq);
     return true;

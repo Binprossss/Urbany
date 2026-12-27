@@ -216,13 +216,13 @@ async function compilarTailwind() {
   catch (e) { console.warn('tailwind: no instalado, las páginas siguen usando el CDN'); return; }
   const scripts = fs.readdirSync(path.join(root, 'js')).filter((f) => f.endsWith('.js')).map((f) => path.join(root, 'js', f).replace(/\\/g, '/'));
   const CDN = /[ \t]*<script src="https:\/\/cdn\.tailwindcss\.com"><\/script>\r?\n?/;
-  const CONFIG = /[ \t]*<script>\s*(tailwind\.config\s*=(?:(?!<\/script>)[\s\S])*)<\/script>\r?\n?/;
+  const CONFIG = /[ \t]*<script src="(js\/tw-[\w-]+\.js)"><\/script>\r?\n?/;
   for (const nombre of fs.readdirSync(root).filter((f) => f.endsWith('.html'))) {
     const ruta = path.join(root, nombre), html = fs.readFileSync(ruta, 'utf8');
     if (!CDN.test(html)) continue;
     try {
       const bloque = html.match(CONFIG), caja = { tailwind: {} };
-      if (bloque) require('vm').runInNewContext(bloque[1], caja);
+      if (bloque) require('vm').runInNewContext(fs.readFileSync(path.join(root, bloque[1]), 'utf8'), caja);
       const config = { ...caja.tailwind.config, content: [ruta.replace(/\\/g, '/'), ...scripts] };
       const { css } = await postcss([tailwind(config)]).process('@tailwind base;\n@tailwind components;\n@tailwind utilities;', { from: undefined });
       const salida = 'css/tw-' + nombre.replace(/\.html$/, '.css');

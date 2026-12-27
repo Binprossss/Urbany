@@ -1,5 +1,6 @@
 // Todas las rutas /api/ub-* en una sola función (Vercel la resuelve por el nombre [ruta]).
 const crypto = require('node:crypto');
+const bloqueo = require('../js/ub-bloqueo');
 const { http, atlas, llm } = require('../lib/ub-servidor');
 const { cargarCorpus, responderChat, textoAforo, textoDocumento, preguntaDePredio, FUENTES_GIS, ETIQUETAS, CLAVES_CONTEO } = require('../lib/ub-normativa');
 const { json, readJson, readRaw, parseMultipart, numeroOpcional, coordsValidas, ipDe, permitir, agotado, configLimites, mismoOrigen, bloquear, MAX_BODY } = http;
@@ -21,6 +22,7 @@ rutas['ub-buscar'] = (req, res) => {
   try {
     const q = String(new URL(req.url, 'http://x').searchParams.get('q') || '').trim().slice(0, 200);
     if (q.length < 3) return json(res, 200, { resultados: [] });
+    if (bloqueo.peligroso(q)) return json(res, 400, { detail: 'La búsqueda contiene código no permitido.' });
     const corpus = cargarCorpus();
     const resultados = corpus.buscar(q, { topK: 5 }).map((h) => {
       const d = corpus.docs.find((x) => x.title === h.documento);
@@ -115,6 +117,7 @@ rutas['ub-chat'] = async (req, res) => {
     const d = await readJson(req);
     const pregunta = String(d.pregunta || d.prompt || '').slice(0, 2000);
     const previa = String(d.previa || '').slice(0, 600);
+    if (bloqueo.peligroso(pregunta) || bloqueo.peligroso(previa)) return json(res, 400, { detail: 'Tu mensaje contiene código no permitido. Escríbelo sin etiquetas HTML ni scripts.' });
     let lat = numeroOpcional(d.lat), lon = numeroOpcional(d.lon);
     if (!coordsValidas(lat, lon)) { lat = null; lon = null; }
     // La memoria de la conversación la guarda el navegador y viaja en cada consulta (el servidor no guarda nada).
