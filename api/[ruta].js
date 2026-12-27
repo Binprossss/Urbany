@@ -373,6 +373,117 @@ rutas['ub-exportar_excel'] = async (req, res) => {
 };
 }
 
+
+// ===================== /api/ub-estadisticas =====================
+// Indicadores públicos reales: IIEG (siniestros viales) y MiBici (viajes acumulados).
+// No se generan cifras sintéticas. Si una fuente falla, se informa como no disponible.
+{
+let cacheEstadisticas = null;
+let cacheEstadisticasHasta = 0;
+
+async function obtenerTexto(url) {
+  const r = await fetch(url, { headers: { 'User-Agent': 'UrbanBuild/1.0 (panel estadistico; fuentes publicas)' }, signal: AbortSignal.timeout(12000) });
+  if (!r.ok) throw new Error('Fuente respondió ' + r.status);
+  return r.text();
+}
+function buscarFilas(valor, profundidad = 0) {
+  if (profundidad > 5 || valor == null) return [];
+  if (Array.isArray(valor)) {
+    if (!valor.length) return [];
+    if (valor.every(x => x && typeof x === 'object' && !Array.isArray(x))) return valor;
+    return valor.flatMap(x => buscarFilas(x, profundidad + 1));
+  }
+  if (typeof valor === 'object') {
+    for (const k of ['data', 'datos', 'resultados', 'results', 'records', 'registros', 'items', 'siniestralidad']) {
+      if (valor[k] != null) {
+        const filas = buscarFilas(valor[k], profundidad + 1);
+        if (filas.length) return filas;
+      }
+    }
+    const arrays = Object.values(valor).filter(Array.isArray);
+    for (const a of arrays) {
+      const filas = buscarFilas(a, profundidad + 1);
+      if (filas.length) return filas;
+    }
+  }
+  return [];
+}
+function valorCampo(row, claves) {
+  const entries = Object.entries(row || {});
+  for (const clave of claves) {
+    const hit = entries.find(([k, v]) => k.toLowerCase().replace(/[^a-z0-9]/g, '').includes(clave) && v != null && String(v).trim() !== '');
+    if (hit) return hit[1];
+  }
+  return null;
+}
+function resumirSiniestros(payload) {
+  const filas = buscarFilas(payload);
+  const porAnio = {}, porMunicipio = {};
+  let conFecha = 0, conMunicipio = 0;
+  for (const row of filas) {
+    const fecha = valorCampo(row, ['fecha', 'fechasin', 'fechaevento', 'fechaaccidente']);
+    const anioMatch = String(fecha || '').match(/(?:19|20)\d{2}/);
+    if (anioMatch) { porAnio[anioMatch[0]] = (porAnio[anioMatch[0]] || 0) + 1; conFecha++; }
+    const municipio = valorCampo(row, ['municipio', 'nommun', 'municipioocurrencia']);
+    if (municipio) { const m = String(municipio).trim(); porMunicipio[m] = (porMunicipio[m] || 0) + 1; conMunicipio++; }
+  }
+  return {
+    disponible: filas.length > 0,
+    totalRegistros: filas.length,
+    registrosConFecha: conFecha,
+    registrosConMunicipio: conMunicipio,
+    municipiosUnicos: Object.keys(porMunicipio).length,
+    porAnio: Object.entries(porAnio).sort((a,b) => a[0].localeCompare(b[0])).map(([anio,total]) => ({ anio, total })),
+    porMunicipio: Object.entries(porMunicipio).sort((a,b) => b[1]-a[1]).slice(0, 10).map(([municipio,total]) => ({ municipio, total })),
+    fuente: 'Instituto de Información Estadística y Geográfica de Jalisco (IIEG)',
+    url: 'https://iieg.jalisco.gob.mx/datos-abiertos/es/dataset/sinestralimap-2015-2025'
+  };
+}
+function extraerIndicador(html, etiqueta) {
+  const plano = html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/\s+/g, ' ');
+  const escaped = etiqueta.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const m = plano.match(new RegExp(escaped + '[\\s.:]*([0-9][0-9,.]*)', 'i'));
+  if (!m) return null;
+  const n = Number(m[1].replace(/[,.]/g, ''));
+  return Number.isFinite(n) ? n : null;
+}
+rutas['ub-estadisticas'] = async (req, res) => {
+  if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return json(res, 405, { detail: 'Método no permitido.' }); }
+  if (cacheEstadisticas && Date.now() < cacheEstadisticasHasta) {
+    res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=3600');
+    return json(res, 200, cacheEstadisticas);
+  }
+  const salida = { actualizado: new Date().toISOString(), siniestros: { disponible: false }, mibici: { disponible: false } };
+  try {
+    let payload;
+    try {
+      payload = JSON.parse(await obtenerTexto('https://apiiieg.jalisco.gob.mx/api/siniestralidad'));
+    } catch (_) {}
+    if (payload) salida.siniestros = resumirSiniestros(payload);
+    else salida.siniestros = { disponible: false, error: 'La API del IIEG no respondió. Consulta el dataset oficial.', fuente: 'IIEG', url: 'https://iieg.jalisco.gob.mx/datos-abiertos/es/dataset/sinestralimap-2015-2025' };
+  } catch (_) {}
+  try {
+    const html = await obtenerTexto('https://mibici.net/es/datos-abiertos/');
+    const viajes = extraerIndicador(html, 'Total de viajes realizados');
+    const registros = extraerIndicador(html, 'Registros totales');
+    salida.mibici = {
+      disponible: viajes !== null,
+      viajesAcumulados: viajes,
+      registros: registros,
+      fuente: 'MiBici — Datos abiertos',
+      url: 'https://mibici.net/es/datos-abiertos/',
+      cobertura: 'Histórico de viajes descargable por mes y año; el total acumulado se actualiza en el portal de MiBici.'
+    };
+  } catch (_) {
+    salida.mibici = { disponible: false, fuente: 'MiBici — Datos abiertos', url: 'https://mibici.net/es/datos-abiertos/' };
+  }
+  cacheEstadisticas = salida;
+  cacheEstadisticasHasta = Date.now() + 15 * 60 * 1000;
+  res.setHeader('Cache-Control', 'public, s-maxage=900, stale-while-revalidate=1800');
+  return json(res, 200, salida);
+};
+}
+
 // ===================== /api/ub-live_reset =====================
 {
 // La cámara en vivo se procesa en el navegador; no hay sesión en el servidor que reiniciar.

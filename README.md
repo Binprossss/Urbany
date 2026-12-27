@@ -60,6 +60,7 @@ El API limita por IP (20 consultas de chat por minuto), pero cada instancia cuen
 | Ruta | Qué hace |
 |---|---|
 | `GET /api/ub-health` | Solo indica si está en línea |
+| `GET /api/ub-estadisticas` | Consulta indicadores públicos del IIEG (siniestros viales) y MiBici (viajes acumulados); cachea temporalmente y no genera cifras de muestra |
 | `GET /api/ub-buscar?q=` | Buscador de la lupa en los PDF normativos |
 | `POST /api/ub-chat` | Chat normativo (`pregunta`, `lat`, `lon`, `previa`, `memoria`); devuelve `respuesta_texto`, `sugerencias` y `memoria` |
 | `POST /api/ub-analizar` (alias `ub-analyze`) | Conteo en JSON, o un documento .pdf, .docx o .txt |

@@ -2,238 +2,141 @@
 <html lang="es" class="scroll-smooth">
 <head>
   <meta charset="UTF-8">
-  <meta property="og:title" content="Estadísticas de movilidad en Guadalajara | UrbanBuild">
-  <meta property="og:description" content="Ejemplo de aforo vehicular y peatonal por visión computacional en Guadalajara (datos de muestra).">
-  <meta property="og:url" content="https://urbapple.vercel.app/estadisticas.html">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="https://urbapple.vercel.app/img/og-urbanbuild.jpg?v=2">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="UrbanBuild: ejemplo de estadísticas de aforo vehicular y peatonal por visión computacional en la Zona Metropolitana de Guadalajara (datos de muestra).">
-  <title>Estadísticas y Análisis de Movilidad | UrbanBuild</title>
+  <meta name="description" content="Indicadores verificables de movilidad y seguridad vial del Área Metropolitana de Guadalajara, con fuentes oficiales.">
+  <meta property="og:title" content="Estadísticas reales de movilidad | UrbanBuild">
+  <meta property="og:description" content="Datos oficiales del IIEG Jalisco y MiBici. Fuentes, cobertura y actualización visibles.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://urbany-5.vercel.app/estadisticas.html">
+  <meta property="og:image" content="https://urbany-5.vercel.app/img/og-urbanbuild.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Estadísticas de Movilidad | UrbanBuild</title>
   <link rel="icon" type="image/png" href="img/apple-touch-icon.png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
-
-
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="js/tw-estadisticas.js"></script>
-  <style>
-    body { font-family: 'Open Sans', sans-serif; }
-    .vms-panel {
-      background: linear-gradient(180deg, #1e2430 0%, #0d131f 100%);
-      border: 1px solid #2d3748;
-    }
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
-  </style>
   <link rel="stylesheet" href="css/ub.css">
   <script src="js/ub-boot.js"></script>
+  <style>
+    body{font-family:'Open Sans',sans-serif}
+    .panel{background:linear-gradient(180deg,#1e2430 0%,#0d131f 100%);border:1px solid #303b4c}
+    .metric{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px;min-width:0}
+    .metric-label{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#64748b}
+    .metric-value{font-family:'JetBrains Mono',monospace;font-size:clamp(1.35rem,3vw,2rem);font-weight:700;letter-spacing:-.05em;color:#111827;overflow-wrap:anywhere}
+    .source-link{color:#93c5fd;text-decoration:underline;text-underline-offset:3px}
+    .bar-row{display:grid;grid-template-columns:minmax(95px,1fr) minmax(90px,3fr) 64px;gap:12px;align-items:center;font-size:12px}
+    .bar-track{height:9px;border-radius:99px;background:#273244;overflow:hidden}
+    .bar-fill{height:100%;border-radius:99px;background:#d7150e}
+    .status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#9ca3af}
+    .status-dot.ok{background:#34d399}.status-dot.bad{background:#f87171}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  </style>
 </head>
 <body class="bg-gray-100 text-gray-800 antialiased min-h-screen flex flex-col">
   <nav class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-50" aria-label="Principal">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex justify-between items-center h-20">
-        <div class="text-3xl font-bold tracking-tighter">
-          <a href="index.html" class="hover:opacity-90" aria-label="UrbanBuild, ir al inicio"><span class="text-black">Urban</span><span class="text-hikred">Build</span></a>
-        </div>
-
-        <div class="hidden md:flex space-x-6 lg:space-x-8 items-center text-sm font-semibold">
-          <a href="index.html" class="text-gray-600 hover:text-hikred transition-colors py-2">Inicio</a>
+        <div class="text-3xl font-bold tracking-tighter"><a href="index.html" aria-label="UrbanBuild, inicio"><span class="text-black">Urban</span><span class="text-hikred">Build</span></a></div>
+        <div class="hidden md:flex space-x-6 items-center text-sm font-semibold">
+          <a href="index.html" class="text-gray-600 hover:text-hikred py-2">Inicio</a>
           <a href="estadisticas.html" aria-current="page" class="text-hikred py-2 border-b-2 border-hikred">Estadísticas</a>
-          <a href="normatividad.html" class="text-gray-600 hover:text-hikred transition-colors py-2">Normativa</a>
-          <a href="recomendaciones.html" class="text-gray-600 hover:text-hikred transition-colors py-2">Recomendaciones</a>
-          <a href="toma-de-decisiones.html" class="text-gray-600 hover:text-hikred transition-colors py-2">Toma de Decisiones</a>
+          <a href="normatividad.html" class="text-gray-600 hover:text-hikred py-2">Normativa</a>
+          <a href="recomendaciones.html" class="text-gray-600 hover:text-hikred py-2">Recomendaciones</a>
+          <a href="toma-de-decisiones.html" class="text-gray-600 hover:text-hikred py-2">Toma de Decisiones</a>
         </div>
-
-        <div class="flex items-center space-x-3">
-          <a href="login.html" class="text-gray-600 hover:text-hikred transition" title="Portal de Administración" aria-label="Portal de Administración">
-            <i class="fas fa-user-shield text-lg" aria-hidden="true"></i>
-          </a>
-          <button type="button" id="mobile-nav-btn" data-click="toggleMobileMenu" class="md:hidden text-gray-700 hover:text-hikred transition" aria-label="Abrir menú" aria-controls="mobile-nav-menu" aria-expanded="false">
-            <i class="fas fa-bars text-xl" aria-hidden="true"></i>
-          </button>
+        <div class="flex items-center gap-3">
+          <a href="login.html" class="text-gray-600 hover:text-hikred" aria-label="Administración"><i class="fas fa-user-shield text-lg"></i></a>
+          <button id="mobile-nav-btn" data-click="toggleMobileMenu" class="md:hidden text-gray-700" aria-label="Abrir menú" aria-controls="mobile-nav-menu" aria-expanded="false"><i class="fas fa-bars text-xl"></i></button>
         </div>
       </div>
     </div>
-
     <div id="mobile-nav-menu" class="hidden md:hidden border-t border-gray-200 bg-white">
       <div class="px-4 py-3 flex flex-col space-y-1">
-        <a href="index.html" class="py-2 text-sm font-semibold text-gray-700 hover:text-hikred">Inicio</a>
-        <a href="estadisticas.html" aria-current="page" class="py-2 text-sm font-bold text-hikred">Estadísticas</a>
-        <a href="normatividad.html" class="py-2 text-sm font-semibold text-gray-700 hover:text-hikred">Normativa</a>
-        <a href="recomendaciones.html" class="py-2 text-sm font-semibold text-gray-700 hover:text-hikred">Recomendaciones</a>
-        <a href="toma-de-decisiones.html" class="py-2 text-sm font-semibold text-gray-700 hover:text-hikred">Toma de Decisiones</a>
+        <a href="index.html" class="py-2 text-sm font-semibold">Inicio</a>
+        <a href="estadisticas.html" class="py-2 text-sm font-bold text-hikred">Estadísticas</a>
+        <a href="normatividad.html" class="py-2 text-sm font-semibold">Normativa</a>
+        <a href="recomendaciones.html" class="py-2 text-sm font-semibold">Recomendaciones</a>
+        <a href="toma-de-decisiones.html" class="py-2 text-sm font-semibold">Toma de Decisiones</a>
       </div>
     </div>
   </nav>
 
-
   <main id="main-content" class="grow py-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-
-
-      <div class="bg-hikgray-900 text-white p-8 rounded-lg shadow-xl border-t-4 border-hikred flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-        <div>
-          <div class="flex items-center space-x-3 mb-2">
-            <span class="w-10 h-10 rounded-full bg-hikred text-white flex items-center justify-center font-bold text-lg shadow" aria-hidden="true">1</span>
-            <h1 class="text-2xl sm:text-3xl font-extrabold uppercase tracking-wider">Estadísticas y Análisis de Movilidad</h1>
-          </div>
-          <p class="text-gray-300 text-xs sm:text-sm max-w-2xl leading-relaxed">
-            Ejemplo de conteo por visión computacional sobre cámaras de tránsito en la Zona Metropolitana de Guadalajara. Los datos mostrados son de muestra.
-          </p>
-        </div>
-        <div class="bg-black/40 border border-amber-500/40 rounded-lg px-4 py-3 max-w-xs">
-          <span class="text-[10px] font-bold text-amber-300 uppercase tracking-widest block"><i class="fas fa-flask mr-1" aria-hidden="true"></i> Datos de demostración</span>
-          <span class="text-[11px] text-gray-300 leading-snug block mt-1">Las cifras y gráficas de esta página son una muestra fija de ejemplo, no una lectura en vivo.</span>
-        </div>
-      </div>
-
-      <div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 font-mono text-center">
-          <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
-            <span class="text-xs text-gray-500 uppercase tracking-widest block font-bold">Aforo Vehicular</span>
-            <span class="text-2xl font-bold text-hikred mt-1 block" id="stat-aforo">1,848 v/h</span>
-          </div>
-          <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
-            <span class="text-xs text-gray-500 uppercase tracking-widest block font-bold">Flujo Peatonal</span>
-            <span class="text-2xl font-bold text-gray-900 mt-1 block" id="stat-peatones">1,256 pt/h</span>
-          </div>
-          <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
-            <span class="text-xs text-gray-500 uppercase tracking-widest block font-bold">Ciclistas / Micromov</span>
-            <span class="text-2xl font-bold text-emerald-700 mt-1 block" id="stat-ciclistas">317 c/h</span>
-          </div>
-          <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
-            <span class="text-xs text-gray-500 uppercase tracking-widest block font-bold">Transporte Público</span>
-            <span class="text-2xl font-bold text-purple-700 mt-1 block" id="stat-buses">94 bus/h</span>
-          </div>
-        </div>
-        <p class="text-[11px] text-gray-600 mt-2 text-center">Cifras de ejemplo; no provienen de una medición real.</p>
-      </div>
-
-      <div class="vms-panel p-6 rounded-xl shadow-2xl text-white">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-4 border-b border-gray-700 gap-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
+      <header class="bg-hikgray-900 text-white p-7 sm:p-9 rounded-xl shadow-xl border-t-4 border-hikred">
+        <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
           <div>
-            <h2 class="text-base font-bold uppercase tracking-wider flex items-center gap-2">
-              <i class="fas fa-chart-line text-hikred" aria-hidden="true"></i> Cruces Acumulados — AUTOS y PERSONAS
-            </h2>
-            <p class="text-xs text-gray-400 mt-0.5">Ventana de muestra de 60 segundos con detección de dirección</p>
+            <p class="text-xs font-bold uppercase tracking-[.2em] text-red-300 mb-2">UrbanBuild · Observatorio urbano</p>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Estadísticas de movilidad</h1>
+            <p class="text-sm text-gray-300 mt-3 max-w-2xl leading-relaxed">Indicadores publicados por instituciones y sistemas oficiales del Área Metropolitana de Guadalajara. Cada cifra conserva su fuente y periodo de referencia.</p>
           </div>
-          <div class="flex items-center gap-2">
-            <button type="button" data-click="toggleCrucesAnim" id="btn-anim-cruces" aria-label="Reproducir animación" class="px-3 py-1.5 rounded bg-hikred hover:bg-hikred-hover text-white text-xs font-bold transition flex items-center gap-1.5">
-              <i class="fas fa-play" id="icon-anim-cruces" aria-hidden="true"></i> <span id="txt-anim-cruces">Reproducir</span>
-            </button>
-            <span class="text-xs font-mono bg-black/60 px-2.5 py-1.5 rounded border border-gray-700 text-rose-400">
-              t: <strong id="lbl-segundo-cruces">60s</strong> / 60s
-            </span>
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="text-xs text-gray-300 flex items-center gap-2"><span class="status-dot"></span><span id="api-status">Conectando con fuentes…</span></span>
+            <button id="btn-refresh" class="bg-hikred hover:bg-hikred-hover text-white text-xs font-bold px-4 py-3 rounded-lg transition"><i class="fas fa-rotate-right mr-2"></i>Actualizar</button>
           </div>
         </div>
+      </header>
 
-        <div class="mt-4 flex items-center gap-3">
-          <span class="text-xs font-mono text-gray-400">0s</span>
-          <input type="range" id="slider-cruces" min="0" max="60" value="60" aria-label="Segundo de la muestra" data-input="actualizarCrucesPorSegundo" data-args="[&quot;$num&quot;]" class="flex-1 h-1.5 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-hikred" autocomplete="off">
-          <span class="text-xs font-mono text-gray-400">60s</span>
+      <section aria-labelledby="siniestros-title" class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+          <div><p class="text-xs font-bold tracking-[.16em] uppercase text-hikred">Seguridad vial</p><h2 id="siniestros-title" class="text-xl font-extrabold text-gray-900">Siniestros viales registrados</h2></div>
+          <span id="siniestros-periodo" class="text-xs text-gray-500">Fuente: IIEG Jalisco</span>
         </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">
-          <div class="bg-black/60 p-4 rounded-lg border border-gray-800">
-            <div class="flex justify-between items-center mb-2 text-xs">
-              <strong class="text-gray-200 uppercase"><i class="fas fa-car text-sky-400 mr-1.5" aria-hidden="true"></i> Cruces acumulados — AUTOS</strong>
-              <div class="font-mono text-[11px] space-x-2">
-                <span class="text-sky-400">autos_in: <strong id="val-autos-in">2</strong></span>
-                <span class="text-amber-400">autos_out: <strong id="val-autos-out">8</strong></span>
-                <span class="text-emerald-400">autos_mid: <strong id="val-autos-mid">1</strong></span>
-              </div>
-            </div>
-            <div class="w-full overflow-x-auto">
-              <svg viewBox="0 0 540 220" class="w-full h-auto max-h-56" id="svg-autos" role="img" aria-label="Gráfica de cruces acumulados de autos por segundo: entrada, salida y centro (datos de muestra)"></svg>
-            </div>
-          </div>
-
-          <div class="bg-black/60 p-4 rounded-lg border border-gray-800">
-            <div class="flex justify-between items-center mb-2 text-xs">
-              <strong class="text-gray-200 uppercase"><i class="fas fa-walking text-hikred mr-1.5" aria-hidden="true"></i> Cruces acumulados — PERSONAS</strong>
-              <div class="font-mono text-[11px] space-x-2">
-                <span class="text-sky-400">personas_in: <strong id="val-personas-in">9</strong></span>
-                <span class="text-amber-400">personas_out: <strong id="val-personas-out">2</strong></span>
-              </div>
-            </div>
-            <div class="w-full overflow-x-auto">
-              <svg viewBox="0 0 540 220" class="w-full h-auto max-h-56" id="svg-personas" role="img" aria-label="Gráfica de cruces acumulados de personas por segundo: entrada y salida (datos de muestra)"></svg>
-            </div>
-          </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <article class="metric"><p class="metric-label">Registros recibidos</p><p id="iieg-total" class="metric-value mt-2">—</p><p class="text-xs text-gray-500 mt-2">Filas devueltas por la API oficial</p></article>
+          <article class="metric"><p class="metric-label">Registros con fecha</p><p id="iieg-fechas" class="metric-value mt-2">—</p><p class="text-xs text-gray-500 mt-2">Filas con año identificable</p></article>
+          <article class="metric"><p class="metric-label">Municipios identificados</p><p id="iieg-municipios" class="metric-value mt-2">—</p><p class="text-xs text-gray-500 mt-2">Municipios presentes en los registros</p></article>
         </div>
-      </div>
-
-      <div class="vms-panel p-6 rounded-xl shadow-2xl text-white">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-4 border-b border-gray-700 gap-3">
-          <div>
-            <h2 class="text-base font-bold uppercase tracking-wider flex items-center gap-2">
-              <i class="fas fa-cubes text-teal-400" aria-hidden="true"></i> Conteo de Objetos por Segundo
-            </h2>
-            <p class="text-xs text-gray-400 mt-0.5">Clasificación multiclase de autos, bicicletas, buses, camiones, motos y personas</p>
+        <div class="panel text-white rounded-xl p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mb-5">
+            <div><h3 class="font-bold">Registros por año</h3><p class="text-xs text-gray-400 mt-1">Conteo calculado a partir de la fecha de cada registro disponible.</p></div>
+            <span id="iieg-coverage" class="text-xs text-gray-400">Esperando datos oficiales</span>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5 text-xs font-mono" id="legend-objects"></div>
+          <div id="iieg-chart" class="space-y-3"><p class="text-sm text-gray-400">Cargando registros del IIEG…</p></div>
+          <p id="iieg-note" class="text-xs text-gray-400 mt-5"></p>
+          <p class="text-xs mt-3"><a class="source-link" href="https://iieg.jalisco.gob.mx/datos-abiertos/es/dataset/sinestralimap-2015-2025" target="_blank" rel="noopener">Consultar dataset y metodología del IIEG <i class="fas fa-arrow-up-right-from-square ml-1"></i></a></p>
         </div>
+      </section>
 
-        <div class="mt-4 bg-black/60 p-4 rounded-lg border border-gray-800 overflow-x-auto">
-          <svg viewBox="0 0 800 280" class="w-full h-auto min-w-[580px] max-h-72" id="svg-objects" role="img" aria-label="Gráfica de conteo de objetos por segundo, de 0 a 7 segundos, por clase (datos de muestra)"></svg>
+      <section aria-labelledby="mibici-title" class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+          <div><p class="text-xs font-bold tracking-[.16em] uppercase text-emerald-700">Movilidad ciclista</p><h2 id="mibici-title" class="text-xl font-extrabold text-gray-900">Sistema MiBici</h2></div>
+          <span class="text-xs text-gray-500">Indicador publicado en el portal oficial</span>
         </div>
-      </div>
-
-      <div class="vms-panel p-6 rounded-xl shadow-2xl text-white">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-4 border-b border-gray-700 gap-3">
-          <div>
-            <h2 class="text-base font-bold uppercase tracking-wider flex items-center gap-2">
-              <i class="fas fa-project-diagram text-amber-400" aria-hidden="true"></i> Análisis por Carril
-            </h2>
-            <p class="text-xs text-gray-400 mt-0.5">Vehículos acumulados entre carriles de salida (OUT) e ingreso (IN). Muestra independiente de la gráfica de arriba (ventana de 30 s): las cifras no son comparables entre sí.</p>
-          </div>
-          <span class="text-xs font-mono bg-black/60 px-3 py-1.5 rounded border border-gray-700 text-amber-400">
-            Total (muestra): 24 Vehículos
-          </span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <article class="metric"><p class="metric-label">Viajes acumulados</p><p id="mibici-viajes" class="metric-value mt-2">—</p><p class="text-xs text-gray-500 mt-2">Total histórico reportado por MiBici</p></article>
+          <article class="metric"><p class="metric-label">Registros publicados</p><p id="mibici-registros" class="metric-value mt-2">—</p><p class="text-xs text-gray-500 mt-2">Registros reportados en su portal de datos abiertos</p></article>
         </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-4">
-          <div class="bg-black/60 p-4 rounded-lg border border-gray-800">
-            <h3 class="text-xs font-bold uppercase mb-2">Total por carril</h3>
-            <svg viewBox="0 0 320 200" class="w-full h-auto max-h-48" id="svg-lanes-bar" role="img" aria-label="Barras con el total de vehículos por carril: Izquierdo 1 salida 2, Izquierdo 2 salida 3, Derecho 1 entrada 9, Derecho 2 entrada 10"></svg>
-          </div>
-          <div class="bg-black/60 p-4 rounded-lg border border-gray-800">
-            <h3 class="text-xs font-bold uppercase mb-2">Entrada (IN) vs. salida (OUT)</h3>
-            <svg viewBox="0 0 320 200" class="w-full h-auto max-h-48" id="svg-lanes-comp" role="img" aria-label="Barras con el total de entrada, 19 vehículos, y salida, 5 vehículos"></svg>
-          </div>
-          <div class="bg-black/60 p-4 rounded-lg border border-gray-800">
-            <h3 class="text-xs font-bold uppercase mb-2">Acumulado por segundo (0 a 30s)</h3>
-            <svg viewBox="0 0 360 200" class="w-full h-auto max-h-48" id="svg-lanes-step" role="img" aria-label="Líneas del acumulado de vehículos por carril de 0 a 30 segundos (datos de muestra)"></svg>
-          </div>
+        <div class="bg-white rounded-xl border border-gray-200 p-5 sm:p-6">
+          <p id="mibici-detail" class="text-sm text-gray-600">Consultando el portal oficial de MiBici…</p>
+          <a class="inline-flex items-center gap-2 text-sm font-bold text-hikred mt-4 hover:underline" href="https://mibici.net/es/datos-abiertos/" target="_blank" rel="noopener">Abrir datos abiertos de MiBici <i class="fas fa-arrow-up-right-from-square"></i></a>
         </div>
-      </div>
+      </section>
 
-      <div class="text-center pt-4">
-        <a href="index.html" class="inline-flex items-center gap-2 bg-black hover:bg-gray-800 text-white font-bold text-xs uppercase px-6 py-3.5 rounded shadow-lg transition">
-          <i class="fas fa-arrow-left text-hikred" aria-hidden="true"></i> Regresar a la Página Principal
-        </a>
-      </div>
+      <section class="panel rounded-xl p-5 sm:p-6 text-white">
+        <h2 class="text-lg font-bold">Qué significan estos datos</h2>
+        <div class="grid md:grid-cols-2 gap-5 mt-4 text-sm text-gray-300 leading-relaxed">
+          <p><strong class="text-white">Datos históricos:</strong> los siniestros viales del IIEG y los viajes históricos de MiBici se publican con sus propios periodos de actualización. No representan el tráfico de este instante.</p>
+          <p><strong class="text-white">Aforo en tiempo real:</strong> los conteos de autos, peatones, bicicletas y carriles requieren procesar una cámara o video real y guardar cada medición con fecha, ubicación y duración. No se sustituyen con estimaciones ni con datos de otras fuentes.</p>
+        </div>
+        <div class="border-t border-gray-700 mt-5 pt-4 flex flex-col sm:flex-row sm:justify-between gap-2 text-xs text-gray-400">
+          <span>Última consulta de fuentes: <strong id="last-updated" class="text-gray-200">—</strong></span>
+          <span>Si una fuente no responde, sus indicadores se muestran como no disponibles.</span>
+        </div>
+      </section>
 
+      <div class="text-center pt-1"><a href="index.html" class="inline-flex items-center gap-2 bg-black hover:bg-gray-800 text-white font-bold text-xs uppercase px-6 py-3.5 rounded shadow-lg transition"><i class="fas fa-arrow-left text-hikred"></i> Regresar a la página principal</a></div>
     </div>
   </main>
 
-  <footer class="bg-hikgray-900 text-gray-400 py-8 border-t-4 border-hikred mt-auto text-xs">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-2">
-      <p>&copy; 2026 UrbanBuild · Escuela Politécnica de Guadalajara. Todos los derechos reservados.</p>
-      <p class="text-gray-400 font-mono text-[11px]">Plataforma de Inteligencia Urbana y Movilidad</p>
-    </div>
+  <footer class="bg-hikgray-900 text-gray-400 py-8 border-t-4 border-hikred mt-auto text-xs text-center">
+    <p>&copy; 2026 UrbanBuild · Plataforma de Inteligencia Urbana y Movilidad</p>
+    <p class="font-mono text-[11px] mt-2">Indicadores con atribución a sus fuentes originales.</p>
   </footer>
-
   <script src="js/pag-estadisticas.js"></script>
   <script src="js/ub-acciones.js" defer></script>
   <script src="js/ub-bloqueo.js" defer></script>
