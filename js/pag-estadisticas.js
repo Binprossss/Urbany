@@ -11,12 +11,13 @@
   const posicionDia = (t) => { const i = DIAS.indexOf(sinAcentos(t).slice(0, 3)); return i < 0 ? DIAS.length : i; };
   const porTotal = (a, b) => b.total - a.total;
   const porNombre = (a, b) => a.nombre.localeCompare(b.nombre, 'es', { numeric: true });
+  // En orden de importancia: víctimas y lugar primero.
   const DESGLOSES = [
+    ['porUsuario', 'Personas involucradas por tipo de usuario', porTotal, true],
     ['porMunicipio', 'Siniestros por municipio', porTotal],
     ['porTipo', 'Siniestros por tipo', porTotal],
     ['porHora', 'Siniestros por horario', porNombre],
     ['porDia', 'Siniestros por día de la semana', (a, b) => posicionDia(a.nombre) - posicionDia(b.nombre)],
-    ['porUsuario', 'Personas involucradas por tipo de usuario', porTotal, true],
     ['porEdad', 'Personas involucradas por edad', porNombre, true],
     ['porSexo', 'Personas involucradas por sexo', porTotal, true]
   ];
@@ -29,7 +30,7 @@
       if (!filas.length) return '';
       const max = Math.max(...filas.map(x => x.total), 1);
       const barras = filas.map(x => `<div class="bar-row"><span class="text-gray-300">${escapar(x.nombre)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.max(1, x.total / max * 100).toFixed(2)}%"></div></div><strong class="text-right font-mono">${fmt(x.total)}</strong></div>${conMuertes ? `<p class="text-xs text-gray-400 text-right">${fmt(x.fallecidos)} fallecidas</p>` : ''}`).join('');
-      return `<div class="panel text-white rounded-xl p-5 min-w-0"><h3 class="font-bold mb-4">${titulo}</h3><div class="space-y-3">${barras}</div></div>`;
+      return `<details class="panel desglose text-white rounded-xl min-w-0"><summary class="flex items-center justify-between gap-3 p-5 cursor-pointer"><h3 class="font-bold">${titulo}</h3><svg class="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="space-y-3 px-5 pb-5">${barras}</div></details>`;
     }).join('');
   }
 
