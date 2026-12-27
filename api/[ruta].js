@@ -435,7 +435,7 @@ function resumirSiniestros(texto) {
     vistos.add(id);
     if (a) a.total++;
     const mun = (f[col.mun] || '').trim();
-    if (mun && !/^(n\/?[ad]|sin dato|no .*)$/i.test(mun)) municipios[mun] = (municipios[mun] || 0) + 1;
+    if (mun && !/^(n\/?[ad]|sin datos?|no .*)$/i.test(mun)) municipios[mun] = (municipios[mun] || 0) + 1;
   }
   return {
     disponible: vistos.size > 0,
