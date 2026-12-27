@@ -60,3 +60,9 @@ test('"plan municipal" sin decir "de desarrollo" también consulta el plan', asy
   assert.match(r, /Pág\. \d+/);
   assert.match(r, /2024-2027/);
 });
+
+test('una pregunta corta de otro tema no se pega a la anterior', async () => {
+  const antes = await motor.responderChat(corpus, { pregunta: 'uso de suelo en Jardines del Bosque' });
+  const r = await motor.responderChat(corpus, { pregunta: '¿Qué se hace contra la delincuencia?', previa: 'uso de suelo en Jardines del Bosque', memoria: antes.memoria });
+  assert.match(r.respuesta_texto, /planes de desarrollo[\s\S]*pág\. \d+/);
+});
