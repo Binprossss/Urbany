@@ -551,6 +551,24 @@ function resumirAire(datos) {
     porFecha: dias.map(fecha => ({ fecha, total: media('pm2_5', d => d === fecha) }))
   };
 }
+// Camiones troncales, alimentadores y tren: INEGI publica cifras mensuales en boletín PDF.
+// Se copian aquí a mano; al salir un boletín nuevo hay que actualizar mes y valores.
+const TRANSPORTE = {
+  disponible: true,
+  mes: 'octubre 2026', mesAnterior: 'octubre 2025', publicado: '21 de diciembre de 2026',
+  total: 31.4, totalAnterior: 31.6,
+  sistemas: [
+    ['Tren Eléctrico', 15.9, 15.9],
+    ['Mi Macro Periférico (troncal)', 8.1, 9.1],
+    ['Macrobús (troncal)', 3.1, 3.2],
+    ['Mi Macro Periférico (alimentadores)', 1.7, 1.9],
+    ['SITREN (desde 2026 incluye trolebús y eléctricos)', 1.6, 0.2],
+    ['Macrobús (alimentadores)', 0.9, 1.0],
+    ['Mi Transporte Eléctrico', null, 0.2],
+    ['Trolebús', null, 0.1]
+  ].map(([nombre, total, anterior]) => ({ nombre, total, anterior })),
+  url: 'https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/transporteurbano/trans_urb2026_12.pdf'
+};
 rutas['ub-estadisticas'] = async (req, res) => {
   if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return json(res, 405, { detail: 'Método no permitido.' }); }
   if (cacheEstadisticas && Date.now() < cacheEstadisticasHasta) return json(res, 200, cacheEstadisticas);
@@ -560,7 +578,7 @@ rutas['ub-estadisticas'] = async (req, res) => {
     aire: descargar(AIRE).then(b => resumirAire(JSON.parse(decodificar(b))))
   };
   const resultados = await Promise.allSettled(Object.values(fuentes));
-  const salida = { actualizado: new Date().toISOString(), hoy: ahoraLocal().slice(0, 10) };
+  const salida = { actualizado: new Date().toISOString(), hoy: ahoraLocal().slice(0, 10), transporte: TRANSPORTE };
   Object.keys(fuentes).forEach((nombre, i) => {
     const r = resultados[i];
     if (r.status === 'fulfilled') salida[nombre] = r.value;

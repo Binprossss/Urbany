@@ -37,7 +37,10 @@
     const s = data?.siniestros, m = data?.mibici, a = data?.aire;
     const tarjeta = (titulo, d, cifra, lineas) => `<article class="metric"><p class="metric-label">${titulo}</p><p class="metric-value mt-2">${d?.disponible ? cifra : unavailable}</p><p class="text-xs font-bold text-gray-700 mt-1">${periodo(d)}</p>${d?.disponible ? `<ul class="text-xs text-gray-600 mt-2 space-y-1">${lineas.filter(Boolean).map(l => `<li>${escapar(l)}</li>`).join('')}</ul>` : ''}</article>`;
     const linea = (etiqueta, filas) => { const x = mayor(filas); return x ? `${etiqueta}: ${x.nombre} (${fmt(x.total)})` : ''; };
+    const t = data?.transporte;
+    const tarjetaTransporte = `<article class="metric"><p class="metric-label">Camiones y trenes</p><p class="metric-value mt-2">${t?.disponible ? fmt(t.total) + ' M' : unavailable}</p>${t?.disponible ? `<p class="text-xs font-bold text-gray-700 mt-1">Pasajeros en ${t.mes} (dato mensual)</p><ul class="text-xs text-gray-600 mt-2 space-y-1">${[`${fmt(t.totalAnterior)} M en ${t.mesAnterior}`, ...t.sistemas.slice(0, 3).map(x => `${x.nombre}: ${fmt(x.total)} M`)].map(l => `<li>${escapar(l)}</li>`).join('')}</ul>` : ''}</article>`;
     $('resumen').innerHTML = [
+      tarjetaTransporte,
       tarjeta('Siniestros viales', s, fmt(s?.siniestros), s?.disponible ? [`${fmt(s.lesionados)} personas lesionadas y ${fmt(s.fallecidos)} fallecidas`, contraAnterior(s.siniestros, s.semanaAnterior), linea('Municipio', s.porMunicipio), linea('Tipo', s.porTipo), linea('Usuario', s.porUsuario), linea('Horario', s.porHora), linea('Edad', s.porEdad), linea('Sexo', s.porSexo)] : []),
       tarjeta('Viajes en MiBici', m, fmt(m?.viajes), m?.disponible ? [contraAnterior(m.viajes, m.semanaAnterior), linea('Estación', m.estaciones), linea('Hora', m.porHora)] : []),
       tarjeta('Aire: PM2.5 promedio', a, a?.disponible ? `${fmt(a.promedio.pm2_5)} µg/m³` : '', a?.disponible ? [`PM10: ${fmt(a.promedio.pm10)} µg/m³`, `Ozono: ${fmt(a.promedio.ozone)} µg/m³`, `NO₂: ${fmt(a.promedio.nitrogen_dioxide)} µg/m³`, 'Estimación de modelo, no de estaciones'] : [])
@@ -52,7 +55,11 @@
       return `<div class="min-w-0"><h3 class="font-bold">${titulo}</h3><p class="text-xs text-gray-400 mb-2">${periodo(d)}</p><table class="tabla"><thead><tr><th>Concepto</th><th>Total</th>${conMuertes ? '<th>Fallecidas</th>' : ''}</tr></thead><tbody>${lista.map(x => `<tr><th scope="row">${escapar(x.nombre)}</th><td class="font-mono">${fmt(x.total)}</td>${conMuertes ? `<td class="font-mono">${fmt(x.fallecidos)}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
     };
     const s = data?.siniestros, m = data?.mibici;
+    const t = data?.transporte;
+    const millones = (n) => n === null ? '—' : fmt(n);
+    const transporte = t?.disponible ? `<div class="min-w-0 lg:col-span-2"><h3 class="font-bold">Camiones y trenes: millones de pasajeros</h3><p class="text-xs text-gray-400 mb-2">Dato mensual de INEGI, publicado el ${t.publicado}. No incluye las rutas de camión convencionales.</p><table class="tabla"><thead><tr><th>Sistema</th><th>${t.mes}</th><th>${t.mesAnterior}</th></tr></thead><tbody>${t.sistemas.map(x => `<tr><th scope="row">${escapar(x.nombre)}</th><td class="font-mono">${millones(x.total)}</td><td class="font-mono">${millones(x.anterior)}</td></tr>`).join('')}</tbody></table></div>` : '';
     $('tablas').innerHTML = [
+      transporte,
       tabla('Personas por tipo de usuario', s, s?.porUsuario, porTotal, true),
       tabla('Siniestros por municipio', s, s?.porMunicipio, porTotal),
       tabla('Siniestros por tipo', s, s?.porTipo, porTotal),

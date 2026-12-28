@@ -810,6 +810,8 @@ test('estadísticas: última semana de cada fuente y aire hasta hoy', async () =
     let c;
     const res = { setHeader() {}, end(t) { c = JSON.parse(t); } };
     await api({ method: 'GET', url: '/api/ub-estadisticas', query: { ruta: 'ub-estadisticas' }, headers: {}, socket: {} }, res);
+    const t = c.transporte;
+    assert.ok(Math.abs(t.sistemas.reduce((a, x) => a + (x.total || 0), 0) - t.total) < 0.2);
     const s = c.siniestros;
     assert.deepStrictEqual([s.desde, s.hasta, s.siniestros, s.personas, s.fallecidos, s.semanaAnterior], ['2025-12-25', '2025-12-31', 2, 3, 1, 1]);
     assert.deepStrictEqual([c.mibici.desde, c.mibici.viajes, c.mibici.semanaAnterior, c.mibici.estaciones[0].nombre], ['2026-10-25', 1, 1, 'Centro']);
