@@ -191,7 +191,7 @@
     if (t1 - t0 > 100) {
       try {
         if (document.body) {
-          document.body.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background:#0f1115;color:#f87171;font-family:sans-serif;text-align:center;padding:24px;">' +
+          document.body.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;background:#0f1115;color:#f87171;font-family:var(--hik-font);text-align:center;padding:24px;">' +
             '<h1 style="font-size:24px;font-weight:700;margin-bottom:12px;color:#ef4444;">Acceso restringido</h1>' +
             '<p style="font-size:14px;color:#9ca3af;max-width:500px;line-height:1.5;">Las herramientas de desarrollo y la inspección del código fuente están deshabilitadas por políticas de seguridad del sistema.</p>' +
             '<button id="ub-reintentar" style="margin-top:20px;padding:8px 18px;background:#D7150E;color:#fff;border:none;border-radius:6px;font-weight:600;cursor:pointer;">Reintentar</button>' +

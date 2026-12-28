@@ -1,3 +1,9 @@
+/* Fuentes de GitHub (licencia OFL, ver fonts/OFL.txt). */
+@font-face{font-family:"Mona Sans";src:url("../fonts/mona-sans-latin-wght-normal.woff2") format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:"Hubot Sans";src:url("../fonts/hubot-sans-latin-standard-normal.woff2") format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap}
+@font-face{font-family:"Mona Sans Mono";src:url("../fonts/mona-sans-mono-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Mona Sans Mono";src:url("../fonts/mona-sans-mono-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Mona Sans Mono";src:url("../fonts/mona-sans-mono-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:swap}
 /* ===== site.css ===== */
 /* ===== dark.css ===== */
 /* Modo oscuro global de UrbanBuild.
@@ -186,7 +192,7 @@ html.mas-dark .ub-qr-modal .ub-qr-sec{color:rgb(253,33,27)!important;border-colo
 #map .leaflet-control-layers,#map .leaflet-control-geocoder{border:1px solid #e5e7eb;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.14)}
 .ub-popup .leaflet-popup-content-wrapper{border-radius:14px;padding:2px;box-shadow:0 10px 28px rgba(0,0,0,.25)}
 .ub-popup .leaflet-popup-content{margin:14px 16px 12px}
-.ub-pop{min-width:240px;text-align:center;font-family: sans-serif}
+.ub-pop{min-width:240px;text-align:center;font-family: var(--hik-font)}
 .ub-pop-coords{font-weight:700;font-size:14px;color:#1a1a1a;margin-bottom:10px}
 .ub-pop-coords i{color:var(--hik-red);margin-right:4px}
 .ub-pop-main{display:block;width:100%;background:var(--hik-red);color:#fff;font-weight:700;font-size:14px;border:0;border-radius:8px;padding:10px 12px;cursor:pointer;margin-bottom:8px}
@@ -240,13 +246,15 @@ html.mas-dark .ub-qr-modal .ub-qr-sec{color:rgb(253,33,27)!important;border-colo
   --hik-shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.04);
   --hik-shadow-lg:0 8px 24px rgba(16,24,40,.12);
   /* Tipografía */
-  --hik-font:sans-serif;
+  --hik-font:"Mona Sans",sans-serif;
+  --hik-titulo:"Hubot Sans","Mona Sans",sans-serif;
+  --hik-mono:"Mona Sans Mono",monospace;
   /* Compatibilidad con estilos previos */
   --primary-red:var(--hik-red);
 }
 html{-webkit-text-size-adjust:100%}
 body{font-family:var(--hik-font);color:var(--hik-ink);background:var(--hik-bg);-webkit-font-smoothing:antialiased}
-h1,h2,h3,h4{font-family:var(--hik-font);color:inherit;letter-spacing:-.01em;line-height:1.2}
+h1,h2,h3,h4{font-family:var(--hik-titulo);color:inherit;letter-spacing:-.01em;line-height:1.2}
 h1{font-weight:700} h2,h3{font-weight:700} h4{font-weight:600}
 p,li{line-height:1.65}
 a{text-underline-offset:3px}
@@ -416,5 +424,6 @@ html.mas-dark .caso-card em{color:#ffb3af}
 .ub-pregunta .ub-acc{background:#fff}
 .ub-pregunta{cursor:pointer}
 
-/* Todo el sitio usa sans-serif, incluidos los mapas y el texto de ancho fijo. */
-code,kbd,pre,samp,.font-mono,.leaflet-container,.mapboxgl-map,.mapboxgl-popup-content{font-family:var(--hik-font)!important}
+/* Hubot Sans en títulos, Mona Sans en texto y mapas, Mona Sans Mono en cifras. */
+.leaflet-container,.mapboxgl-map,.mapboxgl-popup-content{font-family:var(--hik-font)!important}
+code,kbd,pre,samp,.font-mono{font-family:var(--hik-mono)!important}

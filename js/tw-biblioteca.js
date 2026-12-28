@@ -1,1 +1,1 @@
-tailwind.config = { theme: { extend: { fontFamily: { sans: ['sans-serif'], mono: ['sans-serif'] }, colors: { hikred: { DEFAULT: '#D7150E', hover: '#B01009', light: '#FDECEA' } } } } };
+tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Mona Sans"', 'sans-serif'], mono: ['"Mona Sans Mono"', 'monospace'] }, colors: { hikred: { DEFAULT: '#D7150E', hover: '#B01009', light: '#FDECEA' } } } } };

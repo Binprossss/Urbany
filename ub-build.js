@@ -199,7 +199,7 @@ return (async () => {
 // ===================== 2. Publicar en public/ =====================
 // Lo que no esté en esta lista no se publica.
 function publicar() {
-const DIRS = ['css', 'js', 'img', 'vendor', 'pdf'];
+const DIRS = ['css', 'js', 'img', 'vendor', 'pdf', 'fonts'];
 const SUELTOS = ['yolov8n.onnx'];
 fs.rmSync('public', { recursive: true, force: true });
 fs.mkdirSync('public');
