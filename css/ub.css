@@ -1,9 +1,5 @@
+@font-face{font-family:"Open Sans";font-style:normal;font-weight:300 800;font-display:swap;src:url("../fonts/open-sans-latin-wght-normal.woff2") format("woff2")}
 /* Fuentes de GitHub (licencia OFL, ver fonts/OFL.txt). */
-@font-face{font-family:"Mona Sans";src:url("../fonts/mona-sans-latin-wght-normal.woff2") format("woff2");font-weight:200 900;font-display:swap}
-@font-face{font-family:"Hubot Sans";src:url("../fonts/hubot-sans-latin-standard-normal.woff2") format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap}
-@font-face{font-family:"Mona Sans Mono";src:url("../fonts/mona-sans-mono-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Mona Sans Mono";src:url("../fonts/mona-sans-mono-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:swap}
-@font-face{font-family:"Mona Sans Mono";src:url("../fonts/mona-sans-mono-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:swap}
 /* ===== site.css ===== */
 /* ===== dark.css ===== */
 /* Modo oscuro global de UrbanBuild.
@@ -150,6 +146,8 @@ html.mas-dark .ub-qr-modal .ub-qr-sec{color:rgb(253,33,27)!important;border-colo
 
 .hik-cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
 .hik-case{position:relative;display:flex;align-items:flex-end;min-height:320px;border-radius:8px;overflow:hidden;background-size:cover;background-position:center;background-color:#2d2d2d;color:#fff;text-decoration:none;transition:transform .25s,box-shadow .25s}
+button.hik-case{width:100%;border:0;padding:0;margin:0;font:inherit;text-align:left;cursor:pointer}
+.hik-case:focus-visible{outline:3px solid var(--hik-red);outline-offset:3px}
 .hik-case:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(0,0,0,.2)}
 .hik-case-shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.88) 12%,rgba(0,0,0,.25) 70%)}
 .hik-case-body{position:relative;display:flex;flex-direction:column;gap:6px;padding:22px}
@@ -246,9 +244,9 @@ html.mas-dark .ub-qr-modal .ub-qr-sec{color:rgb(253,33,27)!important;border-colo
   --hik-shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.04);
   --hik-shadow-lg:0 8px 24px rgba(16,24,40,.12);
   /* Tipografía */
-  --hik-font:"Hubot Sans",sans-serif;
-  --hik-titulo:"Mona Sans",sans-serif;
-  --hik-mono:"Mona Sans Mono",monospace;
+  --hik-font:"Open Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --hik-titulo:var(--hik-font);
+  --hik-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   /* Compatibilidad con estilos previos */
   --primary-red:var(--hik-red);
 }
@@ -424,6 +422,18 @@ html.mas-dark .caso-card em{color:#ffb3af}
 .ub-pregunta .ub-acc{background:#fff}
 .ub-pregunta{cursor:pointer}
 
-/* Mona Sans en títulos, Hubot Sans en texto y mapas, Mona Sans Mono en cifras. */
+/* Tipografía del v10: Open Sans. */
 .leaflet-container,.mapboxgl-map,.mapboxgl-popup-content{font-family:var(--hik-font)!important}
 code,kbd,pre,samp,.font-mono{font-family:var(--hik-mono)!important}
+
+
+/* Tipografía del v10 en el mapa y el banco de indicadores */
+.side-tab-ico, .side-tab-ico span,
+.map-hud-badge, .map-hud-badge *:not([class*="fa-"]),
+.mapboxgl-popup-content, .leaflet-popup-content, .leaflet-popup-content *:not([class*="fa-"]),
+.leaflet-control-geocoder, .leaflet-control-geocoder *,
+.leaflet-control-layers, .leaflet-control-layers *,
+.leaflet-tooltip{
+  font-family: Calibri, Carlito, "Segoe UI", sans-serif !important;
+}
+.banco-indicadores-container{font-family:Arial,Roboto,"Helvetica Neue",sans-serif!important}

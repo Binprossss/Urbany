@@ -23,15 +23,15 @@
     if (extra && !items.some(function (x) { return x.pregunta === extra.pregunta; })) items.unshift(extra);
     lista.textContent = '';
     if (!items.length) {
-      lista.appendChild(el('p', 'text-sm text-gray-600', 'Todavía no hay recomendaciones. Escribe tu primera pregunta arriba.'));
+      lista.appendChild(el('p', 'pg-historial-vacio', 'Todavía no hay recomendaciones. Escribe tu primera pregunta arriba.'));
       return;
     }
     items.forEach(function (x) {
-      var tarjeta = el('article', 'bg-white border border-gray-200 border-l-4 border-l-hikred rounded-lg shadow-sm p-5');
-      tarjeta.appendChild(el('p', 'text-xs font-bold uppercase tracking-wide text-gray-600', 'Tu pregunta'));
-      tarjeta.appendChild(el('h3', 'text-base font-bold text-gray-900 mb-3 break-words', x.pregunta));
-      tarjeta.appendChild(el('p', 'text-xs font-bold uppercase tracking-wide text-hikred', 'Recomendación'));
-      tarjeta.appendChild(el('p', 'text-sm text-gray-700 whitespace-pre-wrap break-words', x.respuesta.replace(/\*\*/g, '')));
+      var tarjeta = el('article', 'pg-historial-tarjeta');
+      tarjeta.appendChild(el('p', 'pg-historial-rotulo', 'Tu pregunta'));
+      tarjeta.appendChild(el('h3', 'pg-historial-pregunta', x.pregunta));
+      tarjeta.appendChild(el('p', 'pg-historial-rotulo-rojo', 'Recomendación'));
+      tarjeta.appendChild(el('p', 'pg-historial-respuesta', x.respuesta.replace(/\*\*/g, '')));
       lista.appendChild(tarjeta);
     });
   }

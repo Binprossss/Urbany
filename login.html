@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" class="h-full">
+<html lang="es" class="acc-raiz">
 <head>
     <meta charset="UTF-8">
   <meta property="og:title" content="Portal de administración | UrbanBuild">
@@ -18,39 +18,38 @@
             
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="js/tw-login.js"></script>
     <style>
         body { font-family: var(--hik-font); }
     </style>
   <link rel="stylesheet" href="css/ub.css">
   <script src="js/ub-boot.js"></script>
+<link rel="stylesheet" href="css/pag-login.css">
 </head>
-<body class="h-full bg-gray-50 flex items-center justify-center antialiased">
+<body class="acc-cuerpo">
 
-    <main class="w-full max-w-md px-4">
-        <div class="bg-white rounded-lg shadow-xl border-t-4 border-hikred p-8 relative">
+    <main class="acc-caja">
+        <div class="acc-tarjeta">
             
-            <div class="text-center mb-8">
-                <h1 class="text-3xl font-bold tracking-tighter text-black mb-1">
-                    Urban<span class="text-hikred">Build</span>
+            <div class="acc-cabecera">
+                <h1 class="acc-titulo">
+                    Urban<span class="acc-marca">Build</span>
                 </h1>
-            <p class="text-[11px] font-bold text-gray-500 uppercase tracking-widest">Acceso administrativo</p>
+            <p class="acc-lema">Acceso administrativo</p>
             </div>
 
-            <form id="f" class="space-y-4">
-                <label class="block text-sm font-semibold text-gray-700">Usuario
-                    <input id="usuario" name="usuario" autocomplete="username" required class="mt-1 w-full border border-gray-300 rounded px-3 py-2 text-sm font-normal">
+            <form id="f" class="acc-formulario">
+                <label class="acc-etiqueta">Usuario
+                    <input id="usuario" name="usuario" autocomplete="username" required class="acc-campo">
                 </label>
-                <label class="block text-sm font-semibold text-gray-700">Contraseña
-                    <input id="clave" name="clave" type="password" autocomplete="current-password" required class="mt-1 w-full border border-gray-300 rounded px-3 py-2 text-sm font-normal">
+                <label class="acc-etiqueta">Contraseña
+                    <input id="clave" name="clave" type="password" autocomplete="current-password" required class="acc-campo">
                 </label>
-                <p id="aviso" role="alert" class="hidden text-sm text-red-700 bg-red-50 border border-red-200 rounded p-3"></p>
-                <button type="submit" class="w-full bg-hikred hover:bg-hikred-hover text-white rounded px-4 py-2.5 text-sm font-bold">Entrar</button>
+                <p id="aviso" role="alert" class="acc-aviso hidden"></p>
+                <button type="submit" class="acc-boton">Entrar</button>
             </form>
 
-            <a href="index.html" class="mt-4 w-full inline-flex items-center justify-center border border-gray-300 hover:border-hikred hover:text-hikred rounded px-4 py-2.5 text-sm font-bold text-gray-600 transition">
-                <i class="fas fa-arrow-left mr-2 text-xs" aria-hidden="true"></i> Volver al sitio original
+            <a href="index.html" class="acc-volver">
+                <i class="fas fa-arrow-left acc-volver-icono" aria-hidden="true"></i> Volver al sitio original
             </a>
 
         </div>

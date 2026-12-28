@@ -6,8 +6,9 @@ Sitio de movilidad y normativa urbana. Detecta vehículos y personas en el naveg
 
 | Carpeta o archivo | Para qué sirve |
 |---|---|
-| `*.html` | Las 10 pantallas del sitio |
+| `*.html` | Las 9 pantallas del sitio |
 | `css/ub.css` | Tema y componentes de las páginas |
+| `css/pag-*.css` | Estilos de cada página (CSS fijo) |
 | `css/ub-portada.css` | Estilos propios del inicio y del visor URBIN |
 | `js/ub-boot.js` | Modo oscuro y preferencias (carga primero) |
 | `js/ub-comun.js` | Código compartido: texto limpio, memoria del chat, menú, pie y parallax |
@@ -42,7 +43,7 @@ Pruebas del motor de Python: `python -m pytest tests/test_session_conexion.py` (
 
 El sitio funciona completo en Vercel, sin motor externo ni variables obligatorias.
 
-`npm run build` ejecuta `ub-build.js`: regenera `rag/index.json` desde `pdf/`, copia a `public/` lo que usa el navegador genera el CSS de Tailwind y minifica esa copia. Tus archivos originales no se minifican y `npm run build:rag` solo regenera el índice.
+`npm run build` ejecuta `ub-build.js`: regenera `rag/index.json` desde `pdf/`, copia a `public/` lo que usa el navegador y minifica esa copia. Tus archivos originales no se minifican y `npm run build:rag` solo regenera el índice.
 
 El índice `rag/` no se publica: las funciones usan su propia copia.
 

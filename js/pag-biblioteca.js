@@ -67,22 +67,22 @@
     $('n-docs').textContent = String(DOCS.length);
     DOCS.forEach(function (d) {
       var st = state[d.id];
-      var li = el('li', 'bg-white border border-gray-200 rounded-lg p-3 flex items-start gap-3' + (st.enabled ? '' : ' doc-off'));
+      var li = el('li', 'bib-doc' + (st.enabled ? '' : ' doc-off'));
       var cb = document.createElement('input');
-      cb.type = 'checkbox'; cb.checked = st.enabled; cb.className = 'mt-1 accent-[#D7150E]';
+      cb.type = 'checkbox'; cb.checked = st.enabled; cb.className = 'bib-casilla';
       cb.setAttribute('aria-label', 'Incluir ' + d.title + ' en la búsqueda');
       cb.addEventListener('change', function () { st.enabled = cb.checked; renderDocs(); buscar(); });
-      var body = el('div', 'min-w-0 flex-1');
-      var a = el('a', 'text-sm font-semibold text-gray-900 hover:text-hikred block truncate', d.title);
+      var body = el('div', 'bib-doc-datos');
+      var a = el('a', 'bib-doc-nombre', d.title);
       a.href = d.path; a.target = '_blank'; a.rel = 'noopener noreferrer';
-      var meta = el('p', 'text-[11px] text-gray-600 mt-0.5');
+      var meta = el('p', 'bib-doc-meta');
       var txt = {
         pend: 'En espera…', indexando: 'Indexando…', listo: st.nPages + ' páginas · listo',
         error: 'No se pudo leer el archivo', vacio: 'Sin texto seleccionable (posible escaneo)'
       }[st.estado];
       meta.textContent = txt;
       if (st.estado === 'pend' || st.estado === 'indexando') meta.replaceChildren(el('span', 'ub-skel-oculto', txt), lineaSkel('60%'));
-      if (st.estado === 'error' || st.estado === 'vacio') meta.className += ' text-amber-600';
+      if (st.estado === 'error' || st.estado === 'vacio') meta.className += ' bib-alerta';
       body.append(a, meta);
       li.append(cb, body);
       ul.appendChild(li);
@@ -189,7 +189,7 @@
       while (i !== -1) { marcas.push([i, i + t.length]); i = ff.indexOf(t, i + t.length); }
     });
     marcas.sort(function (a, b) { return a[0] - b[0]; });
-    var p = el('p', 'text-xs text-gray-700 mt-1 leading-relaxed');
+    var p = el('p', 'bib-extracto');
     var cur = 0;
     if (ini > 0) p.appendChild(document.createTextNode('… '));
     marcas.forEach(function (m) {
@@ -244,20 +244,20 @@
       return;
     }
     if (!hits.length) {
-      var li = el('li', 'p-4 bg-white border border-gray-200 rounded-lg text-center');
-      li.appendChild(el('p', 'text-sm font-semibold text-gray-600', 'No se encontraron páginas con "' + raw + '".'));
-      li.appendChild(el('p', 'text-[11px] text-gray-400 mt-1', pendientes ? 'Espera a que termine la preparación de documentos.' : 'Prueba con menos palabras o con sinónimos.'));
+      var li = el('li', 'bib-vacio');
+      li.appendChild(el('p', 'bib-vacio-titulo', 'No se encontraron páginas con "' + raw + '".'));
+      li.appendChild(el('p', 'bib-vacio-nota', pendientes ? 'Espera a que termine la preparación de documentos.' : 'Prueba con menos palabras o con sinónimos.'));
       ul.appendChild(li);
       return;
     }
     hits.forEach(function (h) {
-      var li = el('li', 'bg-white border border-gray-200 hover:border-hikred rounded-lg p-3 transition');
+      var li = el('li', 'bib-resultado');
       var a = document.createElement('a');
       a.href = h.d.path + '#page=' + h.page + '&search=' + encodeURIComponent(raw.replace(/"/g, ''));
-      a.target = '_blank'; a.rel = 'noopener noreferrer'; a.className = 'block';
-      var top = el('div', 'flex items-center justify-between gap-2');
-      top.appendChild(el('strong', 'text-sm text-gray-900', h.d.title));
-      top.appendChild(el('span', 'text-[10px] font-bold text-hikred bg-hikred-light rounded px-2 py-0.5 whitespace-nowrap', 'Pág. ' + h.page));
+      a.target = '_blank'; a.rel = 'noopener noreferrer'; a.className = 'bib-resultado-enlace';
+      var top = el('div', 'bib-resultado-fila');
+      top.appendChild(el('strong', 'bib-resultado-titulo', h.d.title));
+      top.appendChild(el('span', 'bib-resultado-pagina', 'Pág. ' + h.page));
       a.append(top, snippet(h.orig, h.f, terms));
       li.appendChild(a);
       ul.appendChild(li);

@@ -2528,7 +2528,7 @@ function cambiarSeccionPrincipal(sec) {
     var ctx = canvas.getContext('2d'), W = canvas.width;
     var fpx = o.fuente || Math.max(12, Math.min(22, Math.round(W / 70)));
     var lw = o.linea || Math.max(2, Math.min(4, Math.round(W / 400)));
-    ctx.font = '600 ' + fpx + 'px "Hubot Sans", sans-serif';
+    ctx.font = '600 ' + fpx + 'px "Open Sans", sans-serif';
     ctx.textBaseline = 'top'; ctx.lineJoin = 'round';
     var visibles = dets.filter(function (d) { return !d.conductor; });
     var porClase = {};
@@ -2567,13 +2567,13 @@ function cambiarSeccionPrincipal(sec) {
     if (!ks.length) return null;
     var W = 600, H = 320, c = nuevoCanvas(W, H), x = c.getContext('2d');
     x.fillStyle = '#0f172a'; x.fillRect(0, 0, W, H);
-    x.fillStyle = '#f8fafc'; x.font = 'bold 15px "Hubot Sans", sans-serif'; x.textAlign = 'center'; x.fillText('Aforo detectado', W / 2, 26);
+    x.fillStyle = '#f8fafc'; x.font = 'bold 15px "Open Sans", sans-serif'; x.textAlign = 'center'; x.fillText('Aforo detectado', W / 2, 26);
     var max = Math.max.apply(null, ks.map(function (k) { return conteo[k]; })), bw = Math.min(70, (W - 80) / ks.length - 14), base = H - 46, alto = H - 110;
     ks.forEach(function (k, i) {
       var h = Math.max(2, conteo[k] / max * alto), bx = 40 + i * ((W - 80) / ks.length) + ((W - 80) / ks.length - bw) / 2;
       x.fillStyle = col[k]; x.fillRect(bx, base - h, bw, h);
-      x.fillStyle = '#f8fafc'; x.font = 'bold 13px "Hubot Sans", sans-serif'; x.fillText(String(conteo[k]), bx + bw / 2, base - h - 6);
-      x.fillStyle = '#94a3b8'; x.font = '12px "Hubot Sans", sans-serif'; x.fillText(et[k], bx + bw / 2, base + 18);
+      x.fillStyle = '#f8fafc'; x.font = 'bold 13px "Open Sans", sans-serif'; x.fillText(String(conteo[k]), bx + bw / 2, base - h - 6);
+      x.fillStyle = '#94a3b8'; x.font = '12px "Open Sans", sans-serif'; x.fillText(et[k], bx + bw / 2, base + 18);
     });
     return c.toDataURL('image/png');
   }
@@ -2671,7 +2671,7 @@ function cambiarSeccionPrincipal(sec) {
     x.lineWidth = 2;
     dets.forEach(function (d) { x.strokeStyle = CLASES[d.cls].c; x.strokeRect(d.x1, d.y1, d.x2 - d.x1, d.y2 - d.y1); });
     x.fillStyle = '#0f172a'; x.fillRect(0, H, W, fila * 3 + 4);
-    x.font = '600 11px "Hubot Sans", sans-serif'; x.textBaseline = 'top';
+    x.font = '600 11px "Open Sans", sans-serif'; x.textBaseline = 'top';
     x.fillStyle = '#10b981'; x.fillText('WASM | Aforo: ' + dets.length, 4, H + 3);
     var col = Math.floor(W / 3);
     Object.keys(CORTOS).filter(function (k) { return por[k]; }).forEach(function (k, i) {
@@ -2767,7 +2767,7 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
                     options = {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ pregunta: (window.__urbinCaso ? window.__urbinCaso + ': ' : '') + mensajeUsuario, usar_vector_store: true, session_id: sessionId, lat, lon, previa: window.__urbinPrevia || '', memoria: window.UrbinMem ? UrbinMem.get() : null })
+                        body: JSON.stringify({ pregunta: (window.__urbinCaso ? window.__urbinCaso + ': ' : '') + mensajeUsuario, usar_vector_store: true, session_id: sessionId, lat, lon, previa: window.__urbinPrevia || '', memoria: window.UrbinMem ? Object.assign({}, UrbinMem.get(), { nivel: UrbinMem.nivelElegido() || 'casual' }) : null })
                     };
                 }
                 const timeoutId = setTimeout(() => controller.abort(), 240000);

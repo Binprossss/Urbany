@@ -14,38 +14,37 @@
     <title>Panel del motor | UrbanBuild</title>
     <link rel="icon" type="image/png" href="img/apple-touch-icon.png">
     <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="js/tw-panel-admin.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="css/ub.css">
   <script src="js/ub-boot.js"></script>
+<link rel="stylesheet" href="css/pag-panel-admin.css">
 </head>
-<body class="min-h-screen bg-gray-100 text-gray-800 flex flex-col">
-    <nav class="bg-hikgray-900 border-b-4 border-hikred text-white">
-        <div class="max-w-6xl mx-auto px-5 py-5 flex items-center justify-between gap-4">
-            <div><a href="index.html" class="text-2xl font-bold">Urban<span class="text-hikred">Build</span></a><p class="text-xs text-gray-400 mt-1">Estado de servicios</p></div>
-            <a href="index.html" class="text-sm hover:text-red-300"><i class="fa-solid fa-arrow-left mr-2"></i>Volver al sitio</a>
+<body class="adm-cuerpo">
+    <nav class="adm-barra">
+        <div class="adm-barra-interior">
+            <div><a href="index.html" class="adm-logo">Urban<span class="adm-marca">Build</span></a><p class="adm-sublema">Estado de servicios</p></div>
+            <a href="index.html" class="adm-enlace"><i class="fa-solid fa-arrow-left adm-enlace-icono"></i>Volver al sitio</a>
         </div>
     </nav>
-    <main class="flex-1 max-w-6xl w-full mx-auto px-5 py-10">
+    <main class="adm-principal">
         
-        <section class="bg-white rounded-lg shadow border-t-4 border-hikred p-6 md:p-8 mt-8" id="motor-cuda">
-            <h2 class="text-xl font-extrabold uppercase">Conectar mi CUDA</h2>
-            <p class="text-sm text-gray-500 mt-1">En tu computadora, con el motor encendido, abre <strong>http://127.0.0.1:8000/conexion</strong> y copia el <strong>codigo</strong>. La conexión vale solo en este navegador y termina al cerrar sesión.</p>
-            <div id="motor-aviso" class="hidden rounded border p-4 text-sm mt-4 font-semibold" aria-live="polite"></div>
-            <form id="motor-form" class="mt-5 space-y-4" autocomplete="off">
-                <label class="block text-sm font-semibold">Código de conexión
-                    <input id="m-codigo" type="password" required class="mt-1 w-full border rounded px-3 py-2 text-sm font-normal" placeholder="urbin1.…" autocomplete="off">
+        <section class="adm-seccion" id="motor-cuda">
+            <h2 class="adm-titulo">Conectar mi CUDA</h2>
+            <p class="adm-ayuda">En tu computadora, con el motor encendido, abre <strong>http://127.0.0.1:8000/conexion</strong> y copia el <strong>codigo</strong>. La conexión vale solo en este navegador y termina al cerrar sesión.</p>
+            <div id="motor-aviso" class="adm-aviso hidden" aria-live="polite"></div>
+            <form id="motor-form" class="adm-formulario" autocomplete="off">
+                <label class="adm-etiqueta">Código de conexión
+                    <input id="m-codigo" type="password" required class="adm-campo" placeholder="urbin1.…" autocomplete="off">
                 </label>
-                <div class="flex flex-wrap gap-3">
-                    <button type="submit" class="bg-hikred hover:bg-hikred-hover text-white rounded px-4 py-2 text-sm font-bold">Conectar</button>
-                    <button type="button" id="m-salir" class="border border-red-300 text-red-700 hover:bg-red-50 rounded px-4 py-2 text-sm font-bold">Cerrar sesión</button>
-                    <a href="index.html" class="border border-gray-300 hover:bg-gray-50 rounded px-4 py-2 text-sm font-bold">Volver al sitio original</a>
+                <div class="adm-acciones">
+                    <button type="submit" class="adm-boton">Conectar</button>
+                    <button type="button" id="m-salir" class="adm-boton-peligro">Cerrar sesión</button>
+                    <a href="index.html" class="adm-boton-secundario">Volver al sitio original</a>
                 </div>
             </form>
         </section>
     </main>
-    <footer class="bg-hikgray-900 text-gray-400 py-6 text-center text-xs border-t-4 border-hikred">UrbanBuild · Panel del motor</footer>
+    <footer class="adm-pie">UrbanBuild · Panel del motor</footer>
     <script src="js/pag-panel-admin.js"></script>
   <script src="js/ub-acciones.js" defer></script>
   <script src="js/ub-bloqueo.js" defer></script>

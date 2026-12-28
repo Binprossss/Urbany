@@ -1,5 +1,5 @@
 // Compilación completa: 1) índice RAG de los PDF, 2) copia a public/ lo que usa el navegador,
-// 3) genera el CSS de Tailwind (las páginas publicadas no dependen de su CDN), 4) minifica esa copia.
+// 3) minifica esa copia.
 // `node ub-build.js rag` solo regenera el índice.
 const fs = require('fs'), path = require('path'), cp = require('child_process'), os = require('os');
 const BUILD_DEPS = ['terser', 'clean-css', 'html-minifier-terser'];
@@ -142,7 +142,7 @@ async function construirParciales() {
     for (const nombre of Object.keys(zip.files).sort()) {
       const texto = await zip.files[nombre].async('string');
       const portada = texto.split('\f').slice(0, 4).join(' ').replace(/\s+/g, ' ');
-      const m = portada.match(/DISTRITO URBANO (\d) ([A-ZÁÉÍÓÚÑ ]+?), SUBDISTRITO URBANO (\d+),? (.+?) (?:\d+ )?DECRETO QUE APRUEBA/);
+      const m = portada.match(/DISTRITO URBANO (\d) ([A-ZÁÉÍÓÚÑ ]+?), SUBDISTRITO URBANO (\d+),? (.{3,60}?) (?:(?:\d+ )?DECRETO QUE APRUEBA|EL INGENIERO|Maestro )/);
       if (!m) throw new Error('No reconozco el subdistrito de ' + nombre);
       const distrito = Number(m[1]); const numero = Number(m[3]);
       if (docs.some((d) => d.distrito === distrito && d.sub === numero)) continue; // archivo repetido
@@ -208,35 +208,7 @@ for (const n of fs.readdirSync('.')) {
 }
 }
 
-// ===================== 3. Tailwind sin CDN =====================
-// Cada página trae su propia `tailwind.config`: se compila un CSS por página y se cambia el <script> del CDN por un <link>.
-// Si algo falla, esa página se publica como estaba (con el CDN).
-async function compilarTailwind() {
-  const root = path.join(process.cwd(), 'public');
-  let postcss, tailwind;
-  try { postcss = require('postcss'); tailwind = require('tailwindcss'); }
-  catch (e) { console.warn('tailwind: no instalado, las páginas siguen usando el CDN'); return; }
-  const scripts = fs.readdirSync(path.join(root, 'js')).filter((f) => f.endsWith('.js')).map((f) => path.join(root, 'js', f).replace(/\\/g, '/'));
-  const CDN = /[ \t]*<script src="https:\/\/cdn\.tailwindcss\.com"><\/script>\r?\n?/;
-  const CONFIG = /[ \t]*<script src="(js\/tw-[\w-]+\.js)"><\/script>\r?\n?/;
-  for (const nombre of fs.readdirSync(root).filter((f) => f.endsWith('.html'))) {
-    const ruta = path.join(root, nombre), html = fs.readFileSync(ruta, 'utf8');
-    if (!CDN.test(html)) continue;
-    try {
-      const bloque = html.match(CONFIG), caja = { tailwind: {} };
-      if (bloque) require('vm').runInNewContext(fs.readFileSync(path.join(root, bloque[1]), 'utf8'), caja);
-      const config = { ...caja.tailwind.config, content: [ruta.replace(/\\/g, '/'), ...scripts] };
-      const { css } = await postcss([tailwind(config)]).process('@tailwind base;\n@tailwind components;\n@tailwind utilities;', { from: undefined });
-      const salida = 'css/tw-' + nombre.replace(/\.html$/, '.css');
-      fs.writeFileSync(path.join(root, salida), css);
-      // Al final de <head>, donde el CDN insertaba sus estilos, para conservar el mismo orden de prioridad.
-      fs.writeFileSync(ruta, html.replace(CDN, '').replace(CONFIG, '').replace('</head>', () => `<link rel="stylesheet" href="${salida}">\n</head>`));
-      console.log('tailwind:', nombre, '->', salida, css.length);
-    } catch (e) { console.warn('tailwind: se conserva el CDN en', nombre, e.message); }
-  }
-}
-
-// ===================== 4. Minificar public/ =====================
+// ===================== 3. Minificar public/ =====================
 async function minificar() {
 // Solo minifica la copia en public/ (la crea publicar()): los originales no se tocan.
 const base = process.cwd(), root = path.join(base, 'public');
@@ -304,6 +276,5 @@ function walk(d, out) {
   try { await construirIndice(); } catch (e) { console.warn('rag-index-omitido', e.message); if (process.argv[2] === 'rag') process.exit(1); }
   if (process.argv[2] === 'rag') return;
   publicar();
-  await compilarTailwind();
   await minificar();
 })();

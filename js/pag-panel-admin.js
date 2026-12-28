@@ -2,8 +2,8 @@
         (function () {
             const $ = (id) => document.getElementById(id);
             function mostrar(tipo, texto) {
-                const clases = { ok: 'border-green-200 bg-green-50 text-green-800', error: 'border-red-200 bg-red-50 text-red-800', info: 'border-gray-200 bg-gray-50 text-gray-700' };
-                $('motor-aviso').className = 'rounded border p-4 text-sm mt-4 font-semibold ' + clases[tipo];
+                const clases = { ok: 'adm-aviso-ok', error: 'adm-aviso-error', info: 'adm-aviso-info' };
+                $('motor-aviso').className = 'adm-aviso ' + clases[tipo];
                 $('motor-aviso').textContent = texto;
             }
             async function llamar(cuerpo) {

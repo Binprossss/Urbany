@@ -134,17 +134,22 @@ rutas['ub-chat'] = async (req, res) => {
     const base = await responderChat(cargarCorpus(), { pregunta, lat, lon, previa, memoria });
     // Dictamen, PPDU y el análisis de un punto del mapa exigen CUDA: sin él no se contestan.
     const texto = pregunta.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    const esDictamen = /\b(dictamen|ppdu|plan parcial)\b/.test(texto) && !/\b(que (es|son|significa\w*)|cuesta|costo)\b/.test(texto);
+    const esDictamen = /\b(dictamen|ppdu|plan(es)? parcial(es)?)\b/.test(texto) && !/\b(que (es|son|significa\w*)|cuesta|costo)\b/.test(texto);
     const esMapa = esDictamen || (lat !== null && lon !== null && preguntaDePredio(pregunta));
-    // Si hay un motor local con LLM (Ollama/Qwen3 con CUDA) se redacta mejor; si no, se entrega la respuesta del motor de reglas.
-    let out;
-    try {
-      const sesion = leerSesion(req);
-      const motor = sesion && sesion.motor ? { ...sesion.motor, modo: null } : undefined;
-      out = await mejorarRespuesta(base, pregunta, { ip, exigirCuda: esMapa, motor });
-    } catch (e) {
-      if (!esMapa || !e.cuda) throw e;
-      out = { respuesta_texto: 'CUDA no está conectado, así que no contesto sobre dictámenes, PPDU ni puntos del mapa. Conecta el motor CUDA y vuelve a preguntar.', memoria, sin_cuda: true };
+    // Modo simple: contesta el RAG, sin modelo. Modo técnico: solo se contesta redactado con CUDA.
+    const tecnico = !!memoria && memoria.nivel === 'tecnico';
+    let out = base;
+    if (tecnico || esMapa) {
+      try {
+        const sesion = leerSesion(req);
+        const motor = sesion && sesion.motor ? { ...sesion.motor, modo: null } : undefined;
+        out = await mejorarRespuesta(base, pregunta, { ip, exigirCuda: true, motor });
+      } catch (e) {
+        if (!e.cuda) throw e;
+        out = { respuesta_texto: esMapa
+          ? 'CUDA no está conectado, así que no contesto sobre dictámenes, PPDU ni puntos del mapa. Conecta el motor CUDA y vuelve a preguntar.'
+          : 'El modo técnico necesita el motor CUDA y no pude obtener su respuesta. Conéctalo o cambia a modo simple.', memoria, sin_cuda: true };
+      }
     }
     return json(res, 200, out);
   } catch (e) {

@@ -691,18 +691,16 @@ test('/api/ub-buscar devuelve pasajes con documento, página y archivo PDF', asy
 });
 }
 
-// ===== Tailwind compilado =====
+// ===== CSS fijo, sin Tailwind =====
 {
 const test = require('node:test');
 const assert = require('node:assert');
-test('la compilación puede leer la configuración de Tailwind de cada página que usa el CDN', () => {
+test('las páginas usan hojas CSS propias y ninguna carga Tailwind', () => {
   const fs = require('fs'), path = require('path'), raiz = path.join(__dirname, '..');
-  const paginas = fs.readdirSync(raiz).filter((f) => f.endsWith('.html')).map((f) => fs.readFileSync(path.join(raiz, f), 'utf8')).filter((h) => h.includes('cdn.tailwindcss.com"></script>'));
-  assert.ok(paginas.length > 0);
-  for (const h of paginas) {
-    const caja = { tailwind: {} };
-    const archivo = h.match(/<script src="(js\/tw-[\w-]+\.js)"><\/script>/);
-    assert.ok(archivo); require('vm').runInNewContext(fs.readFileSync(path.join(raiz, archivo[1]), 'utf8'), caja); assert.ok(caja.tailwind.config.theme);
+  for (const f of fs.readdirSync(raiz).filter((x) => x.endsWith('.html'))) {
+    const h = fs.readFileSync(path.join(raiz, f), 'utf8');
+    assert.doesNotMatch(h, /cdn\.tailwindcss|js\/tw-/, f);
+    for (const [, css] of h.matchAll(/href="(css\/[^"?]+\.css)/g)) assert.ok(fs.existsSync(path.join(raiz, css)), css);
   }
 });
 }

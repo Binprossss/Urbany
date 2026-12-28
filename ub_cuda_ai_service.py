@@ -597,13 +597,21 @@ async def chat_endpoint(request: Request):
         con_punto = lat not in (None, "") and lon not in (None, "")
         es_mapa = con_punto and respuestas.pregunta_de_predio(pregunta)
         texto = respuestas.norm(pregunta)
-        es_dictamen = bool(re.search(r"\b(dictamen|ppdu|plan parcial)\b", texto)) and not re.search(r"\b(que (es|son|significa\w*)|cuesta|costo)\b", texto)
+        es_dictamen = bool(re.search(r"\b(dictamen|ppdu|plan(es)? parcial(es)?)\b", texto)) and not re.search(r"\b(que (es|son|significa\w*)|cuesta|costo)\b", texto)
         if (es_mapa or es_dictamen) and not CUDA_AVAILABLE:
             return {"respuesta_texto": "CUDA no está conectado, así que no contesto sobre dictámenes, PPDU ni puntos del mapa. Conecta el motor CUDA y vuelve a preguntar.", "sin_cuda": True}
         if es_mapa:
             loop = asyncio.get_running_loop()
             gis = await loop.run_in_executor(None, respuestas.consultar_gis, lat, lon)
-        return respuestas.responder_chat(corpus, pregunta, lat, lon, session_id, gis)
+        base = respuestas.responder_chat(corpus, pregunta, lat, lon, session_id, gis)
+        memoria = data.get("memoria")
+        if not (isinstance(memoria, dict) and memoria.get("nivel") == "tecnico"):
+            return base  # modo simple: solo RAG
+        loop = asyncio.get_running_loop()
+        texto_llm = await loop.run_in_executor(None, redactar_tecnico, pregunta, base.get("respuesta_texto", ""))
+        if not texto_llm:
+            return {"respuesta_texto": "El modo técnico necesita el motor CUDA y no pude obtener su respuesta. Revisa Ollama o cambia a modo simple.", "sin_cuda": True}
+        return {**base, "respuesta_texto": texto_llm, "generado_por": "llm", "motor": "cuda"}
     except Exception as e:
         logger.error(f"Error generando respuesta de chat: {e}")
         raise HTTPException(status_code=500, detail="No se pudo generar la respuesta de la consulta.")
@@ -644,6 +652,34 @@ def _llm_chat_sync(messages, max_tokens):
     except Exception as e:
         logger.warning(f"No se pudo consultar /api/ps de Ollama: {e}")
     return resp
+
+# Mismas instrucciones que lib/ub-servidor.js (SISTEMA).
+SISTEMA_URBIN = "\n".join([
+    "Eres URBIN, asistente de urbanismo y movilidad de la Zona Metropolitana de Guadalajara.",
+    "Reescribe la RESPUESTA BASE como una respuesta clara y amable en español, para alguien sin conocimientos técnicos.",
+    "Reglas:",
+    "1. Usa SOLO datos de la RESPUESTA BASE. No inventes cifras, artículos, documentos, páginas ni coeficientes.",
+    "2. Conserva tal cual las cifras y las citas (documento, artículo, página).",
+    "3. Si la base no alcanza para contestar, dilo con honestidad y sugiere validar en la autoridad municipal.",
+    "4. Máximo 180 palabras. Sin emojis, sin asteriscos y sin Markdown. Usa guiones simples si necesitas una lista.",
+    "5. Termina con una sola pregunta corta para afinar la consulta.",
+])
+
+def redactar_tecnico(pregunta, base):
+    """Redacta con el modelo en GPU. Devuelve None si no hay CUDA o si aparecen cifras que no están en la base."""
+    if not CUDA_AVAILABLE or not base:
+        return None
+    try:
+        r = _llm_chat_sync([{"role": "system", "content": SISTEMA_URBIN},
+                            {"role": "user", "content": f"PREGUNTA: {pregunta}\n\nRESPUESTA BASE:\n{base}"}], 450)
+    except Exception as e:
+        logger.warning(f"Modo técnico sin modelo: {e}")
+        return None
+    texto = str((r.get("message") or {}).get("content") or "").strip()
+    if r.get("_gpu_pct", 0) < 90 or len(texto) < 40:
+        return None
+    cifras = lambda t: set(re.findall(r"\d+(?:\.\d+)?", re.sub(r"(?m)^\s*\d+[.)]\s", "", t)))
+    return texto if cifras(texto) <= cifras(base + " " + pregunta) else None
 
 @app.post("/api/llm")
 @app.post("/api/v1/llm")
