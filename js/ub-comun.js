@@ -168,11 +168,11 @@
   function guardarAlmacen(a) { try { root.localStorage.setItem(KEY_MODOS, JSON.stringify(a)); } catch (_) {} }
   function memVacia(n) { return { v: 1, turnos: 0, temas: [], glos: [], aviso: false, nivel: n }; }
   /** Guarda un mensaje de texto en el historial del modo actual. */
-  function registrar(rol, texto) {
-    var n = nivelElegido(); texto = String(texto == null ? '' : texto).trim();
+  function registrar(rol, texto, modo) {
+    var n = modo || nivelElegido(); texto = String(texto == null ? '' : texto).trim();
     if (!n || !texto) return;
     var a = almacen(), s = a[n] = a[n] || { mem: null, msgs: [] };
-    s.msgs.push({ r: rol === 'user' ? 'user' : 'assistant', t: texto.slice(0, MAX_TXT) });
+    s.msgs.push({ r: rol === 'user' ? 'user' : 'assistant', t: texto.slice(0, MAX_TXT), h: Date.now() });
     if (s.msgs.length > MAX_MSGS) s.msgs = s.msgs.slice(-MAX_MSGS);
     guardarAlmacen(a);
   }
@@ -316,7 +316,19 @@
     return p.join('\n');
   }
 
-  root.UrbinMem = { recortar: recortar, reemplazarUltima: reemplazarUltima, get: get, set: set, reset: reset, registrar: registrar, mensajes: mensajes, traer: traer, nivelElegido: nivelElegido, elegirNivel: elegirNivel, chips: chips, mostrarChips: mostrarChips, fuentes: fuentes };
+  /** Cada pregunta hecha a URBIN (en cualquier modo) junto con su respuesta, de la más reciente a la más antigua. */
+  function recomendaciones() {
+    var a = almacen(), lista = [];
+    ['casual', 'tecnico'].forEach(function (n) {
+      var m = (a[n] && a[n].msgs) || [];
+      for (var i = 1; i < m.length; i++) {
+        if (m[i].r === 'assistant' && m[i - 1].r === 'user') lista.push({ pregunta: m[i - 1].t, respuesta: m[i].t, hora: m[i].h || 0 });
+      }
+    });
+    return lista.sort(function (x, y) { return y.hora - x.hora; });
+  }
+
+  root.UrbinMem = { recomendaciones: recomendaciones, recortar: recortar, reemplazarUltima: reemplazarUltima, get: get, set: set, reset: reset, registrar: registrar, mensajes: mensajes, traer: traer, nivelElegido: nivelElegido, elegirNivel: elegirNivel, chips: chips, mostrarChips: mostrarChips, fuentes: fuentes };
 })(window);
 
 
@@ -807,7 +819,7 @@
 /* Las páginas secundarias no llaman al API: mandan la consulta a URBIN, en la portada. */
 (function () {
   if (typeof document === 'undefined') return;
-  var FORMS = { 'norm-form': ['norm-question', 'norm'], 'rag-form': ['rag-query', null], 'decision-form': ['decision-question', 'decision'] };
+  var FORMS = { 'norm-form': ['norm-question', 'norm'], 'decision-form': ['decision-question', 'decision'] };
   document.addEventListener('submit', function (e) {
     var cfg = e.target && FORMS[e.target.id];
     if (!cfg) return;

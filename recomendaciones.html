@@ -72,7 +72,7 @@
             <h1 class="text-2xl md:text-3xl font-extrabold text-black uppercase tracking-tight">3. Recomendaciones</h1>
           </div>
           <p class="text-gray-600 text-sm max-w-2xl">
-            Cruce de la información urbana con leyes, reglamentos y códigos de urbanismo consultados a través de una base vectorial.
+            Respuestas a tus problemas urbanos con base en leyes, reglamentos y códigos de urbanismo.
           </p>
         </div>
       </div>
@@ -81,21 +81,26 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
       <div class="bg-white border border-gray-200 rounded-lg shadow-sm p-8">
         <h2 class="text-lg font-bold text-gray-900 uppercase mb-2 flex items-center">
-          <i class="fas fa-brain text-hikred mr-2" aria-hidden="true"></i> Consultar Base Vectorial RAG
+          <i class="fas fa-brain text-hikred mr-2" aria-hidden="true"></i> Consulta la normativa
         </h2>
-        <p class="text-xs text-gray-500 mb-6">Escribe tu consulta y URBIN te responde con los documentos disponibles.</p>
+        <p class="text-xs text-gray-500 mb-6">Escribe tu problema y aquí mismo verás la recomendación. También aparecen las preguntas que le hagas a URBIN desde el inicio.</p>
 
         <form id="rag-form" class="mb-6" novalidate>
           <label for="rag-query" class="block text-xs font-bold uppercase tracking-wide text-gray-700 mb-1">Consulta normativa</label>
-          <div class="flex gap-3">
+          <div class="flex flex-col sm:flex-row gap-3">
             <input type="text" id="rag-query" maxlength="500" class="w-full p-3 border border-gray-300 rounded text-sm focus:outline-none focus:border-hikred" placeholder="Pregunta con tus palabras. Ej. ¿Cómo deben ser las banquetas?" autocomplete="off">
-            <button type="submit" id="rag-submit" class="bg-hikred hover:bg-hikred-hover text-white font-bold px-6 py-3 rounded text-xs uppercase tracking-wider transition shadow">Consultar en URBIN</button>
+            <button type="submit" id="rag-submit" class="bg-hikred hover:bg-hikred-hover text-white font-bold px-6 py-3 rounded text-xs uppercase tracking-wider transition shadow">Obtener recomendación</button>
           </div>
         </form>
 
-        <div id="rag-results" class="hidden bg-gray-50 border border-gray-200 p-6 rounded-lg text-sm whitespace-pre-wrap break-words" role="status" aria-live="polite"></div>
+        <p id="rag-results" class="hidden text-sm text-gray-600" role="status" aria-live="polite"></p>
       </div>
     </div>
+
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12" aria-labelledby="rec-titulo">
+      <h2 id="rec-titulo" class="text-xl font-extrabold text-black uppercase tracking-wider mb-4">Tus recomendaciones</h2>
+      <div id="rec-lista" class="space-y-4"></div>
+    </section>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center mb-8">
@@ -103,7 +108,14 @@
         <div class="w-12 h-1 bg-hikred mx-auto mt-2"></div>
       </div>
       <div class="card-architecture p-6 border-t-4 border-hikred text-sm text-gray-600">
-        <p>Esta página no inventa cantidades de documentos ni fragmentos indexados. para confirmar qué norma respaldó una respuesta, revisa la evidencia devuelta por cada consulta.</p>
+        <p>URBIN responde con estos documentos. Para confirmar qué norma respalda una recomendación, revisa el artículo citado en el PDF.</p>
+        <ul class="list-disc pl-5 mt-3 space-y-1">
+          <li><a class="inline-block py-1 font-semibold text-hikred underline" href="pdf/Codigo-Urbano.pdf" target="_blank" rel="noopener">Código Urbano (PDF)</a></li>
+          <li><a class="inline-block py-1 font-semibold text-hikred underline" href="pdf/Reglamento-Zonificacion.pdf" target="_blank" rel="noopener">Reglamento de Zonificación (PDF)</a></li>
+          <li><a class="inline-block py-1 font-semibold text-hikred underline" href="pdf/Ley-Movilidad.pdf" target="_blank" rel="noopener">Ley de Movilidad (PDF)</a></li>
+          <li><a class="inline-block py-1 font-semibold text-hikred underline" href="pdf/Ley-Inclusion.pdf" target="_blank" rel="noopener">Ley de Inclusión (PDF)</a></li>
+          <li><a class="inline-block py-1 font-semibold text-hikred underline" href="pdf/Discapacitados.pdf" target="_blank" rel="noopener">Accesibilidad para personas con discapacidad (PDF)</a></li>
+        </ul>
       </div>
     </div>
 
