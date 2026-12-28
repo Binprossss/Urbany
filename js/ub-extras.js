@@ -683,7 +683,6 @@
     if (txt != null) n.textContent = txt;
     return n;
   }
-  var LABEL = 'font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6b7280;margin:0 0 8px';
   function encabezado() {
     var ns = document.querySelectorAll('h1,h2,h3,h4,h5,h6,p,span,div,label');
     for (var i = 0; i < ns.length; i++) {
@@ -713,10 +712,9 @@
     if (!host) return null;
     p = el('div', 'margin:0 0 18px');
     p.id = 'rag-box';
-    p.appendChild(el('p', LABEL, 'En la normatividad'));
     var cont = el('div'); cont.id = 'rag-results';
     p.appendChild(cont);
-    if (h) host.insertBefore(p, h); else host.insertBefore(p, host.firstChild);
+    if (h) host.insertBefore(p, h.nextSibling); else host.insertBefore(p, host.firstChild);
     return p;
   }
   function enlace(q) {
@@ -755,15 +753,30 @@
     if (!res.length) { estado('Sin coincidencias en los PDFs normativos para "' + q + '".'); enlace(q); return; }
     res.forEach(function (r, n) {
       var ch = r.chunk;
-      var a = el('a', 'display:block;padding:10px 0;border-bottom:1px solid #e5e7eb;text-decoration:none;color:inherit');
-      a.href = r.doc.file + '#page=' + ch.p;
-      a.target = '_blank'; a.rel = 'noopener';
-      a.appendChild(el('div', 'font-size:13px;font-weight:600;color:#111827',
+      var item = el('div', 'padding:10px 0;border-bottom:1px solid #e5e7eb');
+      item.className = 'rag-item';
+      item.appendChild(el('div', 'font-size:13px;font-weight:600;color:#111827',
         '[' + (n + 1) + '] ' + r.doc.title + (ch.ref ? ' · ' + ch.ref : '') + ' · pág. ' + ch.p));
       var cuerpo = el('div', 'font-size:13px;color:#4b5563;margin-top:2px;line-height:1.4');
-      cuerpo.innerHTML = window.UrbanRAG.snippet(ch.t, q); 
-      a.appendChild(cuerpo);
-      c.appendChild(a);
+      cuerpo.innerHTML = window.UrbanRAG.snippet(ch.t, q);
+      item.appendChild(cuerpo);
+      var acciones = el('div', 'display:flex;flex-wrap:wrap;gap:8px;margin-top:8px');
+      var estilo = 'font-size:12px;font-weight:700;border-radius:999px;padding:6px 12px;cursor:pointer;text-decoration:none;border:1px solid #D7150E;';
+      if (typeof window.consultarUrbin === 'function') {
+        var preguntar = el('button', estilo + 'background:#D7150E;color:#fff', 'Preguntar a URBIN');
+        preguntar.type = 'button';
+        preguntar.onclick = function () {
+          if (typeof window.toggleSearchModal === 'function') window.toggleSearchModal();
+          window.consultarUrbin({ q: preguntaDe(q, r) });
+        };
+        acciones.appendChild(preguntar);
+      }
+      var pdf = el('a', estilo + 'background:#fff;color:#b91c1c', 'Abrir PDF en la pág. ' + ch.p);
+      pdf.href = r.doc.file + '#page=' + ch.p;
+      pdf.target = '_blank'; pdf.rel = 'noopener';
+      acciones.appendChild(pdf);
+      item.appendChild(acciones);
+      c.appendChild(item);
     });
     if (typeof window.URBAN_RAG_ASK === 'function') {
       var b = el('button', 'margin-top:8px;font-size:13px;font-weight:600;color:#b91c1c;background:none;border:0;padding:0', 'Resumir con URBIN usando estas fuentes');
@@ -773,6 +786,11 @@
     }
     enlace(q);
     p.style.display = '';
+  }
+  function preguntaDe(q, r) {
+    var art = /^Art\.\s*(\d+)/.exec(r.chunk.ref || '');
+    var doc = /^Accesibilidad/.test(r.doc.title) ? 'la norma de accesibilidad' : r.doc.title;
+    return art ? '¿Qué dice el artículo ' + art[1] + ' de ' + doc + '?' : '¿Qué dice ' + doc + ' sobre ' + q + '?';
   }
   function armarPrompt(q, res) {
     var f = res.map(function (r, n) {

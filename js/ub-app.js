@@ -174,19 +174,6 @@ const heroSlides = [
                 item.desc.toLowerCase().includes(q) ||
                 item.tags.toLowerCase().includes(q)
             );
-            if(results.length === 0) {
-                const item = document.createElement('li');
-                item.className = 'p-3 bg-gray-50 border border-gray-200 rounded text-center';
-                const message = document.createElement('p');
-                message.className = 'text-xs text-gray-500 font-semibold';
-                message.textContent = `Ninguna sección del sitio se llama "${q}".`;
-                const hint = document.createElement('p');
-                hint.className = 'text-[11px] text-gray-400 mt-1';
-                hint.textContent = 'Si hay pasajes en los PDF, aparecen en «En la normatividad».';
-                item.append(message, hint);
-                resultsList.appendChild(item);
-                return;
-            }
             results.forEach(res => {
                 const item = document.createElement('li');
                 item.className = 'p-3 bg-gray-50 border border-gray-200 rounded hover:border-hikred transition';
