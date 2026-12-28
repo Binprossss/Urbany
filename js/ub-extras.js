@@ -751,6 +751,17 @@
     var c = $('rag-results'); c.textContent = '';
     var viejo = $('rag-ask'); if (viejo) viejo.remove();
     if (!res.length) { estado('Sin coincidencias en los PDFs normativos para "' + q + '".'); enlace(q); return; }
+    // Un solo botón para toda la sección: pregunta a URBIN por lo que se buscó.
+    if (typeof window.consultarUrbin === 'function') {
+      var preguntar = el('button', 'width:100%;font-size:13px;font-weight:700;border-radius:999px;padding:10px 14px;margin-bottom:4px;cursor:pointer;border:1px solid #D7150E;background:#D7150E;color:#fff', 'Preguntar a URBIN sobre "' + q + '"');
+      preguntar.type = 'button';
+      preguntar.id = 'rag-urbin';
+      preguntar.onclick = function () {
+        if (typeof window.toggleSearchModal === 'function') window.toggleSearchModal();
+        window.consultarUrbin({ q: /^(cos|cus|ppdu)$/i.test(q) ? '¿Qué es el ' + q.toUpperCase() + '?' : '¿Qué dice la norma sobre ' + q + '?' });
+      };
+      c.appendChild(preguntar);
+    }
     res.forEach(function (r, n) {
       var ch = r.chunk;
       var item = el('div', 'padding:10px 0;border-bottom:1px solid #e5e7eb');
@@ -762,15 +773,6 @@
       item.appendChild(cuerpo);
       var acciones = el('div', 'display:flex;flex-wrap:wrap;gap:8px;margin-top:8px');
       var estilo = 'font-size:12px;font-weight:700;border-radius:999px;padding:6px 12px;cursor:pointer;text-decoration:none;border:1px solid #D7150E;';
-      if (typeof window.consultarUrbin === 'function') {
-        var preguntar = el('button', estilo + 'background:#D7150E;color:#fff', 'Preguntar a URBIN');
-        preguntar.type = 'button';
-        preguntar.onclick = function () {
-          if (typeof window.toggleSearchModal === 'function') window.toggleSearchModal();
-          window.consultarUrbin({ q: preguntaDe(q, r) });
-        };
-        acciones.appendChild(preguntar);
-      }
       var pdf = el('a', estilo + 'background:#fff;color:#b91c1c', 'Abrir PDF en la pág. ' + ch.p);
       pdf.href = r.doc.file + '#page=' + ch.p;
       pdf.target = '_blank'; pdf.rel = 'noopener';
@@ -786,11 +788,6 @@
     }
     enlace(q);
     p.style.display = '';
-  }
-  function preguntaDe(q, r) {
-    var art = /^Art\.\s*(\d+)/.exec(r.chunk.ref || '');
-    var doc = /^Accesibilidad/.test(r.doc.title) ? 'la norma de accesibilidad' : r.doc.title;
-    return art ? '¿Qué dice el artículo ' + art[1] + ' de ' + doc + '?' : '¿Qué dice ' + doc + ' sobre ' + q + '?';
   }
   function armarPrompt(q, res) {
     var f = res.map(function (r, n) {
