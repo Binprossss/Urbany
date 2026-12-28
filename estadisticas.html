@@ -19,28 +19,140 @@
   <link rel="stylesheet" href="css/ub.css">
   <script src="js/ub-boot.js"></script>
   <style>
-    body{font-family: var(--hik-font)}
-    .panel{background:linear-gradient(180deg,#1e2430 0%,#0d131f 100%);border:1px solid #303b4c}
-    .metric{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px;min-width:0}
-    .metric-label{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#64748b}
-    .metric-value{font-family:var(--hik-mono);font-size:clamp(1.35rem,3vw,2rem);font-weight:700;letter-spacing:-.05em;color:#111827;overflow-wrap:anywhere}
-    .source-link{color:#93c5fd;text-decoration:underline;text-underline-offset:3px}
-    .bar-row{display:grid;grid-template-columns:minmax(95px,1fr) minmax(90px,3fr) 64px;gap:12px;align-items:center;font-size:12px}
-    .bar-track{height:9px;border-radius:99px;background:#273244;overflow:hidden}
-    .bar-fill{height:100%;border-radius:99px;background:#d7150e}
-    .status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#9ca3af}
-    .status-dot.ok{background:#34d399}.status-dot.bad{background:#f87171}
-    .desglose summary{list-style:none}.desglose summary::-webkit-details-marker{display:none}
-    .desglose summary svg{transition:transform .2s}.desglose[open] summary svg{transform:rotate(180deg)}
-    .tabla{width:100%;border-collapse:collapse;font-size:12px}
-    .tabla th,.tabla td{padding:7px 8px 7px 0;border-bottom:1px solid #303b4c;text-align:left;vertical-align:top;font-weight:400;overflow-wrap:anywhere}
-    .tabla thead th{font-weight:700;overflow-wrap:normal}
-    .tabla th{background:transparent!important;color:inherit!important}
-    .tabla thead th:not(:first-child),.tabla td{overflow-wrap:normal}
-    .tabla thead th{color:#93c5fd!important}
-    .tabla td,.tabla td strong{color:#fcd34d}
-    .tabla td.text-gray-500{color:#cbd5e1;font-style:italic}
-    @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+    /* Letra de la página */
+    body {
+      font-family: var(--hik-font);
+    }
+
+    /* Cajas oscuras */
+    .panel {
+      background: linear-gradient(180deg,#1e2430 0%,#0d131f 100%);
+      border: 1px solid #303b4c;
+    }
+
+    /* Tarjetas del resumen */
+    .metric {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 20px;
+      min-width: 0;
+    }
+    .metric-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #64748b;
+    }
+    .metric-value {
+      font-family: var(--hik-mono);
+      font-size: clamp(1.35rem,3vw,2rem);
+      font-weight: 700;
+      letter-spacing: -.05em;
+      color: #111827;
+      overflow-wrap: anywhere;
+    }
+
+    /* Enlaces a las fuentes */
+    .source-link {
+      color: #93c5fd;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Barras de las gráficas */
+    .bar-row {
+      display: grid;
+      grid-template-columns: minmax(95px,1fr) minmax(90px,3fr) 64px;
+      gap: 12px;
+      align-items: center;
+      font-size: 12px;
+    }
+    .bar-track {
+      height: 9px;
+      border-radius: 99px;
+      background: #273244;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: #d7150e;
+    }
+
+    /* Punto verde o rojo de conexión */
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      background: #9ca3af;
+    }
+    .status-dot.ok {
+      background: #34d399;
+    }
+    .status-dot.bad {
+      background: #f87171;
+    }
+
+    /* Flecha para abrir las tablas */
+    .desglose summary {
+      list-style: none;
+    }
+    .desglose summary::-webkit-details-marker {
+      display: none;
+    }
+    .desglose summary svg {
+      transition: transform .2s;
+    }
+    .desglose[open] summary svg {
+      transform: rotate(180deg);
+    }
+
+    /* Tablas */
+    .tabla {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .tabla th,.tabla td {
+      padding: 7px 8px 7px 0;
+      border-bottom: 1px solid #303b4c;
+      text-align: left;
+      vertical-align: top;
+      font-weight: 400;
+      overflow-wrap: anywhere;
+    }
+    .tabla thead th {
+      font-weight: 700;
+      overflow-wrap: normal;
+    }
+    .tabla th {
+      background: transparent!important;
+      color: inherit!important;
+    }
+    .tabla thead th:not(:first-child),.tabla td {
+      overflow-wrap: normal;
+    }
+    .tabla thead th {
+      color: #93c5fd!important;
+    }
+    .tabla td,.tabla td strong {
+      color: #fcd34d;
+    }
+    .tabla td.text-gray-500 {
+      color: #cbd5e1;
+      font-style: italic;
+    }
+
+    /* Sin animaciones si el usuario lo pide */
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-gray-100 text-gray-800 antialiased min-h-screen flex flex-col">
@@ -116,7 +228,7 @@
     <p>&copy; 2026 UrbanBuild · Plataforma de Inteligencia Urbana y Movilidad</p>
     <p class="font-mono text-[11px] mt-2">Indicadores con atribución a sus fuentes originales.</p>
   </footer>
-  <script src="js/pag-estadisticas.js"></script>
+  <script type="module" src="js/pag-estadisticas.js"></script>
   <script src="js/ub-acciones.js" defer></script>
   <script src="js/ub-bloqueo.js" defer></script>
   <script src="js/ub-comun.js" defer></script>
