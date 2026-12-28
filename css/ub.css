@@ -246,8 +246,8 @@ html.mas-dark .ub-qr-modal .ub-qr-sec{color:rgb(253,33,27)!important;border-colo
   --hik-shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.04);
   --hik-shadow-lg:0 8px 24px rgba(16,24,40,.12);
   /* Tipografía */
-  --hik-font:"Mona Sans",sans-serif;
-  --hik-titulo:"Hubot Sans","Mona Sans",sans-serif;
+  --hik-font:"Hubot Sans",sans-serif;
+  --hik-titulo:"Mona Sans",sans-serif;
   --hik-mono:"Mona Sans Mono",monospace;
   /* Compatibilidad con estilos previos */
   --primary-red:var(--hik-red);
@@ -424,6 +424,6 @@ html.mas-dark .caso-card em{color:#ffb3af}
 .ub-pregunta .ub-acc{background:#fff}
 .ub-pregunta{cursor:pointer}
 
-/* Hubot Sans en títulos, Mona Sans en texto y mapas, Mona Sans Mono en cifras. */
+/* Mona Sans en títulos, Hubot Sans en texto y mapas, Mona Sans Mono en cifras. */
 .leaflet-container,.mapboxgl-map,.mapboxgl-popup-content{font-family:var(--hik-font)!important}
 code,kbd,pre,samp,.font-mono{font-family:var(--hik-mono)!important}

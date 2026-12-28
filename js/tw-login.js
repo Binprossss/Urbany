@@ -1,7 +1,7 @@
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: { sans: ['"Mona Sans"', 'sans-serif'], mono: ['"Mona Sans Mono"', 'monospace'] },
+                    fontFamily: { sans: ['"Hubot Sans"', 'sans-serif'], mono: ['"Mona Sans Mono"', 'monospace'] },
                     colors: {
                         hikred: {
                             DEFAULT: '#D7150E', 
