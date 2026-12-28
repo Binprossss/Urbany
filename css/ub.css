@@ -186,7 +186,7 @@ html.mas-dark .ub-qr-modal .ub-qr-sec{color:rgb(253,33,27)!important;border-colo
 #map .leaflet-control-layers,#map .leaflet-control-geocoder{border:1px solid #e5e7eb;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.14)}
 .ub-popup .leaflet-popup-content-wrapper{border-radius:14px;padding:2px;box-shadow:0 10px 28px rgba(0,0,0,.25)}
 .ub-popup .leaflet-popup-content{margin:14px 16px 12px}
-.ub-pop{min-width:240px;text-align:center;font-family: 'Open Sans', sans-serif}
+.ub-pop{min-width:240px;text-align:center;font-family: sans-serif}
 .ub-pop-coords{font-weight:700;font-size:14px;color:#1a1a1a;margin-bottom:10px}
 .ub-pop-coords i{color:var(--hik-red);margin-right:4px}
 .ub-pop-main{display:block;width:100%;background:var(--hik-red);color:#fff;font-weight:700;font-size:14px;border:0;border-radius:8px;padding:10px 12px;cursor:pointer;margin-bottom:8px}
@@ -240,7 +240,7 @@ html.mas-dark .ub-qr-modal .ub-qr-sec{color:rgb(253,33,27)!important;border-colo
   --hik-shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.04);
   --hik-shadow-lg:0 8px 24px rgba(16,24,40,.12);
   /* Tipografía */
-  --hik-font:"Open Sans",sans-serif;
+  --hik-font:sans-serif;
   /* Compatibilidad con estilos previos */
   --primary-red:var(--hik-red);
 }
@@ -416,5 +416,5 @@ html.mas-dark .caso-card em{color:#ffb3af}
 .ub-pregunta .ub-acc{background:#fff}
 .ub-pregunta{cursor:pointer}
 
-/* Todo el sitio usa Open Sans, incluidos los mapas y el texto de ancho fijo. */
+/* Todo el sitio usa sans-serif, incluidos los mapas y el texto de ancho fijo. */
 code,kbd,pre,samp,.font-mono,.leaflet-container,.mapboxgl-map,.mapboxgl-popup-content{font-family:var(--hik-font)!important}
