@@ -1,118 +1,10 @@
-*, ::before, ::after {
-  --tw-border-spacing-x: 0;
-  --tw-border-spacing-y: 0;
-  --tw-translate-x: 0;
-  --tw-translate-y: 0;
-  --tw-rotate: 0;
-  --tw-skew-x: 0;
-  --tw-skew-y: 0;
-  --tw-scale-x: 1;
-  --tw-scale-y: 1;
-  --tw-pan-x:  ;
-  --tw-pan-y:  ;
-  --tw-pinch-zoom:  ;
-  --tw-scroll-snap-strictness: proximity;
-  --tw-gradient-from-position:  ;
-  --tw-gradient-via-position:  ;
-  --tw-gradient-to-position:  ;
-  --tw-ordinal:  ;
-  --tw-slashed-zero:  ;
-  --tw-numeric-figure:  ;
-  --tw-numeric-spacing:  ;
-  --tw-numeric-fraction:  ;
-  --tw-ring-inset:  ;
-  --tw-ring-offset-width: 0px;
-  --tw-ring-offset-color: #fff;
-  --tw-ring-color: rgb(59 130 246 / 0.5);
-  --tw-ring-offset-shadow: 0 0 #0000;
-  --tw-ring-shadow: 0 0 #0000;
-  --tw-shadow: 0 0 #0000;
-  --tw-shadow-colored: 0 0 #0000;
-  --tw-blur:  ;
-  --tw-brightness:  ;
-  --tw-contrast:  ;
-  --tw-grayscale:  ;
-  --tw-hue-rotate:  ;
-  --tw-invert:  ;
-  --tw-saturate:  ;
-  --tw-sepia:  ;
-  --tw-drop-shadow:  ;
-  --tw-backdrop-blur:  ;
-  --tw-backdrop-brightness:  ;
-  --tw-backdrop-contrast:  ;
-  --tw-backdrop-grayscale:  ;
-  --tw-backdrop-hue-rotate:  ;
-  --tw-backdrop-invert:  ;
-  --tw-backdrop-opacity:  ;
-  --tw-backdrop-saturate:  ;
-  --tw-backdrop-sepia:  ;
-  --tw-contain-size:  ;
-  --tw-contain-layout:  ;
-  --tw-contain-paint:  ;
-  --tw-contain-style:  ;
-}
-
-::backdrop {
-  --tw-border-spacing-x: 0;
-  --tw-border-spacing-y: 0;
-  --tw-translate-x: 0;
-  --tw-translate-y: 0;
-  --tw-rotate: 0;
-  --tw-skew-x: 0;
-  --tw-skew-y: 0;
-  --tw-scale-x: 1;
-  --tw-scale-y: 1;
-  --tw-pan-x:  ;
-  --tw-pan-y:  ;
-  --tw-pinch-zoom:  ;
-  --tw-scroll-snap-strictness: proximity;
-  --tw-gradient-from-position:  ;
-  --tw-gradient-via-position:  ;
-  --tw-gradient-to-position:  ;
-  --tw-ordinal:  ;
-  --tw-slashed-zero:  ;
-  --tw-numeric-figure:  ;
-  --tw-numeric-spacing:  ;
-  --tw-numeric-fraction:  ;
-  --tw-ring-inset:  ;
-  --tw-ring-offset-width: 0px;
-  --tw-ring-offset-color: #fff;
-  --tw-ring-color: rgb(59 130 246 / 0.5);
-  --tw-ring-offset-shadow: 0 0 #0000;
-  --tw-ring-shadow: 0 0 #0000;
-  --tw-shadow: 0 0 #0000;
-  --tw-shadow-colored: 0 0 #0000;
-  --tw-blur:  ;
-  --tw-brightness:  ;
-  --tw-contrast:  ;
-  --tw-grayscale:  ;
-  --tw-hue-rotate:  ;
-  --tw-invert:  ;
-  --tw-saturate:  ;
-  --tw-sepia:  ;
-  --tw-drop-shadow:  ;
-  --tw-backdrop-blur:  ;
-  --tw-backdrop-brightness:  ;
-  --tw-backdrop-contrast:  ;
-  --tw-backdrop-grayscale:  ;
-  --tw-backdrop-hue-rotate:  ;
-  --tw-backdrop-invert:  ;
-  --tw-backdrop-opacity:  ;
-  --tw-backdrop-saturate:  ;
-  --tw-backdrop-sepia:  ;
-  --tw-contain-size:  ;
-  --tw-contain-layout:  ;
-  --tw-contain-paint:  ;
-  --tw-contain-style:  ;
-}
-
 /*
-! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com
+Reinicio base de estilos. Partes derivadas de Tailwind CSS, licencia MIT, (c) Tailwind Labs, Inc.
 */
 
 /*
 1. Prevent padding and border from affecting element width. (https://github.com/mozdevs/cssremedy/issues/4)
-2. Allow adding a border to an element by just adding a border-width. (https://github.com/tailwindcss/tailwindcss/pull/116)
+2. Allow adding a border to an element by just adding a border-width.
 */
 
 *,
@@ -126,11 +18,6 @@
   /* 2 */
   border-color: #e5e7eb;
   /* 2 */
-}
-
-::before,
-::after {
-  --tw-content: '';
 }
 
 /*
@@ -482,7 +369,7 @@ textarea {
 }
 
 /*
-1. Reset the default placeholder opacity in Firefox. (https://github.com/tailwindlabs/tailwindcss/issues/3300)
+1. Reset the default placeholder opacity in Firefox.
 2. Set the default placeholder color to the user's configured gray 400 color.
 */
 
@@ -555,11 +442,9 @@ video {
 }
 
 .bib-cuerpo {
-  --tw-bg-opacity: 1;
-  background-color: rgb(249 250 251 / var(--tw-bg-opacity, 1));
+  background-color: rgb(249 250 251 / 1);
   font-family: "Open Sans", sans-serif;
-  --tw-text-opacity: 1;
-  color: rgb(31 41 55 / var(--tw-text-opacity, 1));
+  color: rgb(31 41 55 / 1);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -569,10 +454,8 @@ video {
   top: 0px;
   z-index: 20;
   border-bottom-width: 1px;
-  --tw-border-opacity: 1;
-  border-color: rgb(229 231 235 / var(--tw-border-opacity, 1));
-  --tw-bg-opacity: 1;
-  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+  border-color: rgb(229 231 235 / 1);
+  background-color: rgb(255 255 255 / 1);
 }
 
 .bib-barra {
@@ -596,13 +479,11 @@ video {
   font-size: 0.875rem;
   line-height: 1.25rem;
   font-weight: 600;
-  --tw-text-opacity: 1;
-  color: rgb(75 85 99 / var(--tw-text-opacity, 1));
+  color: rgb(75 85 99 / 1);
 }
 
 .bib-volver:hover {
-  --tw-text-opacity: 1;
-  color: rgb(215 21 14 / var(--tw-text-opacity, 1));
+  color: rgb(215 21 14 / 1);
 }
 
 .bib-titulo {
@@ -614,8 +495,7 @@ video {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  --tw-text-opacity: 1;
-  color: rgb(17 24 39 / var(--tw-text-opacity, 1));
+  color: rgb(17 24 39 / 1);
 }
 
 @media (min-width: 640px) {
@@ -626,8 +506,7 @@ video {
 }
 
 .bib-icono-titulo {
-  --tw-text-opacity: 1;
-  color: rgb(215 21 14 / var(--tw-text-opacity, 1));
+  color: rgb(215 21 14 / 1);
 }
 
 .bib-principal {
@@ -644,8 +523,7 @@ video {
   margin-bottom: 1rem;
   font-size: 0.875rem;
   line-height: 1.25rem;
-  --tw-text-opacity: 1;
-  color: rgb(75 85 99 / var(--tw-text-opacity, 1));
+  color: rgb(75 85 99 / 1);
 }
 
 .bib-buscador {
@@ -653,10 +531,8 @@ video {
   overflow: hidden;
   border-radius: 0.5rem;
   border-width: 2px;
-  --tw-border-opacity: 1;
-  border-color: rgb(209 213 219 / var(--tw-border-opacity, 1));
-  --tw-bg-opacity: 1;
-  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+  border-color: rgb(209 213 219 / 1);
+  background-color: rgb(255 255 255 / 1);
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-backdrop-filter;
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-backdrop-filter;
@@ -665,8 +541,7 @@ video {
 }
 
 .bib-buscador:focus-within {
-  --tw-border-opacity: 1;
-  border-color: rgb(215 21 14 / var(--tw-border-opacity, 1));
+  border-color: rgb(215 21 14 / 1);
 }
 
 .bib-entrada {
@@ -674,8 +549,7 @@ video {
   padding: 0.75rem;
   font-size: 0.875rem;
   line-height: 1.25rem;
-  --tw-text-opacity: 1;
-  color: rgb(31 41 55 / var(--tw-text-opacity, 1));
+  color: rgb(31 41 55 / 1);
   outline: 2px solid transparent;
   outline-offset: 2px;
 }
@@ -684,20 +558,17 @@ video {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  --tw-bg-opacity: 1;
-  background-color: rgb(215 21 14 / var(--tw-bg-opacity, 1));
+  background-color: rgb(215 21 14 / 1);
   padding-left: 1rem;
   padding-right: 1rem;
   font-size: 0.875rem;
   line-height: 1.25rem;
   font-weight: 700;
-  --tw-text-opacity: 1;
-  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+  color: rgb(255 255 255 / 1);
 }
 
 .bib-boton:hover {
-  --tw-bg-opacity: 1;
-  background-color: rgb(176 16 9 / var(--tw-bg-opacity, 1));
+  background-color: rgb(176 16 9 / 1);
 }
 
 .bib-boton {
@@ -722,8 +593,7 @@ video {
 .bib-nota {
   margin-top: 0.25rem;
   font-size: 11px;
-  --tw-text-opacity: 1;
-  color: rgb(75 85 99 / var(--tw-text-opacity, 1));
+  color: rgb(75 85 99 / 1);
 }
 
 .bib-seccion {
@@ -743,14 +613,12 @@ video {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  --tw-text-opacity: 1;
-  color: rgb(107 114 128 / var(--tw-text-opacity, 1));
+  color: rgb(107 114 128 / 1);
 }
 
 .bib-contador {
   font-size: 11px;
-  --tw-text-opacity: 1;
-  color: rgb(75 85 99 / var(--tw-text-opacity, 1));
+  color: rgb(75 85 99 / 1);
 }
 
 .bib-progreso {
@@ -758,14 +626,12 @@ video {
   height: 0.375rem;
   overflow: hidden;
   border-radius: 0.25rem;
-  --tw-bg-opacity: 1;
-  background-color: rgb(229 231 235 / var(--tw-bg-opacity, 1));
+  background-color: rgb(229 231 235 / 1);
 }
 
 .bib-progreso-barra {
   height: 100%;
-  --tw-bg-opacity: 1;
-  background-color: rgb(215 21 14 / var(--tw-bg-opacity, 1));
+  background-color: rgb(215 21 14 / 1);
   transition-property: all;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
@@ -789,9 +655,8 @@ video {
 }
 
 .bib-resultados-lista > :not([hidden]) ~ :not([hidden]) {
-  --tw-space-y-reverse: 0;
-  margin-top: calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));
-  margin-bottom: calc(0.5rem * var(--tw-space-y-reverse));
+  margin-top: calc(0.5rem * calc(1 - 0));
+  margin-bottom: calc(0.5rem * 0);
 }
 
 .bib-doc {
@@ -800,10 +665,8 @@ video {
   gap: 0.75rem;
   border-radius: 0.5rem;
   border-width: 1px;
-  --tw-border-opacity: 1;
-  border-color: rgb(229 231 235 / var(--tw-border-opacity, 1));
-  --tw-bg-opacity: 1;
-  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+  border-color: rgb(229 231 235 / 1);
+  background-color: rgb(255 255 255 / 1);
   padding: 0.75rem;
 }
 
@@ -825,24 +688,20 @@ video {
   font-size: 0.875rem;
   line-height: 1.25rem;
   font-weight: 600;
-  --tw-text-opacity: 1;
-  color: rgb(17 24 39 / var(--tw-text-opacity, 1));
+  color: rgb(17 24 39 / 1);
 }
 
 .bib-doc-nombre:hover {
-  --tw-text-opacity: 1;
-  color: rgb(215 21 14 / var(--tw-text-opacity, 1));
+  color: rgb(215 21 14 / 1);
 }
 
 .bib-doc-meta {
   margin-top: 0.125rem;
   font-size: 11px;
-  --tw-text-opacity: 1;
-  color: rgb(75 85 99 / var(--tw-text-opacity, 1));
+  color: rgb(75 85 99 / 1);
 }
 .bib-alerta {
-  --tw-text-opacity: 1;
-  color: rgb(217 119 6 / var(--tw-text-opacity, 1));
+  color: rgb(217 119 6 / 1);
 }
 
 .bib-extracto {
@@ -850,17 +709,14 @@ video {
   font-size: 0.75rem;
   line-height: 1rem;
   line-height: 1.625;
-  --tw-text-opacity: 1;
-  color: rgb(55 65 81 / var(--tw-text-opacity, 1));
+  color: rgb(55 65 81 / 1);
 }
 
 .bib-vacio {
   border-radius: 0.5rem;
   border-width: 1px;
-  --tw-border-opacity: 1;
-  border-color: rgb(229 231 235 / var(--tw-border-opacity, 1));
-  --tw-bg-opacity: 1;
-  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+  border-color: rgb(229 231 235 / 1);
+  background-color: rgb(255 255 255 / 1);
   padding: 1rem;
   text-align: center;
 }
@@ -869,24 +725,20 @@ video {
   font-size: 0.875rem;
   line-height: 1.25rem;
   font-weight: 600;
-  --tw-text-opacity: 1;
-  color: rgb(75 85 99 / var(--tw-text-opacity, 1));
+  color: rgb(75 85 99 / 1);
 }
 
 .bib-vacio-nota {
   margin-top: 0.25rem;
   font-size: 11px;
-  --tw-text-opacity: 1;
-  color: rgb(156 163 175 / var(--tw-text-opacity, 1));
+  color: rgb(156 163 175 / 1);
 }
 
 .bib-resultado {
   border-radius: 0.5rem;
   border-width: 1px;
-  --tw-border-opacity: 1;
-  border-color: rgb(229 231 235 / var(--tw-border-opacity, 1));
-  --tw-bg-opacity: 1;
-  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+  border-color: rgb(229 231 235 / 1);
+  background-color: rgb(255 255 255 / 1);
   padding: 0.75rem;
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-backdrop-filter;
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
@@ -896,8 +748,7 @@ video {
 }
 
 .bib-resultado:hover {
-  --tw-border-opacity: 1;
-  border-color: rgb(215 21 14 / var(--tw-border-opacity, 1));
+  border-color: rgb(215 21 14 / 1);
 }
 
 .bib-resultado-enlace {
@@ -914,23 +765,20 @@ video {
 .bib-resultado-titulo {
   font-size: 0.875rem;
   line-height: 1.25rem;
-  --tw-text-opacity: 1;
-  color: rgb(17 24 39 / var(--tw-text-opacity, 1));
+  color: rgb(17 24 39 / 1);
 }
 
 .bib-resultado-pagina {
   white-space: nowrap;
   border-radius: 0.25rem;
-  --tw-bg-opacity: 1;
-  background-color: rgb(253 236 234 / var(--tw-bg-opacity, 1));
+  background-color: rgb(253 236 234 / 1);
   padding-left: 0.5rem;
   padding-right: 0.5rem;
   padding-top: 0.125rem;
   padding-bottom: 0.125rem;
   font-size: 10px;
   font-weight: 700;
-  --tw-text-opacity: 1;
-  color: rgb(215 21 14 / var(--tw-text-opacity, 1));
+  color: rgb(215 21 14 / 1);
 }
 
 
@@ -984,7 +832,7 @@ video {
 }
 
 .transform {
-  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+  transform: translate(0, 0) rotate(0) skewX(0) skewY(0) scaleX(1) scaleY(1);
 }
 
 .resize {
@@ -996,8 +844,7 @@ video {
 }
 
 .bg-hikred {
-  --tw-bg-opacity: 1;
-  background-color: rgb(215 21 14 / var(--tw-bg-opacity, 1));
+  background-color: rgb(215 21 14 / 1);
 }
 
 .py-2 {
@@ -1036,22 +883,15 @@ video {
 }
 
 .text-gray-500 {
-  --tw-text-opacity: 1;
-  color: rgb(107 114 128 / var(--tw-text-opacity, 1));
+  color: rgb(107 114 128 / 1);
 }
 
 .text-gray-600 {
-  --tw-text-opacity: 1;
-  color: rgb(75 85 99 / var(--tw-text-opacity, 1));
+  color: rgb(75 85 99 / 1);
 }
 
 .blur {
-  --tw-blur: blur(8px);
-  filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
-}
-
-.filter {
-  filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
+  filter: blur(8px);
 }
 
 .transition-colors {
@@ -1065,6 +905,5 @@ video {
 }
 
 .hover\:text-hikred:hover {
-  --tw-text-opacity: 1;
-  color: rgb(215 21 14 / var(--tw-text-opacity, 1));
+  color: rgb(215 21 14 / 1);
 }
