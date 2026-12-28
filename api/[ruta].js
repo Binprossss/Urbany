@@ -531,13 +531,17 @@ async function consultarMibici() {
   return resumirViajes(decodificar(await descargar(MIBICI + viajes, 40000)), estaciones);
 }
 // Calidad del aire: estimación de modelo (CAMS vía Open-Meteo), no estaciones de medición.
-const AIRE = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=20.6736&longitude=-103.344&hourly=pm2_5,pm10,ozone,nitrogen_dioxide&past_days=7&forecast_days=1&timezone=America%2FMexico_City';
+const AIRE = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=20.6736&longitude=-103.344&hourly=pm2_5,pm10,ozone,nitrogen_dioxide&past_days=6&forecast_days=1&timezone=America%2FMexico_City';
+// Fecha y hora de Guadalajara, como 'aaaa-mm-dd hh:mm'.
+const ahoraLocal = () => new Date().toLocaleString('sv-SE', { timeZone: 'America/Mexico_City' });
 function resumirAire(datos) {
   const h = datos.hourly, claves = ['pm2_5', 'pm10', 'ozone', 'nitrogen_dioxide'];
-  // El último día devuelto es hoy, todavía incompleto: se excluye.
-  const dias = [...new Set(h.time.map(t => t.slice(0, 10)))].slice(0, -1).slice(-7);
+  // Hoy y los 6 días anteriores. Las horas que aún no llegan son pronóstico y no se cuentan.
+  const limite = ahoraLocal().slice(0, 13).replace(' ', 'T');
+  const pasadas = h.time.map(t => t.slice(0, 13) <= limite);
+  const dias = [...new Set(h.time.filter((t, i) => pasadas[i]).map(t => t.slice(0, 10)))].slice(-7);
   const media = (clave, filtro) => {
-    const v = h[clave].filter((x, i) => x !== null && filtro(h.time[i].slice(0, 10)));
+    const v = h[clave].filter((x, i) => x !== null && pasadas[i] && filtro(h.time[i].slice(0, 10)));
     return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10 : null;
   };
   if (!dias.length) return { disponible: false };
@@ -556,7 +560,7 @@ rutas['ub-estadisticas'] = async (req, res) => {
     aire: descargar(AIRE).then(b => resumirAire(JSON.parse(decodificar(b))))
   };
   const resultados = await Promise.allSettled(Object.values(fuentes));
-  const salida = { actualizado: new Date().toISOString() };
+  const salida = { actualizado: new Date().toISOString(), hoy: ahoraLocal().slice(0, 10) };
   Object.keys(fuentes).forEach((nombre, i) => {
     const r = resultados[i];
     if (r.status === 'fulfilled') salida[nombre] = r.value;
@@ -565,7 +569,7 @@ rutas['ub-estadisticas'] = async (req, res) => {
   // Solo se guarda una respuesta completa, para reintentar pronto si una fuente falló.
   if (Object.keys(fuentes).every(n => salida[n].disponible)) {
     cacheEstadisticas = salida;
-    cacheEstadisticasHasta = Date.now() + 6 * 60 * 60 * 1000;
+    cacheEstadisticasHasta = Date.now() + 60 * 60 * 1000;
   }
   return json(res, 200, salida);
 };

@@ -10,66 +10,73 @@
   const porNombre = (a, b) => a.nombre.localeCompare(b.nombre, 'es', { numeric: true });
   const aFecha = (iso) => new Date(iso + 'T12:00:00');
   const dia = (iso) => aFecha(iso).toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' });
-  const largo = (iso) => aFecha(iso).toLocaleDateString('es-MX', { dateStyle: 'long' });
-  const periodo = (d) => d?.disponible ? `Semana del ${largo(d.desde)} al ${largo(d.hasta)}` : 'Fuente temporalmente no disponible';
-  const contraAnterior = (actual, antes) => antes ? `${actual >= antes ? '+' : ''}${((actual - antes) / antes * 100).toFixed(1)} % frente a la semana anterior (${fmt(antes)})` : 'Sin semana anterior en el archivo';
+  const corto = (iso) => aFecha(iso).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
+  const periodo = (d) => d?.disponible ? `${corto(d.desde)} al ${corto(d.hasta)}` : 'Fuente no disponible';
+  const mayor = (filas) => [...(filas || [])].filter(x => !/^(desconocido|sin datos)$/i.test(x.nombre)).sort(porTotal)[0];
+  const contraAnterior = (actual, antes) => antes ? `${actual >= antes ? '+' : ''}${((actual - antes) / antes * 100).toFixed(1)} % vs. semana anterior` : '';
 
-  function barras(filas, conMuertes) {
-    const max = Math.max(...filas.map(x => x.total || 0), 1);
-    return filas.map(x => `<div class="bar-row"><span class="text-gray-300">${escapar(x.nombre)}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.max(x.total ? 1 : 0, (x.total || 0) / max * 100).toFixed(2)}%"></div></div><strong class="text-right font-mono">${fmt(x.total)}</strong></div>${conMuertes ? `<p class="text-xs text-gray-400 text-right">${fmt(x.fallecidos)} fallecidas</p>` : ''}`).join('');
-  }
-  const flecha = '<svg class="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-  // Cada desglose empieza cerrado; el orden de la lista es el de importancia.
-  function desgloses(id, data, lista) {
-    $(id).innerHTML = lista.map(([clave, titulo, orden, conMuertes]) => {
-      const filas = [...(data?.[clave] || [])].sort(orden);
-      if (!filas.length) return '';
-      return `<details class="panel desglose text-white rounded-xl min-w-0"><summary class="flex items-center justify-between gap-3 p-5 cursor-pointer"><h3 class="font-bold">${titulo}</h3>${flecha}</summary><div class="space-y-3 px-5 pb-5">${barras(filas, conMuertes)}</div></details>`;
-    }).join('');
-  }
-  function serie(id, data) {
-    $(id).innerHTML = data?.disponible
-      ? barras(data.porFecha.map(x => ({ nombre: dia(x.fecha), total: x.total })))
-      : '<p class="text-sm text-gray-400">No fue posible consultar la fuente. No se muestran cifras de sustitución.</p>';
+  // Primera gráfica: un renglón por día, de hoy hacia atrás, con las tres fuentes.
+  function renderDiario(data) {
+    const hoy = data?.hoy;
+    if (!hoy) { $('diario').innerHTML = '<p class="text-sm text-gray-400">No fue posible consultar las fuentes.</p>'; return; }
+    const dias = Array.from({ length: 7 }, (_, i) => new Date(Date.parse(hoy) - i * 864e5).toISOString().slice(0, 10));
+    const columnas = [['Siniestros', data.siniestros], ['Viajes MiBici', data.mibici], ['PM2.5 µg/m³', data.aire]].map(([titulo, fuente]) => {
+      const valores = dias.map(d => (fuente?.porFecha || []).find(x => x.fecha === d)?.total ?? null);
+      return { titulo, fuente, valores, max: Math.max(...valores.map(v => v || 0), 1) };
+    });
+    const celda = (c, i) => {
+      const v = c.valores[i];
+      if (v === null) return `<td class="text-gray-500">${c.fuente?.disponible ? 'Sin publicar' : 'No disponible'}</td>`;
+      return `<td><strong class="font-mono">${fmt(v)}</strong><div class="bar-track mt-1"><div class="bar-fill" style="width:${(v / c.max * 100).toFixed(2)}%"></div></div></td>`;
+    };
+    $('diario').innerHTML = `<table class="tabla"><thead><tr><th>Día</th>${columnas.map(c => `<th>${c.titulo}</th>`).join('')}</tr></thead><tbody>${dias.map((d, i) => `<tr><th scope="row">${i ? dia(d) : 'Hoy, ' + dia(d)}</th>${columnas.map(c => celda(c, i)).join('')}</tr>`).join('')}</tbody></table>`;
   }
 
-  function renderSiniestros(d) {
-    const ok = !!d?.disponible;
-    setText('siniestros-periodo', periodo(d));
-    setText('iieg-total', ok ? fmt(d.siniestros) : unavailable);
-    setText('iieg-cambio', ok ? contraAnterior(d.siniestros, d.semanaAnterior) : '');
-    setText('iieg-lesionados', ok ? fmt(d.lesionados) : unavailable);
-    setText('iieg-fallecidos', ok ? fmt(d.fallecidos) : unavailable);
-    serie('iieg-chart', d);
-    desgloses('iieg-desgloses', ok ? d : null, [
-      ['porUsuario', 'Personas involucradas por tipo de usuario', porTotal, true],
-      ['porMunicipio', 'Siniestros por municipio', porTotal],
-      ['porTipo', 'Siniestros por tipo', porTotal],
-      ['porHora', 'Siniestros por horario', porNombre],
-      ['porEdad', 'Personas involucradas por edad', porNombre, true],
-      ['porSexo', 'Personas involucradas por sexo', porTotal, true]
-    ]);
-    return ok;
+  // Lo principal de cada fuente, en pocas líneas y con la fecha de sus datos.
+  function renderResumen(data) {
+    const s = data?.siniestros, m = data?.mibici, a = data?.aire;
+    const tarjeta = (titulo, d, cifra, lineas) => `<article class="metric"><p class="metric-label">${titulo}</p><p class="metric-value mt-2">${d?.disponible ? cifra : unavailable}</p><p class="text-xs font-bold text-gray-700 mt-1">${periodo(d)}</p>${d?.disponible ? `<ul class="text-xs text-gray-600 mt-2 space-y-1">${lineas.filter(Boolean).map(l => `<li>${escapar(l)}</li>`).join('')}</ul>` : ''}</article>`;
+    const linea = (etiqueta, filas) => { const x = mayor(filas); return x ? `${etiqueta}: ${x.nombre} (${fmt(x.total)})` : ''; };
+    $('resumen').innerHTML = [
+      tarjeta('Siniestros viales', s, fmt(s?.siniestros), s?.disponible ? [`${fmt(s.lesionados)} personas lesionadas y ${fmt(s.fallecidos)} fallecidas`, contraAnterior(s.siniestros, s.semanaAnterior), linea('Municipio', s.porMunicipio), linea('Tipo', s.porTipo), linea('Usuario', s.porUsuario), linea('Horario', s.porHora), linea('Edad', s.porEdad), linea('Sexo', s.porSexo)] : []),
+      tarjeta('Viajes en MiBici', m, fmt(m?.viajes), m?.disponible ? [contraAnterior(m.viajes, m.semanaAnterior), linea('Estación', m.estaciones), linea('Hora', m.porHora)] : []),
+      tarjeta('Aire: PM2.5 promedio', a, a?.disponible ? `${fmt(a.promedio.pm2_5)} µg/m³` : '', a?.disponible ? [`PM10: ${fmt(a.promedio.pm10)} µg/m³`, `Ozono: ${fmt(a.promedio.ozone)} µg/m³`, `NO₂: ${fmt(a.promedio.nitrogen_dioxide)} µg/m³`, 'Estimación de modelo, no de estaciones'] : [])
+    ].join('');
   }
-  function renderMibici(d) {
-    const ok = !!d?.disponible;
-    setText('mibici-periodo', periodo(d));
-    setText('mibici-viajes', ok ? fmt(d.viajes) : unavailable);
-    setText('mibici-cambio', ok ? contraAnterior(d.viajes, d.semanaAnterior) : '');
-    serie('mibici-chart', d);
-    desgloses('mibici-desgloses', ok ? d : null, [
-      ['estaciones', 'Estaciones de origen más usadas', porTotal],
-      ['porHora', 'Viajes por hora de inicio', porNombre]
-    ]);
-    return ok;
+
+  // Todas las tablas, detrás de una sola flecha.
+  function renderTablas(data) {
+    const tabla = (titulo, d, filas, orden, conMuertes) => {
+      const lista = [...(filas || [])].sort(orden);
+      if (!lista.length) return '';
+      return `<div class="min-w-0"><h3 class="font-bold">${titulo}</h3><p class="text-xs text-gray-400 mb-2">${periodo(d)}</p><table class="tabla"><thead><tr><th>Concepto</th><th>Total</th>${conMuertes ? '<th>Fallecidas</th>' : ''}</tr></thead><tbody>${lista.map(x => `<tr><th scope="row">${escapar(x.nombre)}</th><td class="font-mono">${fmt(x.total)}</td>${conMuertes ? `<td class="font-mono">${fmt(x.fallecidos)}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
+    };
+    const s = data?.siniestros, m = data?.mibici;
+    $('tablas').innerHTML = [
+      tabla('Personas por tipo de usuario', s, s?.porUsuario, porTotal, true),
+      tabla('Siniestros por municipio', s, s?.porMunicipio, porTotal),
+      tabla('Siniestros por tipo', s, s?.porTipo, porTotal),
+      tabla('Siniestros por horario', s, s?.porHora, porNombre),
+      tabla('Personas por edad', s, s?.porEdad, porNombre, true),
+      tabla('Personas por sexo', s, s?.porSexo, porTotal, true),
+      tabla('Estaciones MiBici más usadas', m, m?.estaciones, porTotal),
+      tabla('Viajes MiBici por hora', m, m?.porHora, porNombre)
+    ].join('');
   }
-  function renderAire(d) {
-    const ok = !!d?.disponible;
-    setText('aire-periodo', periodo(d));
-    for (const c of ['pm2_5', 'pm10', 'ozone', 'nitrogen_dioxide']) setText('aire-' + c, ok && d.promedio[c] !== null ? fmt(d.promedio[c]) : unavailable);
-    serie('aire-chart', d);
-    return ok;
+
+  function render(data) {
+    renderDiario(data);
+    renderResumen(data);
+    renderTablas(data);
+    return [data?.siniestros, data?.mibici, data?.aire].filter(d => d?.disponible).length;
   }
+
+  window.toggleMobileMenu = function () {
+    const menu = $('mobile-nav-menu'), button = $('mobile-nav-btn');
+    if (!menu) return;
+    const hidden = menu.classList.toggle('hidden');
+    if (button) button.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+  };
 
   async function cargarEstadisticas() {
     const btn = $('btn-refresh');
@@ -79,17 +86,14 @@
       const response = await fetch('/api/ub-estadisticas', { headers: { Accept: 'application/json' }, cache: 'no-store' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
-      const estados = [renderSiniestros(data.siniestros), renderMibici(data.mibici), renderAire(data.aire)];
-      const listas = estados.filter(Boolean).length;
+      const listas = render(data);
       const dot = document.querySelector('.status-dot');
       if (dot) dot.className = `status-dot ${listas ? 'ok' : 'bad'}`;
-      setText('api-status', listas === estados.length ? 'Fuentes conectadas' : `${listas} de ${estados.length} fuentes disponibles`);
+      setText('api-status', listas === 3 ? 'Fuentes conectadas' : `${listas} de 3 fuentes disponibles`);
       const stamp = data.actualizado ? new Date(data.actualizado) : new Date();
       setText('last-updated', stamp.toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }));
     } catch (error) {
-      renderSiniestros(null);
-      renderMibici(null);
-      renderAire(null);
+      render(null);
       const dot = document.querySelector('.status-dot');
       if (dot) dot.className = 'status-dot bad';
       setText('api-status', 'No se pudo conectar');
@@ -99,12 +103,6 @@
     }
   }
 
-  window.toggleMobileMenu = function () {
-    const menu = $('mobile-nav-menu'), button = $('mobile-nav-btn');
-    if (!menu) return;
-    const hidden = menu.classList.toggle('hidden');
-    if (button) button.setAttribute('aria-expanded', hidden ? 'false' : 'true');
-  };
   document.addEventListener('DOMContentLoaded', () => {
     $('btn-refresh')?.addEventListener('click', cargarEstadisticas);
     cargarEstadisticas();

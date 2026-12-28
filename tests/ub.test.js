@@ -788,13 +788,16 @@ test('la compilación puede leer la configuración de Tailwind de cada página q
 const test = require('node:test');
 const assert = require('node:assert');
 
-test('estadísticas: solo cuenta la última semana de cada fuente', async () => {
+test('estadísticas: última semana de cada fuente y aire hasta hoy', async () => {
   const api = require('../api/[ruta].js');
   const original = global.fetch;
   const iieg = 'consecutivo,Id,fecha,mun,dherido,dmuerto\n1,V,01/12/2025,Zapopan,1,0\n2,P,20/12/2025,Zapopan,1,0\n3,A,31/12/2025,Zapopan,1,0\n4,A,31/12/2025,Zapopan,0,1\n5,B,25/12/2025,Tonalá,1,0\n';
   const bici = 'Viaje_Id,Usuario_Id,Genero,Anio,Inicio_del_viaje,Fin_del_viaje,Origen_Id,Destino_Id\n1,1,M,1990,2026-10-01 08:00:00,x,5,6\n2,1,M,1990,2026-10-20 08:00:00,x,5,6\n3,1,M,1990,2026-10-31 09:00:00,x,5,6\n';
   const horas = [], pm = [];
-  for (let d = 19; d <= 27; d++) { horas.push(`2026-12-${d}T00:00`); pm.push(d); }
+  // Seis días atrás, hoy a las 00:00 y un día futuro que es pronóstico y no debe contarse.
+  const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Mexico_City' });
+  const relativo = (n) => new Date(Date.parse(hoy) + n * 864e5).toISOString().slice(0, 10);
+  for (let n = -6; n <= 1; n++) { horas.push(relativo(n) + 'T00:00'); pm.push(n > 0 ? 999 : 10); }
   global.fetch = async (u) => {
     const url = String(u);
     if (url.includes('iieg')) return new Response(iieg);
@@ -810,7 +813,7 @@ test('estadísticas: solo cuenta la última semana de cada fuente', async () => 
     const s = c.siniestros;
     assert.deepStrictEqual([s.desde, s.hasta, s.siniestros, s.personas, s.fallecidos, s.semanaAnterior], ['2025-12-25', '2025-12-31', 2, 3, 1, 1]);
     assert.deepStrictEqual([c.mibici.desde, c.mibici.viajes, c.mibici.semanaAnterior, c.mibici.estaciones[0].nombre], ['2026-10-25', 1, 1, 'Centro']);
-    assert.deepStrictEqual([c.aire.desde, c.aire.hasta, c.aire.promedio.pm2_5], ['2026-12-20', '2026-12-26', 23]);
+    assert.deepStrictEqual([c.hoy, c.aire.desde, c.aire.hasta, c.aire.promedio.pm2_5], [hoy, relativo(-6), hoy, 10]);
   } finally { global.fetch = original; }
 });
 }
