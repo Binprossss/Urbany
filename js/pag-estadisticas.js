@@ -52,7 +52,7 @@
     const s = data?.siniestros, m = data?.mibici;
     const t = data?.transporte;
     const millones = (n) => n === null ? '—' : fmt(n);
-    const transporte = t?.disponible ? `<div class="min-w-0 lg:col-span-2"><h3 class="font-bold">Camiones y trenes: millones de pasajeros</h3><p class="text-xs text-gray-400 mb-2">Dato mensual de INEGI, publicado el ${t.publicado}. No incluye las rutas de camión convencionales.</p><table class="tabla"><thead><tr><th>Sistema</th><th>${t.mes}</th><th>${t.mesAnterior}</th></tr></thead><tbody>${t.sistemas.map(x => `<tr><th scope="row">${escapar(x.nombre)}</th><td class="font-mono">${millones(x.total)}</td><td class="font-mono">${millones(x.anterior)}</td></tr>`).join('')}</tbody></table></div>` : '';
+    const transporte = t?.disponible ? `<div class="min-w-0"><h3 class="font-bold">Camiones y trenes: millones de pasajeros</h3><p class="text-xs text-gray-400 mb-2">Dato mensual de INEGI, publicado el ${t.publicado}. No incluye las rutas de camión convencionales.</p><table class="tabla"><thead><tr><th>Sistema</th><th>${t.mes}</th><th>${t.mesAnterior}</th></tr></thead><tbody>${t.sistemas.map(x => `<tr><th scope="row">${escapar(x.nombre)}</th><td class="font-mono">${millones(x.total)}</td><td class="font-mono">${millones(x.anterior)}</td></tr>`).join('')}</tbody></table></div>` : '';
     $('tablas').innerHTML = [
       transporte,
       tabla('Personas por tipo de usuario', s, s?.porUsuario, porTotal, true),

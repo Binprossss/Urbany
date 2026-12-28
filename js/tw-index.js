@@ -1,9 +1,7 @@
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['"Open Sans"', 'sans-serif'],
-          },
+          fontFamily: { sans: ['"Open Sans"', 'sans-serif'], mono: ['"Open Sans"', 'sans-serif'] },
           colors: {
             hikred: {
               DEFAULT: '#D7150E',
