@@ -26,3 +26,21 @@ test('cada fragmento citado trae solo el texto de su artículo', () => {
   const primero = corpus.chunks.find((c) => c.ref === 'Art. 248' && corpus.titulo(c.d) === 'Reglamento de Zonificación');
   assert.match(primero.t, /^Art[ií]culo 248\./);
 });
+
+const { responderChat } = require('../lib/ub-normativa');
+const dice = async (pregunta, ...patrones) => {
+  const r = (await responderChat(corpus, { pregunta })).respuesta_texto;
+  for (const p of patrones) assert.match(r, p, pregunta);
+};
+
+test('preguntas puntuales contestan con el artículo y el dato correctos', async () => {
+  await dice('¿qué dice el artículo 249 del reglamento de zonificación?', /^Texto del artículo 249/, /rampas especiales/);
+  await dice('¿qué es el dictamen de usos y destinos?', /Art\. 284/);
+  await dice('ancho minimo de una ciclovia', /2\.10 a 2\.40/, /Art\. 309/);
+  await dice('quiero poner una taquería de 120 m2, cuántos cajones necesito', /16 cajones/);
+  await dice('multa por estacionarse en la banqueta', /10 a 15 veces/, /Art\. 362/);
+  await dice('prioridad de peatones en la ley de movilidad', /preferencia de paso/, /Art\. 27/);
+  await dice('que dice el programa municipal 2026 sobre movilidad', /Programa Municipal de Desarrollo Urbano 2026/, /Pág\. \d+/);
+  await dice('¿puedo abrir un bar junto a una escuela?', /no encontré una distancia mínima/);
+  await dice('¿cuál es la pendiente máxima de una rampa?', /0\.90 m/);
+});
