@@ -63,27 +63,27 @@ function bloqueDiario(titulo, columna, fuente, hoy) {
     let celda = '—';
     if (dia.total !== null) {
       const ancho = (dia.total / maximo * 100).toFixed(2);
-      celda = '<strong class="font-mono">' + numero(dia.total) + '</strong>' +
-        '<div class="bar-track mt-1"><div class="bar-fill" style="width:' + ancho + '%"></div></div>';
+      celda = '<strong class="mono">' + numero(dia.total) + '</strong>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + ancho + '%"></div></div>';
     }
     filas += '<tr><th scope="row">' + nombre + '</th><td>' + celda + '</td></tr>';
   }
 
-  let tabla = '<p class="text-sm text-gray-400">No disponible</p>';
+  let tabla = '<p class="vacio">No disponible</p>';
   if (filas) {
     tabla = '<table class="tabla"><thead><tr><th>Día</th><th>' + columna + '</th></tr></thead><tbody>' + filas + '</tbody></table>';
   }
 
-  return '<div class="min-w-0"><h3 class="font-bold">' + titulo + '</h3>' +
-    '<p class="text-xs text-gray-400 mb-2">' + periodo(fuente) + '</p>' + tabla + '</div>';
+  return '<div class="columna"><h3>' + titulo + '</h3>' +
+    '<p class="nota">' + periodo(fuente) + '</p>' + tabla + '</div>';
 }
 
 function dibujarDiario(datos) {
   if (!datos) {
-    elemento('diario').innerHTML = '<p class="text-sm text-gray-400">No fue posible consultar las fuentes.</p>';
+    elemento('diario').innerHTML = '<p class="vacio">No fue posible consultar las fuentes.</p>';
     return;
   }
-  elemento('diario').innerHTML = '<div class="grid grid-cols-1 md:grid-cols-3 gap-6">' +
+  elemento('diario').innerHTML = '<div class="rejilla-diario">' +
     bloqueDiario('Siniestros viales', 'Total', datos.siniestros, datos.hoy) +
     bloqueDiario('Viajes en MiBici', 'Total', datos.mibici, datos.hoy) +
     bloqueDiario('Aire: PM2.5', 'µg/m³', datos.aire, datos.hoy) +
@@ -113,13 +113,13 @@ function tarjeta(titulo, cifra, fechas, lineas) {
   for (const linea of lineas) {
     if (linea) lista += '<li>' + escapar(linea) + '</li>';
   }
-  if (lista) lista = '<ul class="text-xs text-gray-600 mt-2 space-y-1">' + lista + '</ul>';
+  if (lista) lista = '<ul>' + lista + '</ul>';
 
   let subtitulo = '';
-  if (fechas) subtitulo = '<p class="text-xs font-bold text-gray-700 mt-1">' + fechas + '</p>';
+  if (fechas) subtitulo = '<p class="metric-fechas">' + fechas + '</p>';
 
   return '<article class="metric"><p class="metric-label">' + titulo + '</p>' +
-    '<p class="metric-value mt-2">' + cifra + '</p>' + subtitulo + lista + '</article>';
+    '<p class="metric-value">' + cifra + '</p>' + subtitulo + lista + '</article>';
 }
 
 function tarjetaTransporte(transporte) {
@@ -186,14 +186,14 @@ function tablaConteo(titulo, fuente, filas, orden, conFallecidas) {
   let renglones = '';
   for (const fila of filas.slice().sort(orden)) {
     renglones += '<tr><th scope="row">' + escapar(fila.nombre) + '</th>' +
-      '<td class="font-mono">' + numero(fila.total) + '</td>';
-    if (conFallecidas) renglones += '<td class="font-mono">' + numero(fila.fallecidos) + '</td>';
+      '<td class="mono">' + numero(fila.total) + '</td>';
+    if (conFallecidas) renglones += '<td class="mono">' + numero(fila.fallecidos) + '</td>';
     renglones += '</tr>';
   }
 
   const extra = conFallecidas ? '<th>Fallecidas</th>' : '';
-  return '<div class="min-w-0"><h3 class="font-bold">' + titulo + '</h3>' +
-    '<p class="text-xs text-gray-400 mb-2">' + periodo(fuente) + '</p>' +
+  return '<div class="columna"><h3>' + titulo + '</h3>' +
+    '<p class="nota">' + periodo(fuente) + '</p>' +
     '<table class="tabla"><thead><tr><th>Concepto</th><th>Total</th>' + extra + '</tr></thead>' +
     '<tbody>' + renglones + '</tbody></table></div>';
 }
@@ -204,12 +204,12 @@ function tablaTransporte(transporte) {
   let renglones = '';
   for (const sistema of transporte.sistemas) {
     renglones += '<tr><th scope="row">' + escapar(sistema.nombre) + '</th>' +
-      '<td class="font-mono">' + (sistema.total === null ? '—' : numero(sistema.total)) + '</td>' +
-      '<td class="font-mono">' + (sistema.anterior === null ? '—' : numero(sistema.anterior)) + '</td></tr>';
+      '<td class="mono">' + (sistema.total === null ? '—' : numero(sistema.total)) + '</td>' +
+      '<td class="mono">' + (sistema.anterior === null ? '—' : numero(sistema.anterior)) + '</td></tr>';
   }
 
-  return '<div class="min-w-0"><h3 class="font-bold">Camiones y trenes: millones de pasajeros</h3>' +
-    '<p class="text-xs text-gray-400 mb-2">Dato mensual de INEGI, publicado el ' + transporte.publicado +
+  return '<div class="columna"><h3>Camiones y trenes: millones de pasajeros</h3>' +
+    '<p class="nota">Dato mensual de INEGI, publicado el ' + transporte.publicado +
     '. No incluye las rutas de camión convencionales.</p>' +
     '<table class="tabla"><thead><tr><th>Sistema</th><th>' + transporte.mes + '</th><th>' + transporte.mesAnterior + '</th></tr></thead>' +
     '<tbody>' + renglones + '</tbody></table></div>';
@@ -248,7 +248,7 @@ function mostrarEstado(color, texto) {
 async function cargarEstadisticas() {
   const boton = elemento('btn-refresh');
   boton.disabled = true;
-  boton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Consultando';
+  boton.innerHTML = '<i class="fas fa-spinner fa-spin"></i>Consultando';
   escribir('api-status', 'Consultando fuentes oficiales…');
 
   try {
@@ -272,7 +272,7 @@ async function cargarEstadisticas() {
   }
 
   boton.disabled = false;
-  boton.innerHTML = '<i class="fas fa-rotate-right mr-2"></i>Actualizar';
+  boton.innerHTML = '<i class="fas fa-rotate-right"></i>Actualizar';
 }
 
 // El botón del menú en celular lo llama por su nombre (data-click en el HTML).

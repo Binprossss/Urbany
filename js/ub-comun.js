@@ -453,7 +453,7 @@
   /* 2. Mega-menú bajo el nav */
   function megamenu(nav) {
     if (document.getElementById('hik-mega')) return;
-    var desktop = nav.querySelector('.md\\:flex');
+    var desktop = nav.querySelector('.md\\:flex, .menu-escritorio');
     if (!desktop) return;
     nav.classList.add('hik-nav');
     var cards = MODS.map(function (m) {

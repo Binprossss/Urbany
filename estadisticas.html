@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" class="scroll-smooth">
+<html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,219 +14,227 @@
   <link rel="icon" type="image/png" href="img/apple-touch-icon.png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
       <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="js/tw-estadisticas.js"></script>
   <link rel="stylesheet" href="css/ub.css">
   <script src="js/ub-boot.js"></script>
   <style>
-    /* Letra de la página */
+    /* ===== Base: quita los márgenes y adornos que pone el navegador ===== */
+    *, *::before, *::after { box-sizing: border-box; border: 0 solid #e5e7eb; }
+    html { line-height: 1.5; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; font-family: var(--hik-font); -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; line-height: inherit; }
+    h1, h2, h3, p, ul { margin: 0; padding: 0; }
+    h1, h2, h3 { font-size: inherit; font-weight: inherit; }
+    ul { list-style: none; }
+    a { color: inherit; text-decoration: inherit; }
+    b, strong { font-weight: bolder; }
+    table { text-indent: 0; border-color: inherit; border-collapse: collapse; }
+    button { font-family: inherit; font-size: 100%; font-weight: inherit; line-height: inherit; letter-spacing: inherit; color: inherit; margin: 0; padding: 0; background: transparent; text-transform: none; cursor: pointer; }
+    button:disabled { cursor: default; }
+    summary { display: list-item; }
+    img, svg { display: block; vertical-align: middle; }
+    [hidden] { display: none; }
+
+    /* ===== Página ===== */
     body {
       font-family: var(--hik-font);
+      background: #f3f4f6;
+      color: #1f2937;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
+    .ancho { max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+    .principal { flex-grow: 1; padding: 32px 0; }
+    .principal .ancho > * + * { margin-top: 28px; }
+    .mono { font-family: var(--hik-mono) !important; }
+    .nota { font-size: 12px; line-height: 16px; color: #9ca3af; }
 
-    /* Cajas oscuras */
-    .panel {
-      background: linear-gradient(180deg,#1e2430 0%,#0d131f 100%);
-      border: 1px solid #303b4c;
-    }
+    /* ===== Menú ===== */
+    .barra { background: #fff; border-bottom: 1px solid #e5e7eb; box-shadow: 0 1px 2px rgba(0,0,0,.05); position: sticky; top: 0; z-index: 50; }
+    .barra-fila { display: flex; justify-content: space-between; align-items: center; height: 80px; }
+    .logo { font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -.05em; }
+    .logo .negro { color: #000; }
+    .rojo { color: #D7150E; }
+    .menu-escritorio { display: none; align-items: center; font-size: 14px; line-height: 20px; font-weight: 600; }
+    .menu-escritorio > * + * { margin-left: 24px; }
+    .menu-escritorio > a, .menu-escritorio .hik-dd > button { padding: 8px 0; color: #4b5563; font-size: 14px; line-height: 20px; font-weight: 600; }
+    .menu-escritorio > a:hover, .menu-escritorio .hik-dd > button:hover { color: #D7150E; }
+    .menu-escritorio .hik-dd > button { transition: color .15s; }
+    .menu-escritorio > a.actual { color: #D7150E; border-bottom: 2px solid #D7150E; }
+    .barra-botones { display: flex; align-items: center; gap: 12px; }
+    .icono { font-size: 18px; line-height: 28px; }
+    .boton-admin { color: #4b5563; }
+    .boton-admin:hover { color: #D7150E; }
+    .boton-menu { color: #374151; }
+    .boton-menu .icono { font-size: 20px; }
+    .menu-celular { border-top: 1px solid #e5e7eb; background: #fff; }
+    .menu-celular.hidden { display: none; }
+    .menu-celular div { padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; }
+    .menu-celular a { padding: 8px 0; font-size: 14px; line-height: 20px; font-weight: 600; }
+    .menu-celular a.actual { font-weight: 700; color: #D7150E; }
 
-    /* Tarjetas del resumen */
-    .metric {
-      background: #fff;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 20px;
-      min-width: 0;
-    }
-    .metric-label {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      color: #64748b;
-    }
-    .metric-value {
-      font-family: var(--hik-mono);
-      font-size: clamp(1.35rem,3vw,2rem);
-      font-weight: 700;
-      letter-spacing: -.05em;
-      color: #111827;
-      overflow-wrap: anywhere;
-    }
+    /* ===== Encabezado ===== */
+    .encabezado { background: #1a1a1a; color: #fff; padding: 28px; border-radius: 12px; border-top: 4px solid #D7150E; box-shadow: 0 20px 25px -5px rgba(0,0,0,.1), 0 8px 10px -6px rgba(0,0,0,.1); }
+    .encabezado-fila { display: flex; flex-direction: column; gap: 20px; }
+    .sobretitulo { font-size: 12px; line-height: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: .2em; color: #fca5a5; margin-bottom: 8px; }
+    .encabezado h1 { font-size: 24px; line-height: 32px; font-weight: 800; letter-spacing: -.025em; }
+    .descripcion { font-size: 14px; color: #d1d5db; margin-top: 12px; max-width: 672px; line-height: 1.625; }
+    .estado { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .estado-texto { font-size: 12px; line-height: 16px; color: #d1d5db; display: flex; align-items: center; gap: 8px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: #9ca3af; }
+    .status-dot.ok { background: #34d399; }
+    .status-dot.bad { background: #f87171; }
+    .boton-actualizar { background: #D7150E; color: #fff; font-size: 12px; line-height: 16px; font-weight: 700; padding: 12px 16px; border-radius: 100px; transition: background-color .15s; }
+    .boton-actualizar:hover { background: #B01009; }
+    .boton-actualizar i { margin-right: 8px; }
 
-    /* Enlaces a las fuentes */
-    .source-link {
-      color: #93c5fd;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
+    /* ===== Cajas oscuras y tarjetas ===== */
+    .panel { background: linear-gradient(180deg, #1e2430 0%, #0d131f 100%); border: 1px solid #303b4c; border-radius: 12px; color: #fff; }
+    .caja-diario { padding: 20px; }
+    .caja-diario h2 { font-size: 20px; line-height: 28px; font-weight: 800; }
+    .caja-diario > .nota { margin: 4px 0 16px; }
+    .resumen > * + * { margin-top: 12px; }
+    .resumen h2 { font-size: 20px; line-height: 28px; font-weight: 800; color: #111827; }
+    .rejilla-resumen, .rejilla-tablas, .rejilla-diario { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .rejilla-resumen { gap: 16px; }
+    .rejilla-diario { gap: 24px; }
+    .rejilla-tablas { gap: 24px; padding: 0 20px 20px; }
+    .columna { min-width: 0; }
+    .columna h3 { font-weight: 700; }
+    .columna > .nota { margin-bottom: 8px; }
+    .vacio { font-size: 14px; line-height: 20px; color: #9ca3af; }
+    .metric { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; min-width: 0; }
+    .metric-label { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #64748b; }
+    .metric-value { font-family: var(--hik-mono); font-size: clamp(1.35rem, 3vw, 2rem); font-weight: 700; letter-spacing: -.05em; color: #111827; overflow-wrap: anywhere; margin-top: 8px; }
+    .metric-fechas { font-size: 12px; line-height: 16px; font-weight: 700; color: #374151; margin-top: 4px; }
+    .metric ul { font-size: 12px; line-height: 16px; color: #4b5563; margin-top: 8px; }
+    .metric li + li { margin-top: 4px; }
 
-    /* Barras de las gráficas */
-    .bar-row {
-      display: grid;
-      grid-template-columns: minmax(95px,1fr) minmax(90px,3fr) 64px;
-      gap: 12px;
-      align-items: center;
-      font-size: 12px;
-    }
-    .bar-track {
-      height: 9px;
-      border-radius: 99px;
-      background: #273244;
-      overflow: hidden;
-    }
-    .bar-fill {
-      height: 100%;
-      border-radius: 99px;
-      background: #d7150e;
-    }
+    /* ===== Barras de las gráficas ===== */
+    .bar-track { height: 9px; border-radius: 99px; background: #273244; overflow: hidden; margin-top: 4px; }
+    .bar-fill { height: 100%; border-radius: 99px; background: #d7150e; }
 
-    /* Punto verde o rojo de conexión */
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      display: inline-block;
-      background: #9ca3af;
-    }
-    .status-dot.ok {
-      background: #34d399;
-    }
-    .status-dot.bad {
-      background: #f87171;
-    }
+    /* ===== Flecha para abrir las tablas ===== */
+    .desglose summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px; cursor: pointer; }
+    .desglose summary::-webkit-details-marker { display: none; }
+    .desglose summary h2 { font-weight: 700; }
+    .desglose summary svg { flex-shrink: 0; transition: transform .2s; }
+    .desglose[open] summary svg { transform: rotate(180deg); }
+    .desglose > .nota { padding: 0 20px 20px; }
 
-    /* Flecha para abrir las tablas */
-    .desglose summary {
-      list-style: none;
-    }
-    .desglose summary::-webkit-details-marker {
-      display: none;
-    }
-    .desglose summary svg {
-      transition: transform .2s;
-    }
-    .desglose[open] summary svg {
-      transform: rotate(180deg);
-    }
+    /* ===== Tablas ===== */
+    .tabla { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .tabla th, .tabla td { padding: 7px 8px 7px 0; border-bottom: 1px solid #303b4c; text-align: left; vertical-align: top; font-weight: 400; overflow-wrap: anywhere; }
+    .tabla th { background: transparent !important; color: inherit !important; }
+    .tabla thead th { font-weight: 700; overflow-wrap: normal; color: #93c5fd !important; }
+    .tabla td { overflow-wrap: normal; }
+    .tabla td, .tabla td strong { color: #fcd34d; }
 
-    /* Tablas */
-    .tabla {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-    .tabla th,.tabla td {
-      padding: 7px 8px 7px 0;
-      border-bottom: 1px solid #303b4c;
-      text-align: left;
-      vertical-align: top;
-      font-weight: 400;
-      overflow-wrap: anywhere;
-    }
-    .tabla thead th {
-      font-weight: 700;
-      overflow-wrap: normal;
-    }
-    .tabla th {
-      background: transparent!important;
-      color: inherit!important;
-    }
-    .tabla thead th:not(:first-child),.tabla td {
-      overflow-wrap: normal;
-    }
-    .tabla thead th {
-      color: #93c5fd!important;
-    }
-    .tabla td,.tabla td strong {
-      color: #fcd34d;
-    }
-    .tabla td.text-gray-500 {
-      color: #cbd5e1;
-      font-style: italic;
-    }
+    /* ===== Fuentes, botón de regreso y pie ===== */
+    .fuentes { font-size: 12px; line-height: 16px; color: #4b5563; }
+    .fuentes a { color: #4b5563; text-decoration: underline; }
+    .regresar { text-align: center; padding-top: 4px; }
+    .regresar a { display: inline-flex; align-items: center; gap: 8px; background: #000; color: #fff; font-weight: 700; font-size: 12px; line-height: 16px; text-transform: uppercase; padding: 14px 24px; border-radius: 4px; box-shadow: 0 10px 15px -3px rgba(0,0,0,.1), 0 4px 6px -4px rgba(0,0,0,.1); transition: background-color .15s; }
+    .regresar a:hover { background: #1f2937; }
+    .pie { background: #1a1a1a; color: #9ca3af; padding: 32px 0; border-top: 4px solid #D7150E; margin-top: auto; font-size: 12px; line-height: 16px; text-align: center; }
+    .pie .mono { font-size: 11px; margin-top: 8px; }
 
-    /* Sin animaciones si el usuario lo pide */
+    /* ===== Pantallas más grandes ===== */
+    @media (min-width: 640px) {
+      .ancho { padding: 0 24px; }
+      .encabezado { padding: 36px; }
+      .encabezado h1 { font-size: 30px; line-height: 36px; }
+      .caja-diario { padding: 24px; }
+      .rejilla-resumen, .rejilla-tablas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 768px) {
+      .menu-escritorio { display: flex; }
+      .boton-menu, .menu-celular { display: none; }
+      .rejilla-diario { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .ancho { padding: 0 32px; }
+      .encabezado-fila { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+      .rejilla-resumen, .rejilla-tablas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
     @media (prefers-reduced-motion: reduce) {
-      * {
-        transition: none !important;
-        animation: none !important;
-      }
+      * { transition: none !important; animation: none !important; }
     }
   </style>
 </head>
-<body class="bg-gray-100 text-gray-800 antialiased min-h-screen flex flex-col">
-  <nav class="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-50" aria-label="Principal">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex justify-between items-center h-20">
-        <div class="text-3xl font-bold tracking-tighter"><a href="index.html" aria-label="UrbanBuild, inicio"><span class="text-black">Urban</span><span class="text-hikred">Build</span></a></div>
-        <div class="hidden md:flex space-x-6 items-center text-sm font-semibold">
-          <a href="index.html" class="text-gray-600 hover:text-hikred py-2">Inicio</a>
-          <a href="estadisticas.html" aria-current="page" class="text-hikred py-2 border-b-2 border-hikred">Estadísticas</a>
-          <a href="normatividad.html" class="text-gray-600 hover:text-hikred py-2">Normativa</a>
-          <a href="recomendaciones.html" class="text-gray-600 hover:text-hikred py-2">Recomendaciones</a>
-          <a href="toma-de-decisiones.html" class="text-gray-600 hover:text-hikred py-2">Toma de Decisiones</a>
+<body>
+  <nav class="barra" aria-label="Principal">
+    <div class="ancho">
+      <div class="barra-fila">
+        <div class="logo"><a href="index.html" aria-label="UrbanBuild, inicio"><span class="negro">Urban</span><span class="rojo">Build</span></a></div>
+        <div class="menu-escritorio">
+          <a href="index.html">Inicio</a>
+          <a href="estadisticas.html" aria-current="page" class="actual">Estadísticas</a>
+          <a href="normatividad.html">Normativa</a>
+          <a href="recomendaciones.html">Recomendaciones</a>
+          <a href="toma-de-decisiones.html">Toma de Decisiones</a>
         </div>
-        <div class="flex items-center gap-3">
-          <a href="login.html" class="text-gray-600 hover:text-hikred" aria-label="Administración"><i class="fas fa-user-shield text-lg"></i></a>
-          <button id="mobile-nav-btn" data-click="toggleMobileMenu" class="md:hidden text-gray-700" aria-label="Abrir menú" aria-controls="mobile-nav-menu" aria-expanded="false"><i class="fas fa-bars text-xl"></i></button>
+        <div class="barra-botones">
+          <a href="login.html" class="boton-admin" aria-label="Administración"><i class="fas fa-user-shield icono"></i></a>
+          <button id="mobile-nav-btn" data-click="toggleMobileMenu" class="boton-menu" aria-label="Abrir menú" aria-controls="mobile-nav-menu" aria-expanded="false"><i class="fas fa-bars icono"></i></button>
         </div>
       </div>
     </div>
-    <div id="mobile-nav-menu" class="hidden md:hidden border-t border-gray-200 bg-white">
-      <div class="px-4 py-3 flex flex-col space-y-1">
-        <a href="index.html" class="py-2 text-sm font-semibold">Inicio</a>
-        <a href="estadisticas.html" class="py-2 text-sm font-bold text-hikred">Estadísticas</a>
-        <a href="normatividad.html" class="py-2 text-sm font-semibold">Normativa</a>
-        <a href="recomendaciones.html" class="py-2 text-sm font-semibold">Recomendaciones</a>
-        <a href="toma-de-decisiones.html" class="py-2 text-sm font-semibold">Toma de Decisiones</a>
+    <div id="mobile-nav-menu" class="menu-celular hidden">
+      <div>
+        <a href="index.html">Inicio</a>
+        <a href="estadisticas.html" class="actual">Estadísticas</a>
+        <a href="normatividad.html">Normativa</a>
+        <a href="recomendaciones.html">Recomendaciones</a>
+        <a href="toma-de-decisiones.html">Toma de Decisiones</a>
       </div>
     </div>
   </nav>
 
-  <main id="main-content" class="grow py-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
-      <header class="bg-hikgray-900 text-white p-7 sm:p-9 rounded-xl shadow-xl border-t-4 border-hikred">
-        <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
+  <main id="main-content" class="principal">
+    <div class="ancho">
+      <header class="encabezado">
+        <div class="encabezado-fila">
           <div>
-            <p class="text-xs font-bold uppercase tracking-[.2em] text-red-300 mb-2">UrbanBuild · Observatorio urbano</p>
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Estadísticas de movilidad</h1>
-            <p class="text-sm text-gray-300 mt-3 max-w-2xl leading-relaxed">Indicadores publicados por instituciones y sistemas oficiales del Área Metropolitana de Guadalajara. Cada fuente publica a su ritmo: se muestran sus últimos siete días disponibles, con la fecha de cada dato.</p>
+            <p class="sobretitulo">UrbanBuild · Observatorio urbano</p>
+            <h1>Estadísticas de movilidad</h1>
+            <p class="descripcion">Indicadores publicados por instituciones y sistemas oficiales del Área Metropolitana de Guadalajara. Cada fuente publica a su ritmo: se muestran sus últimos siete días disponibles, con la fecha de cada dato.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-3">
-            <span class="text-xs text-gray-300 flex items-center gap-2"><span class="status-dot"></span><span id="api-status">Conectando con fuentes…</span></span>
-            <button id="btn-refresh" class="bg-hikred hover:bg-hikred-hover text-white text-xs font-bold px-4 py-3 rounded-lg transition"><i class="fas fa-rotate-right mr-2"></i>Actualizar</button>
+          <div class="estado">
+            <span class="estado-texto"><span class="status-dot"></span><span id="api-status">Conectando con fuentes…</span></span>
+            <button id="btn-refresh" class="boton-actualizar"><i class="fas fa-rotate-right"></i>Actualizar</button>
           </div>
         </div>
       </header>
 
-      <section aria-labelledby="diario-title" class="panel text-white rounded-xl p-5 sm:p-6">
-        <h2 id="diario-title" class="text-xl font-extrabold">Últimos 7 días publicados</h2>
-        <p class="text-xs text-gray-400 mt-1 mb-4">Las fechas cambian según la fuente; no son necesariamente de esta semana.</p>
-        <div id="diario"><p class="text-sm text-gray-400">Consultando fuentes…</p></div>
+      <section aria-labelledby="diario-title" class="panel caja-diario">
+        <h2 id="diario-title">Últimos 7 días publicados</h2>
+        <p class="nota">Las fechas cambian según la fuente; no son necesariamente de esta semana.</p>
+        <div id="diario"><p class="vacio">Consultando fuentes…</p></div>
       </section>
 
-      <section aria-labelledby="resumen-title" class="space-y-3">
-        <h2 id="resumen-title" class="text-xl font-extrabold text-gray-900">Resumen del último dato publicado</h2>
-        <div id="resumen" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      <section aria-labelledby="resumen-title" class="resumen">
+        <h2 id="resumen-title">Resumen del último dato publicado</h2>
+        <div id="resumen" class="rejilla-resumen"></div>
       </section>
 
-      <details class="panel desglose text-white rounded-xl">
-        <summary class="flex items-center justify-between gap-3 p-5 cursor-pointer"><h2 class="font-bold">Ver todas las tablas</h2><svg class="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
-        <div id="tablas" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-5 pb-5"></div>
-        <p class="px-5 pb-5 text-xs text-gray-400">Sin datos: vehicular, peatonal, rutas y frecuencias de camión, ruido, emisiones y detalle por colonia.</p>
+      <details class="panel desglose">
+        <summary><h2>Ver todas las tablas</h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div id="tablas" class="rejilla-tablas"></div>
+        <p class="nota">Sin datos: vehicular, peatonal, rutas y frecuencias de camión, ruido, emisiones y detalle por colonia.</p>
       </details>
 
-      <p class="text-xs text-gray-600">Fuentes: <a class="underline" href="https://iieg.jalisco.gob.mx/datos-abiertos/es/dataset/sinestralimap-2015-2025" target="_blank" rel="noopener">IIEG Jalisco (CC BY 4.0)</a>, <a class="underline" href="https://mibici.net/es/datos-abiertos/" target="_blank" rel="noopener">MiBici</a>, <a class="underline" href="https://www.inegi.org.mx/programas/transporteurbano/" target="_blank" rel="noopener">INEGI (ETUP)</a> y <a class="underline" href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener">CAMS ENSEMBLE / Copernicus vía Open-Meteo</a>.</p>
-      <p class="text-xs text-gray-600">Última consulta de fuentes: <strong id="last-updated">—</strong></p>
+      <p class="fuentes">Fuentes: <a class="fuente" href="https://iieg.jalisco.gob.mx/datos-abiertos/es/dataset/sinestralimap-2015-2025" target="_blank" rel="noopener">IIEG Jalisco (CC BY 4.0)</a>, <a class="fuente" href="https://mibici.net/es/datos-abiertos/" target="_blank" rel="noopener">MiBici</a>, <a class="fuente" href="https://www.inegi.org.mx/programas/transporteurbano/" target="_blank" rel="noopener">INEGI (ETUP)</a> y <a class="fuente" href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener">CAMS ENSEMBLE / Copernicus vía Open-Meteo</a>.</p>
+      <p class="fuentes">Última consulta de fuentes: <strong id="last-updated">—</strong></p>
 
-      <div class="text-center pt-1"><a href="index.html" class="inline-flex items-center gap-2 bg-black hover:bg-gray-800 text-white font-bold text-xs uppercase px-6 py-3.5 rounded shadow-lg transition"><i class="fas fa-arrow-left text-hikred"></i> Regresar a la página principal</a></div>
+      <div class="regresar"><a href="index.html"><i class="fas fa-arrow-left rojo"></i> Regresar a la página principal</a></div>
     </div>
   </main>
 
-  <footer class="bg-hikgray-900 text-gray-400 py-8 border-t-4 border-hikred mt-auto text-xs text-center">
+  <footer class="pie">
     <p>&copy; 2026 UrbanBuild · Plataforma de Inteligencia Urbana y Movilidad</p>
-    <p class="font-mono text-[11px] mt-2">Indicadores con atribución a sus fuentes originales.</p>
+    <p class="mono">Indicadores con atribución a sus fuentes originales.</p>
   </footer>
   <script type="module" src="js/pag-estadisticas.js"></script>
   <script src="js/ub-acciones.js" defer></script>
