@@ -15,21 +15,16 @@
   const mayor = (filas) => [...(filas || [])].filter(x => !/^(desconocido|sin datos)$/i.test(x.nombre)).sort(porTotal)[0];
   const contraAnterior = (actual, antes) => antes ? `${actual >= antes ? '+' : ''}${((actual - antes) / antes * 100).toFixed(1)} % vs. semana anterior` : '';
 
-  // Primera gráfica: un renglón por día, de hoy hacia atrás, con las tres fuentes.
+  // Primera gráfica: los últimos 7 días publicados de cada fuente, del más reciente al más antiguo.
   function renderDiario(data) {
-    const hoy = data?.hoy;
-    if (!hoy) { $('diario').innerHTML = '<p class="text-sm text-gray-400">No fue posible consultar las fuentes.</p>'; return; }
-    const dias = Array.from({ length: 7 }, (_, i) => new Date(Date.parse(hoy) - i * 864e5).toISOString().slice(0, 10));
-    const columnas = [['Siniestros', data.siniestros], ['Viajes MiBici', data.mibici], ['PM2.5 µg/m³', data.aire]].map(([titulo, fuente]) => {
-      const valores = dias.map(d => (fuente?.porFecha || []).find(x => x.fecha === d)?.total ?? null);
-      return { titulo, fuente, valores, max: Math.max(...valores.map(v => v || 0), 1) };
-    });
-    const celda = (c, i) => {
-      const v = c.valores[i];
-      if (v === null) return `<td class="text-gray-500">${c.fuente?.disponible ? 'Sin publicar' : 'No disponible'}</td>`;
-      return `<td><strong class="font-mono">${fmt(v)}</strong><div class="bar-track mt-1"><div class="bar-fill" style="width:${(v / c.max * 100).toFixed(2)}%"></div></div></td>`;
+    if (!data) { $('diario').innerHTML = '<p class="text-sm text-gray-400">No fue posible consultar las fuentes.</p>'; return; }
+    const bloque = ([titulo, columna, fuente]) => {
+      const filas = fuente?.disponible ? [...(fuente.porFecha || [])].reverse() : [];
+      const max = Math.max(...filas.map(x => x.total || 0), 1);
+      const fila = (x) => `<tr><th scope="row">${x.fecha === data.hoy ? 'Hoy, ' : ''}${dia(x.fecha)}</th><td>${x.total === null ? '—' : `<strong class="font-mono">${fmt(x.total)}</strong><div class="bar-track mt-1"><div class="bar-fill" style="width:${(x.total / max * 100).toFixed(2)}%"></div></div>`}</td></tr>`;
+      return `<div class="min-w-0"><h3 class="font-bold">${titulo}</h3><p class="text-xs text-gray-400 mb-2">${periodo(fuente)}</p>${filas.length ? `<table class="tabla"><thead><tr><th>Día</th><th>${columna}</th></tr></thead><tbody>${filas.map(fila).join('')}</tbody></table>` : '<p class="text-sm text-gray-400">No disponible</p>'}</div>`;
     };
-    $('diario').innerHTML = `<table class="tabla"><thead><tr><th>Día</th>${columnas.map(c => `<th>${c.titulo}</th>`).join('')}</tr></thead><tbody>${dias.map((d, i) => `<tr><th scope="row">${i ? dia(d) : 'Hoy, ' + dia(d)}</th>${columnas.map(c => celda(c, i)).join('')}</tr>`).join('')}</tbody></table>`;
+    $('diario').innerHTML = `<div class="grid grid-cols-1 md:grid-cols-3 gap-6">${[['Siniestros viales', 'Total', data.siniestros], ['Viajes en MiBici', 'Total', data.mibici], ['Aire: PM2.5', 'µg/m³', data.aire]].map(bloque).join('')}</div>`;
   }
 
   // Lo principal de cada fuente, en pocas líneas y con la fecha de sus datos.

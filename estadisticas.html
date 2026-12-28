@@ -82,7 +82,7 @@
           <div>
             <p class="text-xs font-bold uppercase tracking-[.2em] text-red-300 mb-2">UrbanBuild · Observatorio urbano</p>
             <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Estadísticas de movilidad</h1>
-            <p class="text-sm text-gray-300 mt-3 max-w-2xl leading-relaxed">Indicadores publicados por instituciones y sistemas oficiales del Área Metropolitana de Guadalajara. Los últimos siete días contados desde hoy, con la fecha de cada dato.</p>
+            <p class="text-sm text-gray-300 mt-3 max-w-2xl leading-relaxed">Indicadores publicados por instituciones y sistemas oficiales del Área Metropolitana de Guadalajara. Cada fuente publica a su ritmo: se muestran sus últimos siete días disponibles, con la fecha de cada dato.</p>
           </div>
           <div class="flex flex-wrap items-center gap-3">
             <span class="text-xs text-gray-300 flex items-center gap-2"><span class="status-dot"></span><span id="api-status">Conectando con fuentes…</span></span>
@@ -92,8 +92,8 @@
       </header>
 
       <section aria-labelledby="diario-title" class="panel text-white rounded-xl p-5 sm:p-6">
-        <h2 id="diario-title" class="text-xl font-extrabold">Últimos 7 días</h2>
-        <p class="text-xs text-gray-400 mt-1 mb-4">De hoy hacia atrás. «Sin publicar» significa que la fuente aún no tiene datos de ese día.</p>
+        <h2 id="diario-title" class="text-xl font-extrabold">Últimos 7 días publicados</h2>
+        <p class="text-xs text-gray-400 mt-1 mb-4">Las fechas cambian según la fuente; no son necesariamente de esta semana.</p>
         <div id="diario"><p class="text-sm text-gray-400">Consultando fuentes…</p></div>
       </section>
 
@@ -108,8 +108,8 @@
         <p class="px-5 pb-5 text-xs text-gray-400">Sin datos: vehicular, peatonal, rutas y frecuencias de camión, ruido, emisiones y detalle por colonia.</p>
       </details>
 
-      <p class="text-xs text-gray-500">Fuentes: <a class="underline" href="https://iieg.jalisco.gob.mx/datos-abiertos/es/dataset/sinestralimap-2015-2025" target="_blank" rel="noopener">IIEG Jalisco (CC BY 4.0)</a>, <a class="underline" href="https://mibici.net/es/datos-abiertos/" target="_blank" rel="noopener">MiBici</a>, <a class="underline" href="https://www.inegi.org.mx/programas/transporteurbano/" target="_blank" rel="noopener">INEGI (ETUP)</a> y <a class="underline" href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener">CAMS ENSEMBLE / Copernicus vía Open-Meteo</a>.</p>
-      <p class="text-xs text-gray-500">Última consulta de fuentes: <strong id="last-updated">—</strong></p>
+      <p class="text-xs text-gray-600">Fuentes: <a class="underline" href="https://iieg.jalisco.gob.mx/datos-abiertos/es/dataset/sinestralimap-2015-2025" target="_blank" rel="noopener">IIEG Jalisco (CC BY 4.0)</a>, <a class="underline" href="https://mibici.net/es/datos-abiertos/" target="_blank" rel="noopener">MiBici</a>, <a class="underline" href="https://www.inegi.org.mx/programas/transporteurbano/" target="_blank" rel="noopener">INEGI (ETUP)</a> y <a class="underline" href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener">CAMS ENSEMBLE / Copernicus vía Open-Meteo</a>.</p>
+      <p class="text-xs text-gray-600">Última consulta de fuentes: <strong id="last-updated">—</strong></p>
 
       <div class="text-center pt-1"><a href="index.html" class="inline-flex items-center gap-2 bg-black hover:bg-gray-800 text-white font-bold text-xs uppercase px-6 py-3.5 rounded shadow-lg transition"><i class="fas fa-arrow-left text-hikred"></i> Regresar a la página principal</a></div>
     </div>
