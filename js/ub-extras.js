@@ -248,7 +248,7 @@
         var input = q('#search-input');
         if (!input || q('#search-chips')) return;
         var wrap = el('div', { id: 'search-chips' }, '<span class="lbl">Sugerencias:</span>');
-        ['COS', 'CUS', 'Normativa', 'Rampas', 'Tráfico', 'Movilidad', 'Zonificación'].forEach(function (w) {
+        ['COS', 'CUS', 'Normativa', 'Rampas', 'Tráfico', 'Seguridad vial', 'Movilidad', 'Zonificación'].forEach(function (w) {
             var b = el('button', { type: 'button' }, w);
             b.addEventListener('click', function () {
                 input.value = w;

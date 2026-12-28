@@ -43,4 +43,5 @@ test('preguntas puntuales contestan con el artículo y el dato correctos', async
   await dice('que dice el programa municipal 2026 sobre movilidad', /Programa Municipal de Desarrollo Urbano 2026/, /Pág\. \d+/);
   await dice('¿puedo abrir un bar junto a una escuela?', /no encontré una distancia mínima/);
   await dice('¿cuál es la pendiente máxima de una rampa?', /0\.90 m/);
+  await dice('¿Qué dice la norma sobre tráfico?', /seguridad|vayan despacio/, /Cruces elevados/);
 });
