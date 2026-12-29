@@ -88,5 +88,105 @@ function toggleMobileMenu() {
   if (b) b.setAttribute('aria-expanded', oculto ? 'false' : 'true');
 }
 
+// ===== Pantalla: formulario, tabla, guardado y envío a URBIN =====
+function iniciarPriorizador() {
+  var CLAVE = 'ub_prioridades';
+  var CRITERIOS = ['seguridad', 'beneficiados', 'costo', 'facilidad'];
+  var form = document.getElementById('prioridad-form');
+  if (!form) return;
+  var campoNombre = document.getElementById('prioridad-nombre');
+  var aviso = document.getElementById('prioridad-aviso');
+  var vacia = document.getElementById('prioridad-vacia');
+  var tabla = document.getElementById('prioridad-tabla');
+  var filas = document.getElementById('prioridad-filas');
+  var botonUrbin = document.getElementById('prioridad-urbin');
+
+  // La lista se guarda en el orden en que se capturó.
+  // Si el navegador bloquea localStorage, empieza vacía y vive solo en esta página.
+  var lista = [];
+  try {
+    lista = leerLista(localStorage.getItem(CLAVE));
+  } catch (e) {}
+
+  function guardar() {
+    try {
+      localStorage.setItem(CLAVE, JSON.stringify(lista));
+    } catch (e) {}
+  }
+
+  // Crea una celda con texto. textContent nunca interpreta etiquetas HTML.
+  function celda(fila, texto) {
+    var td = document.createElement('td');
+    td.textContent = texto;
+    fila.appendChild(td);
+    return td;
+  }
+
+  function quitar(p) {
+    lista.splice(lista.indexOf(p), 1);
+    aviso.textContent = '';
+    guardar();
+    dibujar();
+  }
+
+  // Vuelve a pintar la tabla y muestra u oculta lo que corresponda.
+  function dibujar() {
+    filas.textContent = '';
+    ordenar(lista).forEach(function (p, i) {
+      var fila = document.createElement('tr');
+      celda(fila, i + 1);
+      celda(fila, p.nombre);
+      celda(fila, puntos(p));
+
+      var boton = document.createElement('button');
+      boton.type = 'button';
+      boton.textContent = 'Quitar';
+      boton.setAttribute('aria-label', 'Quitar ' + p.nombre);
+      boton.addEventListener('click', function () { quitar(p); });
+      celda(fila, '').appendChild(boton);
+
+      filas.appendChild(fila);
+    });
+    var sinProyectos = lista.length === 0;
+    vacia.hidden = !sinProyectos;
+    tabla.hidden = sinProyectos;
+    botonUrbin.hidden = sinProyectos;
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var proyecto = { nombre: campoNombre.value.trim() };
+    CRITERIOS.forEach(function (criterio) {
+      var valor = document.getElementById('prioridad-' + criterio).value;
+      // Number('') da 0: una lista sin elegir no debe contar como número.
+      proyecto[criterio] = valor === '' ? NaN : Number(valor);
+    });
+
+    var error = validar(proyecto, lista.length);
+    aviso.textContent = error;
+    if (error) return;
+
+    lista.push(proyecto);
+    guardar();
+    dibujar();
+    form.reset();
+  });
+
+  // Manda a URBIN (en la portada) una pregunta sobre el primer lugar.
+  botonUrbin.addEventListener('click', function () {
+    var primero = ordenar(lista)[0];
+    var dato = { q: '¿Qué norma debo revisar para este proyecto: ' + primero.nombre + '?' };
+    try {
+      sessionStorage.setItem('urbin_pregunta', JSON.stringify(dato));
+    } catch (e) {}
+    location.assign('index.html?urbin=1');
+  });
+
+  dibujar();
+}
+
+// En las pruebas de Node no hay "document", así que no se inicia la pantalla.
+if (typeof document !== 'undefined') iniciarPriorizador();
+
 // Permite probar las funciones con "node --test" sin cambiar nada en el navegador.
 if (typeof module !== 'undefined') module.exports = { puntos, validar, ordenar, leerLista };
