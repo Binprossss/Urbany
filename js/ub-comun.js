@@ -430,7 +430,7 @@
     { t: 'Estadísticas', d: 'Aforo vehicular y peatonal por hora y zona, con mapas de calor.', href: 'estadisticas.html', img: U + 'photo-1644354821516-fea26e2bda92' + Q },
     { t: 'Normativa', d: 'Código Urbano y reglamentos de la ZMG con búsqueda documental (RAG).', href: 'normatividad.html', img: U + 'photo-1499669404910-ba8b35824a3c' + Q },
     { t: 'Recomendaciones', d: 'Guía de intervención visual y estructural con fundamento normativo.', href: 'recomendaciones.html', img: U + 'photo-1765273558882-2f281ab58454' + Q },
-    { t: 'Toma de decisiones', d: 'Panel ejecutivo para priorizar proyectos y presupuesto.', href: 'toma-de-decisiones.html', img: U + 'photo-1529792083865-d23889753466' + Q }
+    { t: 'Toma de decisiones', d: 'Panel ejecutivo para comparar proyectos y ver cuál va primero.', href: 'toma-de-decisiones.html', img: U + 'photo-1529792083865-d23889753466' + Q }
   ];
   var RES = [
     ['Biblioteca PDF', 'biblioteca.html'],
@@ -487,7 +487,7 @@
       ['Cruces peatonales seguros', 'Detecta dónde se concentra el flujo peatonal y qué intervenir primero.', U + 'photo-1518890714631-19d0b2fed537' + Q, 'Para revisar tu cruce, cuéntame: ¿cuántos carriles tiene la calle, qué hay cerca (escuela, clínica, parada) y si tiene semáforo?'],
       ['Ciclovías y movilidad activa', 'Cruza aforo ciclista con la norma de movilidad y seguridad vial.', U + 'photo-1777609423920-fc425ab4c189' + Q, 'Para tu ciclovía, cuéntame: ¿qué ancho tiene la calle, si hay estacionamiento y entre qué puntos iría?'],
       ['Usos de suelo y zonificación', 'Consulta COS, CUS y restricciones del predio con respaldo normativo.', U + 'photo-1610696338308-dd48c9da0c72' + Q, 'Marca tu predio en el mapa (en teléfono, pestaña del mapa) y dime qué quieres construir y cuántos m² tiene.'],
-      ['Priorización de obra pública', 'Ordena proyectos y presupuesto con evidencia para decidir.', U + 'photo-1724648179736-fef1ae010d6b' + Q, 'Para ordenar tus obras, dime cuáles son, dónde están y a quién afectan (escuela, clínica, transporte).']
+      ['Priorización de obra pública', 'Ordena tus proyectos por prioridad para decidir.', U + 'photo-1724648179736-fef1ae010d6b' + Q, 'Para ordenar tus obras, dime cuáles son, dónde están y a quién afectan (escuela, clínica, transporte).']
     ];
     var cards = uses.map(function (u) {
       return '<button type="button" class="hik-case" data-caso="' + esc(u[0]) + '" data-pide="' + esc(u[3]) + '" style="background-image:url(\'' + u[2] + '\')"><span class="hik-case-shade"></span><span class="hik-case-body"><strong>' + esc(u[0]) + '</strong><span>' + esc(u[1]) + '</span><em>Consultar con URBIN <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></em></span></button>';

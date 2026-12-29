@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" class="pg-pagina">
+<html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta property="og:title" content="Toma de decisiones urbanas | UrbanBuild">
@@ -12,7 +12,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="UrbanBuild: solicita un análisis estratégico a URBIN con la evidencia normativa disponible.">
-  <title>UrbanBuild | Toma de Decisiones y Panel Ejecutivo</title>
+  <title>UrbanBuild | Toma de decisiones</title>
   <link rel="icon" type="image/png" href="img/apple-touch-icon.png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 
@@ -23,116 +23,106 @@
   <script src="js/ub-boot.js"></script>
 <link rel="stylesheet" href="css/pag-toma-de-decisiones.css">
 </head>
-<body class="pg-rec-cuerpo">
+<body>
 
-  <nav class="pg-rec-barra" aria-label="Principal">
-    <div class="pg-ancho">
-      <div class="pg-barra-fila">
-        <div class="pg-logo">
-          <a href="index.html" class="pg-logo-enlace" aria-label="UrbanBuild, ir al inicio"><span class="pg-logo-negro">Urban</span><span class="pg-marca">Build</span></a>
-        </div>
-        <div class="menu-escritorio pg-menu">
-          <a href="index.html" class="pg-menu-enlace">Inicio</a>
-          <a href="estadisticas.html" class="pg-menu-enlace">Estadísticas</a>
-          <a href="normatividad.html" class="pg-menu-enlace">Normativa</a>
-          <a href="recomendaciones.html" class="pg-menu-enlace">Recomendaciones</a>
-          <a href="toma-de-decisiones.html" aria-current="page" class="pg-menu-activo">Toma de Decisiones</a>
-        </div>
-        <div class="pg-acciones">
-          <span class="pg-sello">Panel Ejecutivo</span>
-          <button type="button" id="mobile-nav-btn" data-click="toggleMobileMenu" class="pg-hamburguesa" aria-label="Abrir menú" aria-controls="mobile-nav-menu" aria-expanded="false">
-            <i class="fas fa-bars pg-icono-menu" aria-hidden="true"></i>
-          </button>
-        </div>
+  <nav aria-label="Principal">
+    <div>
+      <a href="index.html" aria-label="UrbanBuild, ir al inicio">Urban<span>Build</span></a>
+      <div class="menu-escritorio">
+        <a href="index.html">Inicio</a>
+        <a href="estadisticas.html">Estadísticas</a>
+        <a href="normatividad.html">Normativa</a>
+        <a href="recomendaciones.html">Recomendaciones</a>
+        <a href="toma-de-decisiones.html" aria-current="page">Toma de Decisiones</a>
+      </div>
+      <div class="acciones">
+        <span>Panel Ejecutivo</span>
+        <button type="button" id="mobile-nav-btn" data-click="toggleMobileMenu" aria-label="Abrir menú" aria-controls="mobile-nav-menu" aria-expanded="false">
+          <i class="fas fa-bars" aria-hidden="true"></i>
+        </button>
       </div>
     </div>
-    <div id="mobile-nav-menu" class="hidden pg-menu-movil">
-      <div class="pg-menu-movil-lista">
-        <a href="index.html" class="pg-movil-enlace">Inicio</a>
-        <a href="estadisticas.html" class="pg-movil-enlace">Estadísticas</a>
-        <a href="normatividad.html" class="pg-movil-enlace">Normativa</a>
-        <a href="recomendaciones.html" class="pg-movil-enlace">Recomendaciones</a>
-        <a href="toma-de-decisiones.html" aria-current="page" class="pg-movil-activo">Toma de Decisiones</a>
-      </div>
+    <div id="mobile-nav-menu" class="hidden">
+      <a href="index.html">Inicio</a>
+      <a href="estadisticas.html">Estadísticas</a>
+      <a href="normatividad.html">Normativa</a>
+      <a href="recomendaciones.html">Recomendaciones</a>
+      <a href="toma-de-decisiones.html" aria-current="page">Toma de Decisiones</a>
     </div>
   </nav>
 
-  <main id="main-content" class="pg-rec-principal">
+  <main id="main-content">
+    <header>
+      <h1>Toma de decisiones</h1>
+      <p>Anota tus proyectos, califícalos y mira cuál conviene atender primero.</p>
+      <p><strong>Es un ejercicio para comparar proyectos; no es una autorización oficial.</strong></p>
+    </header>
 
-    <div class="pg-bloque">
-      <div class="pg-encabezado">
-        <div>
-          <div class="pg-encabezado-fila">
-            <span class="pg-insignia"><i class="fas fa-users-cog" aria-hidden="true"></i></span>
-            <h1 class="pg-rec-titulo">4. Toma de Decisiones y Panel Ejecutivo</h1>
-          </div>
-          <p class="pg-rec-intro">
-            Solicita un análisis estratégico a URBIN. Este sitio no tiene conexión a un sistema oficial de presupuesto ni autoriza obras.
-          </p>
+    <section aria-labelledby="prioridad-titulo">
+      <h2 id="prioridad-titulo">Priorizador de proyectos</h2>
+      <form id="prioridad-form" novalidate>
+        <label>Nombre del proyecto
+          <input id="prioridad-nombre" type="text" maxlength="80" placeholder="Ej. Cruce peatonal frente a la escuela" autocomplete="off">
+        </label>
+        <p id="prioridad-ayuda">1 = bajo, 5 = alto. En costo, 1 es barato.</p>
+        <div id="prioridad-criterios">
+          <label>Seguridad
+            <select id="prioridad-seguridad" aria-describedby="prioridad-ayuda">
+              <option value="">Elige</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+            </select>
+          </label>
+          <label>Beneficiados
+            <select id="prioridad-beneficiados" aria-describedby="prioridad-ayuda">
+              <option value="">Elige</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+            </select>
+          </label>
+          <label>Costo
+            <select id="prioridad-costo" aria-describedby="prioridad-ayuda">
+              <option value="">Elige</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+            </select>
+          </label>
+          <label>Facilidad
+            <select id="prioridad-facilidad" aria-describedby="prioridad-ayuda">
+              <option value="">Elige</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+            </select>
+          </label>
         </div>
-        <div class="pg-cuadro-rol">
-          <span class="pg-rol">Presupuesto</span>
-          <span class="pg-rol-nombre">Sin datos conectados</span>
-        </div>
-      </div>
-    </div>
+        <button type="submit">Agregar proyecto</button>
+      </form>
+      <p id="prioridad-aviso" role="alert"></p>
+      <p id="prioridad-vacia">Aún no hay proyectos.</p>
+      <table id="prioridad-tabla">
+        <thead>
+          <tr><th scope="col">Lugar</th><th scope="col">Proyecto</th><th scope="col">Puntos</th><th scope="col">Acción</th></tr>
+        </thead>
+        <tbody id="prioridad-filas"></tbody>
+      </table>
+      <button type="button" id="prioridad-urbin" hidden>Consultar el primero en URBIN</button>
+    </section>
 
-    <div class="pg-bloque">
-      <div class="pg-indicadores">
-        <div class="pg-ind-azul">
-          <h2 class="pg-ind-titulo">Proyectos en Cola</h2>
-          <span class="pg-ind-valor">—</span>
-          <span class="pg-nota-azul">Sin fuente de proyectos conectada</span>
+    <section aria-labelledby="consulta-titulo">
+      <h2 id="consulta-titulo">Análisis para toma de decisiones</h2>
+      <p>Pide a URBIN un análisis con la evidencia disponible. La respuesta es asesoría y no registra presupuestos ni autoriza proyectos.</p>
+      <form id="decision-form" novalidate>
+        <label>Pregunta o problema a evaluar
+          <textarea id="decision-question" rows="4" required maxlength="2000" placeholder="Describe el problema, ubicación o alternativas que deseas evaluar"></textarea>
+        </label>
+        <div id="decision-coordenadas">
+          <label>Latitud (opcional)
+            <input id="decision-lat" type="number" step="any" min="-90" max="90" placeholder="Ej. 20.6668" autocomplete="off">
+          </label>
+          <label>Longitud (opcional)
+            <input id="decision-lon" type="number" step="any" min="-180" max="180" placeholder="Ej. -103.3868" autocomplete="off">
+          </label>
         </div>
-        <div class="pg-ind-verde">
-          <h2 class="pg-ind-titulo">Obras Autorizadas</h2>
-          <span class="pg-ind-valor">—</span>
-          <span class="pg-nota-verde">Sin fuente de autorizaciones conectada</span>
-        </div>
-        <div class="pg-ind-morado">
-          <h2 class="pg-ind-titulo">Cumplimiento Normativo</h2>
-          <span class="pg-ind-valor">—</span>
-          <span class="pg-nota-morada">Se evalúa por consulta a URBIN</span>
-        </div>
-        <div class="pg-ind-rojo">
-          <h2 class="pg-ind-titulo">Impacto Peatonal Estimado</h2>
-          <span class="pg-ind-valor">—</span>
-          <span class="pg-nota-roja">Sin estudio de impacto conectado</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="pg-bloque-final">
-      <div class="pg-modulo">
-        <h2 class="pg-modulo-titulo">Análisis para toma de decisiones</h2>
-        <p class="pg-modulo-ayuda">Pide a URBIN un análisis con la evidencia disponible. La respuesta es asesoría y no registra presupuestos ni autoriza proyectos.</p>
-        <form id="decision-form" class="pg-formulario" novalidate>
-          <div>
-            <label for="decision-question" class="pg-etiqueta">Pregunta o problema a evaluar</label>
-            <textarea id="decision-question" rows="4" required maxlength="2000" placeholder="Describe el problema, ubicación o alternativas que deseas evaluar"></textarea>
-          </div>
-          <div class="pg-dos-columnas">
-            <div>
-              <label for="decision-lat" class="pg-etiqueta">Latitud (opcional)</label>
-              <input id="decision-lat" type="number" step="any" min="-90" max="90" placeholder="Ej. 20.6668" autocomplete="off">
-            </div>
-            <div>
-              <label for="decision-lon" class="pg-etiqueta">Longitud (opcional)</label>
-              <input id="decision-lon" type="number" step="any" min="-180" max="180" placeholder="Ej. -103.3868" autocomplete="off">
-            </div>
-          </div>
-          <button type="submit" id="decision-submit">Consultar en URBIN</button>
-        </form>
-        <div id="decision-result" class="hidden" role="status" aria-live="polite"></div>
-      </div>
-    </div>
-
+        <button type="submit" id="decision-submit">Consultar en URBIN</button>
+      </form>
+      <div id="decision-result" class="hidden" role="status" aria-live="polite"></div>
+    </section>
   </main>
 
-  <footer class="pg-rec-pie">
-    <div class="pg-pie-texto">
-      <p>&copy; 2026 UrbanBuild. Todos los derechos reservados. Escuela Politécnica de Guadalajara.</p>
-    </div>
+  <footer>
+    <p>&copy; 2026 UrbanBuild. Todos los derechos reservados. Escuela Politécnica de Guadalajara.</p>
   </footer>
 
   <script src="js/pag-toma-de-decisiones.js"></script>
