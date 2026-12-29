@@ -20,7 +20,7 @@
       zonificacion: '¿Qué zona tiene este terreno y qué usos se permiten?',
       coef: '¿Cuánto puedo construir y qué altura puedo tener en este terreno?'
     };
-    document.querySelectorAll('.norm-preset').forEach(function (btn) {
+    document.querySelectorAll('[data-preset]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         document.getElementById('norm-question').value = NORM_PRESETS[btn.dataset.preset];
         var c = leerCoords('norm-lat', 'norm-lon');

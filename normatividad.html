@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" class="pg-pagina">
+<html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta property="og:title" content="Normativa urbana de Jalisco | UrbanBuild">
@@ -20,142 +20,130 @@
 
   <link rel="stylesheet" href="css/ub.css">
   <script src="js/ub-boot.js"></script>
-<link rel="stylesheet" href="css/pag-normatividad.css">
+<link rel="stylesheet" href="css/reinicio.css">
+  <link rel="stylesheet" href="css/pag-normatividad.css">
 </head>
-<body class="pg-cuerpo">
+<body>
 
   <nav aria-label="Principal">
-    <div class="pg-ancho">
-      <div class="pg-barra-fila">
-        <div class="pg-logo">
-          <a href="index.html" class="pg-logo-enlace" aria-label="UrbanBuild, ir al inicio"><span class="pg-logo-negro">Urban</span><span class="pg-marca">Build</span></a>
-        </div>
-        <div class="menu-escritorio pg-menu">
-          <a href="index.html" class="pg-menu-enlace">Inicio</a>
-          <a href="estadisticas.html" class="pg-menu-enlace">Estadísticas</a>
-          <a href="normatividad.html" aria-current="page" class="pg-menu-activo">Normativa</a>
-          <a href="recomendaciones.html" class="pg-menu-enlace">Recomendaciones</a>
-          <a href="toma-de-decisiones.html" class="pg-menu-enlace">Toma de Decisiones</a>
-        </div>
-        <div class="pg-acciones">
-          <button type="button" id="mobile-nav-btn" data-click="toggleMobileMenu" class="pg-hamburguesa" aria-label="Abrir menú" aria-controls="mobile-nav-menu" aria-expanded="false">
-            <i class="fas fa-bars pg-icono-menu" aria-hidden="true"></i>
-          </button>
-        </div>
+    <div>
+      <a href="index.html" aria-label="UrbanBuild, ir al inicio">Urban<span>Build</span></a>
+      <div class="menu-escritorio">
+        <a href="index.html">Inicio</a>
+        <a href="estadisticas.html">Estadísticas</a>
+        <a href="normatividad.html" aria-current="page">Normativa</a>
+        <a href="recomendaciones.html">Recomendaciones</a>
+        <a href="toma-de-decisiones.html">Toma de Decisiones</a>
+      </div>
+      <div class="acciones">
+        <button type="button" id="mobile-nav-btn" data-click="toggleMobileMenu" aria-label="Abrir menú" aria-controls="mobile-nav-menu" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
       </div>
     </div>
-    <div id="mobile-nav-menu" class="hidden pg-menu-movil">
-      <div class="pg-menu-movil-lista">
-        <a href="index.html" class="pg-movil-enlace">Inicio</a>
-        <a href="estadisticas.html" class="pg-movil-enlace">Estadísticas</a>
-        <a href="normatividad.html" aria-current="page" class="pg-movil-activo">Normativa</a>
-        <a href="recomendaciones.html" class="pg-movil-enlace">Recomendaciones</a>
-        <a href="toma-de-decisiones.html" class="pg-movil-enlace">Toma de Decisiones</a>
-        <a href="biblioteca.html" class="pg-movil-enlace">Biblioteca</a>
-      </div>
+    <div id="mobile-nav-menu" class="hidden">
+      <a href="index.html">Inicio</a>
+      <a href="estadisticas.html">Estadísticas</a>
+      <a href="normatividad.html" aria-current="page">Normativa</a>
+      <a href="recomendaciones.html">Recomendaciones</a>
+      <a href="toma-de-decisiones.html">Toma de Decisiones</a>
+      <a href="biblioteca.html">Biblioteca</a>
     </div>
   </nav>
 
   <main id="main-content">
-    <div class="pg-ancho">
-      <div class="pg-cabecera">
-        <h1>2. Normativa y consulta</h1>
-        <div class="pg-linea"></div>
-        <p class="pg-gris">Descarga los documentos normativos de referencia y pregunta a URBIN sobre zonificación, usos de suelo y coeficientes.</p>
-      </div>
 
-      <div class="pg-rejilla">
-        <a href="pdf/Codigo-Urbano.pdf" download="Codigo-Urbano.pdf" class="group pg-documento">
-          <div class="doc-portada portada-cu" aria-hidden="true"><b>CU</b><small>PDF</small></div>
-          <div>
-            <h2>Código Urbano para el Estado de Jalisco</h2>
-            <p>Ámbito Estatal</p>
-            <p class="pg-doc-resumen">Instrumento legal de referencia estatal.</p>
-            <span><i class="fas fa-download pg-icono-descarga" aria-hidden="true"></i>Descargar PDF</span>
-          </div>
-        </a>
-        <a href="pdf/Ley-Movilidad.pdf" download="Ley-Movilidad.pdf" class="group pg-documento">
-          <div class="doc-portada portada-lm" aria-hidden="true"><b>LM</b><small>PDF</small></div>
-          <div>
-            <h2>Ley de Movilidad, Seguridad Vial y Transporte</h2>
-            <p>Ámbito Estatal</p>
-            <p class="pg-doc-resumen">Instrumento legal de movilidad y seguridad vial.</p>
-            <span><i class="fas fa-download pg-icono-descarga" aria-hidden="true"></i>Descargar PDF</span>
-          </div>
-        </a>
-        <a href="pdf/Reglamento-Zonificacion.pdf" download="Reglamento-Zonificacion.pdf" class="group pg-documento">
-          <div class="doc-portada portada-rz" aria-hidden="true"><b>RZ</b><small>PDF</small></div>
-          <div>
-            <h2>Reglamento Estatal de Zonificación</h2>
-            <p>Ámbito Estatal</p>
-            <p class="pg-doc-resumen">Instrumento de referencia para zonificación.</p>
-            <span><i class="fas fa-download pg-icono-descarga" aria-hidden="true"></i>Descargar PDF</span>
-          </div>
-        </a>
-        <a href="pdf/Ley-Inclusion.pdf" download="Ley-Inclusion.pdf" class="group pg-documento">
-          <div class="doc-portada portada-li" aria-hidden="true"><b>LI</b><small>PDF</small></div>
-          <div>
-            <h2>Ley para la Inclusión y Desarrollo Integral</h2>
-            <p>Ámbito Estatal</p>
-            <p class="pg-doc-resumen">Instrumento estatal de inclusión.</p>
-            <span><i class="fas fa-download pg-icono-descarga" aria-hidden="true"></i>Descargar PDF</span>
-          </div>
-        </a>
-        <a href="pdf/Discapacitados.pdf" download="Discapacitados.pdf" class="group pg-documento-ancho">
-          <div class="doc-portada portada-ad" aria-hidden="true"><b>AD</b><small>PDF</small></div>
-          <div>
-            <h2>Reglamento de Acceso a Espacios Públicos para Personas con Discapacidad</h2>
-            <p>Municipio de Guadalajara</p>
-            <p class="pg-doc-resumen">Documento municipal de referencia.</p>
-            <span><i class="fas fa-download pg-icono-descarga" aria-hidden="true"></i>Descargar PDF</span>
-          </div>
-        </a>
-      </div>
-      <p class="pg-enlace-centro"><a href="biblioteca.html"><i class="fas fa-book-open pg-icono-libro" aria-hidden="true"></i>Buscar dentro del texto de los PDF en la Biblioteca de documentos</a></p>
+    <header>
+      <h1>2. Normativa y consulta</h1>
+      <p>Descarga los documentos normativos de referencia y pregunta a URBIN sobre zonificación, usos de suelo y coeficientes.</p>
+    </header>
 
-      <section aria-labelledby="norm-titulo">
+    <section id="documentos" aria-label="Documentos">
+      <a href="pdf/Codigo-Urbano.pdf" download>
+        <div class="doc-portada portada-cu" aria-hidden="true"><b>CU</b><small>PDF</small></div>
         <div>
-          <h2 id="norm-titulo"><i class="fas fa-map-marked-alt pg-icono-mapa" aria-hidden="true"></i> GIS y Planes Parciales (PPDU)</h2>
-          <p class="pg-doc-resumen">Ingresa latitud y longitud y elige una consulta. URBIN cruza las fuentes GIS configuradas con la normativa; los valores deben validarse en la fuente oficial.</p>
-          <div class="pg-presets">
-            <button type="button" data-preset="ppdu" class="norm-preset">PPDU aplicable</button>
-            <button type="button" data-preset="zonificacion" class="norm-preset">Zonificación y usos</button>
-            <button type="button" data-preset="coef" class="norm-preset">COS / CUS</button>
-          </div>
-          <div class="pg-enlaces">
-            <a href="https://visorurbano.guadalajara.gob.mx" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt pg-icono-externo" aria-hidden="true"></i>Visor Urbano Guadalajara</a>
-            <a href="https://zoom.imeplan.mx" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt pg-icono-externo" aria-hidden="true"></i>ZOOM Metropolitano (IMEPLAN)</a>
-          </div>
+          <h2>Código Urbano para el Estado de Jalisco</h2>
+          <p>Ámbito Estatal</p>
+          <p>Instrumento legal de referencia estatal.</p>
+          <span><i class="fas fa-download" aria-hidden="true"></i>Descargar PDF</span>
         </div>
-        <form id="norm-form" class="pg-formulario" novalidate>
-          <div>
-            <label for="norm-question" class="pg-etiqueta">Consulta normativa</label>
-            <textarea id="norm-question" rows="4" required maxlength="2000" class="pg-area" placeholder="Pregunta con tus palabras. Ej. ¿Qué puedo construir en este terreno? Si pones latitud y longitud, reviso la zona."></textarea>
-          </div>
-          <div class="pg-dos-columnas">
-            <div>
-              <label for="norm-lat" class="pg-etiqueta">Latitud (opcional)</label>
-              <input id="norm-lat" type="number" step="any" min="-90" max="90" placeholder="Ej. 20.6668" autocomplete="off">
-            </div>
-            <div>
-              <label for="norm-lon" class="pg-etiqueta">Longitud (opcional)</label>
-              <input id="norm-lon" type="number" step="any" min="-180" max="180" placeholder="Ej. -103.3868" autocomplete="off">
-            </div>
-          </div>
-          <button type="submit" id="norm-submit">Consultar en URBIN</button>
-        </form>
-        <div id="norm-result" class="hidden" role="status" aria-live="polite"></div>
-      </section>
+      </a>
+      <a href="pdf/Ley-Movilidad.pdf" download>
+        <div class="doc-portada portada-lm" aria-hidden="true"><b>LM</b><small>PDF</small></div>
+        <div>
+          <h2>Ley de Movilidad, Seguridad Vial y Transporte</h2>
+          <p>Ámbito Estatal</p>
+          <p>Instrumento legal de movilidad y seguridad vial.</p>
+          <span><i class="fas fa-download" aria-hidden="true"></i>Descargar PDF</span>
+        </div>
+      </a>
+      <a href="pdf/Reglamento-Zonificacion.pdf" download>
+        <div class="doc-portada portada-rz" aria-hidden="true"><b>RZ</b><small>PDF</small></div>
+        <div>
+          <h2>Reglamento Estatal de Zonificación</h2>
+          <p>Ámbito Estatal</p>
+          <p>Instrumento de referencia para zonificación.</p>
+          <span><i class="fas fa-download" aria-hidden="true"></i>Descargar PDF</span>
+        </div>
+      </a>
+      <a href="pdf/Ley-Inclusion.pdf" download>
+        <div class="doc-portada portada-li" aria-hidden="true"><b>LI</b><small>PDF</small></div>
+        <div>
+          <h2>Ley para la Inclusión y Desarrollo Integral</h2>
+          <p>Ámbito Estatal</p>
+          <p>Instrumento estatal de inclusión.</p>
+          <span><i class="fas fa-download" aria-hidden="true"></i>Descargar PDF</span>
+        </div>
+      </a>
+      <a href="pdf/Discapacitados.pdf" download>
+        <div class="doc-portada portada-ad" aria-hidden="true"><b>AD</b><small>PDF</small></div>
+        <div>
+          <h2>Reglamento de Acceso a Espacios Públicos para Personas con Discapacidad</h2>
+          <p>Municipio de Guadalajara</p>
+          <p>Documento municipal de referencia.</p>
+          <span><i class="fas fa-download" aria-hidden="true"></i>Descargar PDF</span>
+        </div>
+      </a>
+    </section>
 
-      <p class="pg-aviso-legal">El estado “configurado” no confirma que un proveedor responda ni que un documento específico esté indexado. Revisa la evidencia devuelta en la respuesta y valida los artículos y valores en la fuente oficial vigente.</p>
-      <div class="pg-regresar"><a href="index.html" class="pg-regresar-enlace"><i class="fas fa-arrow-left pg-icono-regresar" aria-hidden="true"></i>Regresar a la página principal</a></div>
-    </div>
+    <p id="biblioteca"><a href="biblioteca.html"><i class="fas fa-book-open" aria-hidden="true"></i>Buscar dentro del texto de los PDF en la Biblioteca de documentos</a></p>
+
+    <section aria-labelledby="norm-titulo">
+      <div>
+        <h2 id="norm-titulo"><i class="fas fa-map-marked-alt" aria-hidden="true"></i> GIS y Planes Parciales (PPDU)</h2>
+        <p>Ingresa latitud y longitud y elige una consulta. URBIN cruza las fuentes GIS configuradas con la normativa; los valores deben validarse en la fuente oficial.</p>
+        <p>
+          <button type="button" data-preset="ppdu">PPDU aplicable</button>
+          <button type="button" data-preset="zonificacion">Zonificación y usos</button>
+          <button type="button" data-preset="coef">COS / CUS</button>
+        </p>
+        <p>
+          <a href="https://visorurbano.guadalajara.gob.mx" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt" aria-hidden="true"></i>Visor Urbano Guadalajara</a>
+          <a href="https://zoom.imeplan.mx" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt" aria-hidden="true"></i>ZOOM Metropolitano (IMEPLAN)</a>
+        </p>
+      </div>
+      <form id="norm-form" novalidate>
+        <label>Consulta normativa
+          <textarea id="norm-question" rows="4" required maxlength="2000" placeholder="Pregunta con tus palabras. Ej. ¿Qué puedo construir en este terreno? Si pones latitud y longitud, reviso la zona."></textarea>
+        </label>
+        <div>
+          <label>Latitud (opcional)
+            <input id="norm-lat" type="number" step="any" min="-90" max="90" placeholder="Ej. 20.6668" autocomplete="off">
+          </label>
+          <label>Longitud (opcional)
+            <input id="norm-lon" type="number" step="any" min="-180" max="180" placeholder="Ej. -103.3868" autocomplete="off">
+          </label>
+        </div>
+        <button type="submit" id="norm-submit">Consultar en URBIN</button>
+      </form>
+      <div id="norm-result" class="hidden" role="status" aria-live="polite"></div>
+    </section>
+
+    <p id="aviso-legal">El estado “configurado” no confirma que un proveedor responda ni que un documento específico esté indexado. Revisa la evidencia devuelta en la respuesta y valida los artículos y valores en la fuente oficial vigente.</p>
+    <p id="regresar"><a href="index.html"><i class="fas fa-arrow-left" aria-hidden="true"></i>Regresar a la página principal</a></p>
+
   </main>
 
   <footer>
-    <div class="pg-pie-texto">
-      <p>&copy; 2026 UrbanBuild. Todos los derechos reservados. Escuela Politécnica de Guadalajara.</p>
-    </div>
+    <p>&copy; 2026 UrbanBuild. Todos los derechos reservados. Escuela Politécnica de Guadalajara.</p>
   </footer>
 
   <script src="js/pag-normatividad.js"></script>
