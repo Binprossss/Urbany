@@ -797,7 +797,7 @@ video {
   color: rgb(17 24 39 / 1);
 }
 
-.pg-icono-ia {
+h2 i {
   margin-right: 0.5rem;
   color: rgb(215 21 14 / 1);
 }
@@ -809,7 +809,7 @@ video {
   color: rgb(107 114 128 / 1);
 }
 
-.pg-rec-formulario {
+form {
   margin-bottom: 1.5rem;
 }
 
@@ -824,14 +824,14 @@ video {
   color: rgb(55 65 81 / 1);
 }
 
-.pg-rec-campos {
+form div {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
 
 @media (min-width: 640px) {
-  .pg-rec-campos {
+  form div {
     flex-direction: row;
   }
 }
@@ -852,7 +852,7 @@ video {
   outline-offset: 2px;
 }
 
-.pg-rec-boton {
+#rag-submit {
   border-radius: 0.25rem;
   background-color: rgb(215 21 14 / 1);
   padding-left: 1.5rem;
@@ -873,25 +873,25 @@ video {
   transition-duration: 150ms;
 }
 
-.pg-rec-boton:hover {
+#rag-submit:hover {
   background-color: rgb(176 16 9 / 1);
 }
 
-.pg-rec-boton {
+#rag-submit {
   border-radius: 100px !important;
 }
 
-.pg-rec-boton:hover {
+#rag-submit:hover {
   background-color: var(--hik-red-hover) !important;
 }
 
-.pg-estado {
+#rag-results {
   font-size: 0.875rem;
   line-height: 1.25rem;
   color: rgb(75 85 99 / 1);
 }
 
-.pg-subtitulo {
+#rec-titulo {
   margin-bottom: 1rem;
   font-size: 1.25rem;
   line-height: 1.75rem;
@@ -939,17 +939,17 @@ video {
   color: rgb(75 85 99 / 1);
 }
 
-.pg-vinetas {
+ul {
   margin-top: 0.75rem;
   list-style-type: disc;
 }
 
-.pg-vinetas > :not([hidden]) ~ :not([hidden]) {
+ul > :not([hidden]) ~ :not([hidden]) {
   margin-top: calc(0.25rem * calc(1 - 0));
   margin-bottom: calc(0.25rem * 0);
 }
 
-.pg-vinetas {
+ul {
   padding-left: 1.25rem;
 }
 

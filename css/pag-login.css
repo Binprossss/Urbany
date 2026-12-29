@@ -445,7 +445,7 @@ video {
   height: 100%;
 }
 
-.acc-cuerpo {
+body {
   display: flex;
   height: 100%;
   align-items: center;
@@ -455,14 +455,14 @@ video {
   -moz-osx-font-smoothing: grayscale;
 }
 
-.acc-caja {
+main {
   width: 100%;
   max-width: 28rem;
   padding-left: 1rem;
   padding-right: 1rem;
 }
 
-.acc-tarjeta {
+main > div {
   position: relative;
   border-radius: 0.5rem;
   border-top-width: 4px;
@@ -472,12 +472,12 @@ video {
   box-shadow: 0 0 #0000, 0 0 #0000, 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
 }
 
-.acc-cabecera {
+div > div {
   margin-bottom: 2rem;
   text-align: center;
 }
 
-.acc-titulo {
+h1 {
   margin-bottom: 0.25rem;
   font-size: 1.875rem;
   line-height: 2.25rem;
@@ -486,11 +486,11 @@ video {
   color: rgb(0 0 0 / 1);
 }
 
-.acc-marca {
+span {
   color: rgb(215 21 14 / 1);
 }
 
-.acc-lema {
+div > p {
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
@@ -498,12 +498,12 @@ video {
   color: rgb(107 114 128 / 1);
 }
 
-.acc-formulario > :not([hidden]) ~ :not([hidden]) {
+#f > :not([hidden]) ~ :not([hidden]) {
   margin-top: calc(1rem * calc(1 - 0));
   margin-bottom: calc(1rem * 0);
 }
 
-.acc-etiqueta {
+label {
   display: block;
   font-size: 0.875rem;
   line-height: 1.25rem;
@@ -511,7 +511,7 @@ video {
   color: rgb(55 65 81 / 1);
 }
 
-.acc-campo {
+input {
   margin-top: 0.25rem;
   width: 100%;
   border-radius: 0.25rem;
@@ -526,7 +526,7 @@ video {
   font-weight: 400;
 }
 
-.acc-aviso {
+#aviso {
   border-radius: 0.25rem;
   border-width: 1px;
   border-color: rgb(254 202 202 / 1);
@@ -537,7 +537,7 @@ video {
   color: rgb(185 28 28 / 1);
 }
 
-.acc-boton {
+button {
   width: 100%;
   border-radius: 0.25rem;
   background-color: rgb(215 21 14 / 1);
@@ -551,20 +551,20 @@ video {
   color: rgb(255 255 255 / 1);
 }
 
-.acc-boton:hover {
+button:hover {
   background-color: rgb(176 16 9 / 1);
 }
 
-.acc-boton {
+button {
   border-radius: 100px !important;
 
 }
 
-.acc-boton:hover {
+button:hover {
   background-color: var(--hik-red-hover) !important;
 }
 
-.acc-volver {
+main a:last-of-type {
   margin-top: 1rem;
   display: inline-flex;
   width: 100%;
@@ -588,12 +588,12 @@ video {
   transition-duration: 150ms;
 }
 
-.acc-volver:hover {
+main a:last-of-type:hover {
   border-color: rgb(215 21 14 / 1);
   color: rgb(215 21 14 / 1);
 }
 
-.acc-volver-icono {
+i {
   margin-right: 0.5rem;
   font-size: 0.75rem;
   line-height: 1rem;

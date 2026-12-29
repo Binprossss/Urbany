@@ -452,7 +452,7 @@ video {
   -moz-osx-font-smoothing: grayscale;
 }
 
-.pg-barra {
+nav {
   position: sticky;
   top: 0px;
   z-index: 50;
@@ -644,7 +644,7 @@ video {
   color: rgb(215 21 14 / 1);
 }
 
-.pg-principal {
+main {
   background-color: rgb(255 255 255 / 1);
   padding-top: 5rem;
   padding-bottom: 5rem;
@@ -655,7 +655,7 @@ video {
   text-align: center;
 }
 
-.pg-titulo {
+h1 {
   font-size: 1.875rem;
   line-height: 2.25rem;
   font-weight: 700;
@@ -725,11 +725,11 @@ video {
   box-shadow: 0 0 #0000, 0 0 #0000, 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
 }
 
-.pg-doc-texto {
+a div:last-of-type {
   flex: 1 1 0%;
 }
 
-.pg-doc-titulo {
+a h2 {
   margin-bottom: 0.25rem;
   font-size: 1rem;
   line-height: 1.5rem;
@@ -743,11 +743,11 @@ video {
   transition-duration: 150ms;
 }
 
-.group:hover .pg-doc-titulo {
+.group:hover h2 {
   color: rgb(215 21 14 / 1);
 }
 
-.pg-doc-clave {
+a p:first-of-type {
   margin-bottom: 0.5rem;
   font-size: 0.75rem;
   line-height: 1rem;
@@ -761,7 +761,7 @@ video {
   color: rgb(75 85 99 / 1);
 }
 
-.pg-doc-descarga {
+main span {
   display: inline-flex;
   align-items: center;
   font-size: 0.75rem;
@@ -815,12 +815,12 @@ video {
   line-height: 1.25rem;
 }
 
-.pg-enlace {
+#main-content p a {
   font-weight: 600;
   color: rgb(215 21 14 / 1);
 }
 
-.pg-enlace:hover {
+#main-content p a:hover {
   text-decoration-line: underline;
 }
 
@@ -828,7 +828,7 @@ video {
   margin-right: 0.25rem;
 }
 
-.pg-consulta {
+section {
   margin-left: auto;
   margin-right: auto;
   max-width: 56rem;
@@ -843,12 +843,12 @@ video {
 }
 
 @media (min-width: 768px) {
-  .pg-consulta {
+  section {
     padding: 2rem;
   }
 }
 
-.pg-visores {
+section > div:first-of-type {
   margin-bottom: 1.25rem;
   border-radius: 0.25rem;
   border-width: 1px;
@@ -857,7 +857,7 @@ video {
   padding: 1rem;
 }
 
-.pg-visores-titulo {
+#norm-titulo {
   margin-bottom: 0.5rem;
   font-size: 0.75rem;
   line-height: 1rem;
@@ -879,7 +879,7 @@ video {
   gap: 0.5rem;
 }
 
-.pg-preset {
+main button[type="button"] {
   border-radius: 0.25rem;
   border-width: 1px;
   border-color: rgb(215 21 14 / 1);
@@ -898,7 +898,7 @@ video {
   transition-duration: 150ms;
 }
 
-.pg-preset:hover {
+main button[type="button"]:hover {
   background-color: rgb(215 21 14 / 1);
   color: rgb(255 255 255 / 1);
 }
@@ -912,11 +912,11 @@ video {
   font-weight: 600;
 }
 
-.pg-enlace-externo {
+section a:not([aria-current]) {
   color: rgb(215 21 14 / 1);
 }
 
-.pg-enlace-externo:hover {
+section a:not([aria-current]):hover {
   text-decoration-line: underline;
 }
 
@@ -968,7 +968,7 @@ video {
   }
 }
 
-.pg-entrada {
+input {
   width: 100%;
   border-radius: 0.25rem;
   border-width: 1px;
@@ -978,7 +978,7 @@ video {
   line-height: 1.25rem;
 }
 
-.pg-boton {
+#norm-submit {
   border-radius: 0.25rem;
   background-color: rgb(215 21 14 / 1);
   padding-left: 1.5rem;
@@ -993,19 +993,19 @@ video {
   color: rgb(255 255 255 / 1);
 }
 
-.pg-boton:hover {
+#norm-submit:hover {
   background-color: rgb(176 16 9 / 1);
 }
 
-.pg-boton {
+#norm-submit {
   border-radius: 100px !important;
 }
 
-.pg-boton:hover {
+#norm-submit:hover {
   background-color: var(--hik-red-hover) !important;
 }
 
-.pg-resultado {
+#norm-result {
   margin-top: 1.5rem;
   white-space: pre-wrap;
   overflow-wrap: break-word;
@@ -1049,7 +1049,7 @@ video {
   margin-right: 0.5rem;
 }
 
-.pg-pie {
+footer {
   border-top-width: 4px;
   border-color: rgb(215 21 14 / 1);
   background-color: rgb(45 45 45 / 1);

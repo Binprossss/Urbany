@@ -22,44 +22,44 @@
 </head>
 <body class="bib-cuerpo">
 
-<header class="bib-encabezado">
-  <div class="bib-barra">
-    <a href="index.html" class="bib-volver">
+<header>
+  <div>
+    <a href="index.html">
       <i class="fas fa-arrow-left" aria-hidden="true"></i><span>Volver al inicio</span>
     </a>
-    <h1 class="bib-titulo">
+    <h1>
       <i class="fas fa-book-open bib-icono-titulo" aria-hidden="true"></i> Biblioteca de documentos
     </h1>
   </div>
 </header>
 
-<main class="bib-principal">
-  <p class="bib-intro">Busca dentro del texto de los PDF de normativa cargados en el sitio. Los resultados indican el documento y la página.</p>
+<main>
+  <p>Busca dentro del texto de los PDF de normativa cargados en el sitio. Los resultados indican el documento y la página.</p>
 
-  <form id="form" class="bib-buscador" role="search">
-    <input id="q" type="search" autocomplete="off" maxlength="200" aria-label="Buscar en los documentos"
-           class="bib-entrada" placeholder="Ej.: cajones de estacionamiento, rampas, área de cesión, &quot;uso mixto&quot;...">
-    <button type="submit" class="bib-boton">
-      <i class="fas fa-search" aria-hidden="true"></i><span class="bib-boton-texto">Buscar</span>
+  <form id="form" role="search">
+    <input id="q" class="bib-entrada" type="search" autocomplete="off" maxlength="200" aria-label="Buscar en los documentos"
+           placeholder="Ej.: cajones de estacionamiento, rampas, área de cesión, &quot;uso mixto&quot;...">
+    <button type="submit">
+      <i class="fas fa-search" aria-hidden="true"></i><span>Buscar</span>
     </button>
   </form>
-  <p class="bib-nota">Sin acentos ni mayúsculas. Todas las palabras deben aparecer en la misma página. Usa comillas para una frase exacta.</p>
+  <p>Sin acentos ni mayúsculas. Todas las palabras deben aparecer en la misma página. Usa comillas para una frase exacta.</p>
 
-  <section aria-label="Documentos" class="bib-seccion">
-    <div class="bib-fila">
-      <h2 class="bib-subtitulo">Documentos (<span id="n-docs">0</span>)</h2>
-      <span id="estado" class="bib-contador" role="status" aria-live="polite"></span>
+  <section aria-label="Documentos">
+    <div>
+      <h2>Documentos (<span id="n-docs">0</span>)</h2>
+      <span id="estado" role="status" aria-live="polite"></span>
     </div>
-    <div id="barra-wrap" class="bib-progreso hidden"><div id="barra" class="bib-progreso-barra bib-en-cero"></div></div>
-    <ul id="docs" class="bib-lista"></ul>
+    <div id="barra-wrap" class="hidden"><div id="barra"></div></div>
+    <ul id="docs"></ul>
   </section>
 
-  <section id="resultados-wrap" class="bib-resultados hidden" aria-label="Resultados">
-    <div class="bib-fila">
-      <h2 class="bib-subtitulo">Resultados</h2>
-      <span id="resumen" class="bib-contador"></span>
+  <section id="resultados-wrap" class="hidden" aria-label="Resultados">
+    <div>
+      <h2>Resultados</h2>
+      <span id="resumen"></span>
     </div>
-    <ul id="resultados" class="bib-resultados-lista"></ul>
+    <ul id="resultados"></ul>
   </section>
 </main>
 

@@ -20,31 +20,31 @@
 <link rel="stylesheet" href="css/pag-panel-admin.css">
 </head>
 <body class="adm-cuerpo">
-    <nav class="adm-barra">
-        <div class="adm-barra-interior">
-            <div><a href="index.html" class="adm-logo">Urban<span class="adm-marca">Build</span></a><p class="adm-sublema">Estado de servicios</p></div>
+    <nav>
+        <div>
+            <div><a href="index.html" class="adm-logo">Urban<span>Build</span></a><p>Estado de servicios</p></div>
             <a href="index.html" class="adm-enlace"><i class="fa-solid fa-arrow-left adm-enlace-icono"></i>Volver al sitio</a>
         </div>
     </nav>
-    <main class="adm-principal">
+    <main>
         
-        <section class="adm-seccion" id="motor-cuda">
-            <h2 class="adm-titulo">Conectar mi CUDA</h2>
-            <p class="adm-ayuda">En tu computadora, con el motor encendido, abre <strong>http://127.0.0.1:8000/conexion</strong> y copia el <strong>codigo</strong>. La conexión vale solo en este navegador y termina al cerrar sesión.</p>
+        <section id="motor-cuda">
+            <h2>Conectar mi CUDA</h2>
+            <p>En tu computadora, con el motor encendido, abre <strong>http://127.0.0.1:8000/conexion</strong> y copia el <strong>codigo</strong>. La conexión vale solo en este navegador y termina al cerrar sesión.</p>
             <div id="motor-aviso" class="adm-aviso hidden" aria-live="polite"></div>
-            <form id="motor-form" class="adm-formulario" autocomplete="off">
-                <label class="adm-etiqueta">Código de conexión
-                    <input id="m-codigo" type="password" required class="adm-campo" placeholder="urbin1.…" autocomplete="off">
+            <form id="motor-form" autocomplete="off">
+                <label>Código de conexión
+                    <input id="m-codigo" type="password" required placeholder="urbin1.…" autocomplete="off">
                 </label>
-                <div class="adm-acciones">
-                    <button type="submit" class="adm-boton">Conectar</button>
-                    <button type="button" id="m-salir" class="adm-boton-peligro">Cerrar sesión</button>
+                <div>
+                    <button type="submit">Conectar</button>
+                    <button type="button" id="m-salir">Cerrar sesión</button>
                     <a href="index.html" class="adm-boton-secundario">Volver al sitio original</a>
                 </div>
             </form>
         </section>
     </main>
-    <footer class="adm-pie">UrbanBuild · Panel del motor</footer>
+    <footer>UrbanBuild · Panel del motor</footer>
     <script src="js/pag-panel-admin.js"></script>
   <script src="js/ub-acciones.js" defer></script>
   <script src="js/ub-bloqueo.js" defer></script>

@@ -979,7 +979,7 @@ video {
   color: rgb(55 65 81 / 1);
 }
 
-.pg-modulo-area {
+textarea {
   width: 100%;
   border-radius: 0.25rem;
   border-width: 1px;
@@ -989,7 +989,7 @@ video {
   line-height: 1.25rem;
 }
 
-.pg-modulo-area:focus {
+textarea:focus {
   border-color: rgb(215 21 14 / 1);
   outline: 2px solid transparent;
   outline-offset: 2px;
@@ -1007,7 +1007,7 @@ video {
   }
 }
 
-.pg-modulo-entrada {
+input {
   width: 100%;
   border-radius: 0.25rem;
   border-width: 1px;
@@ -1017,7 +1017,7 @@ video {
   line-height: 1.25rem;
 }
 
-.pg-modulo-boton {
+#decision-submit {
   border-radius: 0.25rem;
   background-color: rgb(215 21 14 / 1);
   padding-left: 1.25rem;
@@ -1031,19 +1031,19 @@ video {
   color: rgb(255 255 255 / 1);
 }
 
-.pg-modulo-boton:hover {
+#decision-submit:hover {
   background-color: rgb(176 16 9 / 1);
 }
 
-.pg-modulo-boton {
+#decision-submit {
   border-radius: 100px !important;
 }
 
-.pg-modulo-boton:hover {
+#decision-submit:hover {
   background-color: var(--hik-red-hover) !important;
 }
 
-.pg-salida {
+#decision-result {
   margin-top: 1.25rem;
   white-space: pre-wrap;
   overflow-wrap: break-word;

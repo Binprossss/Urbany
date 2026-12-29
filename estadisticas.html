@@ -32,11 +32,11 @@
         </div>
         <div class="barra-botones">
           <a href="login.html" class="boton-admin" aria-label="Administración"><i class="fas fa-user-shield icono"></i></a>
-          <button id="mobile-nav-btn" data-click="toggleMobileMenu" class="boton-menu" aria-label="Abrir menú" aria-controls="mobile-nav-menu" aria-expanded="false"><i class="fas fa-bars icono"></i></button>
+          <button id="mobile-nav-btn" data-click="toggleMobileMenu" aria-label="Abrir menú" aria-controls="mobile-nav-menu" aria-expanded="false"><i class="fas fa-bars icono"></i></button>
         </div>
       </div>
     </div>
-    <div id="mobile-nav-menu" class="menu-celular hidden">
+    <div id="mobile-nav-menu" class="hidden">
       <div>
         <a href="index.html">Inicio</a>
         <a href="estadisticas.html" class="actual">Estadísticas</a>
@@ -50,20 +50,20 @@
   <main id="main-content" class="principal">
     <div class="ancho">
       <header class="encabezado">
-        <div class="encabezado-fila">
+        <div>
           <div>
-            <p class="sobretitulo">UrbanBuild · Observatorio urbano</p>
+            <p>UrbanBuild · Observatorio urbano</p>
             <h1>Estadísticas de movilidad</h1>
             <p class="descripcion">Indicadores publicados por instituciones y sistemas oficiales del Área Metropolitana de Guadalajara. Cada fuente publica a su ritmo: se muestran sus últimos siete días disponibles, con la fecha de cada dato.</p>
           </div>
           <div class="estado">
             <span class="estado-texto"><span class="status-dot"></span><span id="api-status">Conectando con fuentes…</span></span>
-            <button id="btn-refresh" class="boton-actualizar"><i class="fas fa-rotate-right"></i>Actualizar</button>
+            <button id="btn-refresh"><i class="fas fa-rotate-right"></i>Actualizar</button>
           </div>
         </div>
       </header>
 
-      <section aria-labelledby="diario-title" class="panel caja-diario">
+      <section aria-labelledby="diario-title" class="panel">
         <h2 id="diario-title">Últimos 7 días publicados</h2>
         <p class="nota">Las fechas cambian según la fuente; no son necesariamente de esta semana.</p>
         <div id="diario"><p class="vacio">Consultando fuentes…</p></div>
@@ -71,12 +71,12 @@
 
       <section aria-labelledby="resumen-title" class="resumen">
         <h2 id="resumen-title">Resumen del último dato publicado</h2>
-        <div id="resumen" class="rejilla-resumen"></div>
+        <div id="resumen"></div>
       </section>
 
-      <details class="panel desglose">
+      <details class="panel">
         <summary><h2>Ver todas las tablas</h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
-        <div id="tablas" class="rejilla-tablas"></div>
+        <div id="tablas"></div>
         <p class="nota">Sin datos: vehicular, peatonal, rutas y frecuencias de camión, ruido, emisiones y detalle por colonia.</p>
       </details>
 
@@ -89,7 +89,7 @@
 
   <footer class="pie">
     <p>&copy; 2026 UrbanBuild · Plataforma de Inteligencia Urbana y Movilidad</p>
-    <p class="">Indicadores con atribución a sus fuentes originales.</p>
+    <p>Indicadores con atribución a sus fuentes originales.</p>
   </footer>
   <script type="module" src="js/pag-estadisticas.js"></script>
   <script src="js/ub-acciones.js" defer></script>

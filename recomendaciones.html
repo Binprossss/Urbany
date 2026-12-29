@@ -75,24 +75,24 @@
     <div class="pg-bloque-final">
       <div class="pg-panel">
         <h2 class="pg-panel-titulo">
-          <i class="fas fa-brain pg-icono-ia" aria-hidden="true"></i> Consulta la normativa
+          <i class="fas fa-brain" aria-hidden="true"></i> Consulta la normativa
         </h2>
         <p class="pg-panel-ayuda">Escribe tu problema y aquí mismo verás la recomendación. También aparecen las preguntas que le hagas a URBIN desde el inicio.</p>
 
-        <form id="rag-form" class="pg-rec-formulario" novalidate>
+        <form id="rag-form" novalidate>
           <label for="rag-query" class="pg-etiqueta">Consulta normativa</label>
-          <div class="pg-rec-campos">
+          <div>
             <input type="text" id="rag-query" maxlength="500" class="pg-area" placeholder="Pregunta con tus palabras. Ej. ¿Cómo deben ser las banquetas?" autocomplete="off">
-            <button type="submit" id="rag-submit" class="pg-rec-boton">Obtener recomendación</button>
+            <button type="submit" id="rag-submit">Obtener recomendación</button>
           </div>
         </form>
 
-        <p id="rag-results" class="hidden pg-estado" role="status" aria-live="polite"></p>
+        <p id="rag-results" class="hidden" role="status" aria-live="polite"></p>
       </div>
     </div>
 
     <section class="pg-bloque-final" aria-labelledby="rec-titulo">
-      <h2 id="rec-titulo" class="pg-subtitulo">Tus recomendaciones</h2>
+      <h2 id="rec-titulo">Tus recomendaciones</h2>
       <div id="rec-lista" class="pg-formulario"></div>
     </section>
 
@@ -103,7 +103,7 @@
       </div>
       <div class="card-architecture pg-tarjeta-nota">
         <p>URBIN responde con estos documentos. Para confirmar qué norma respalda una recomendación, revisa el artículo citado en el PDF.</p>
-        <ul class="pg-vinetas">
+        <ul>
           <li><a class="pg-enlace-bloque" href="pdf/Codigo-Urbano.pdf" target="_blank" rel="noopener">Código Urbano (PDF)</a></li>
           <li><a class="pg-enlace-bloque" href="pdf/Reglamento-Zonificacion.pdf" target="_blank" rel="noopener">Reglamento de Zonificación (PDF)</a></li>
           <li><a class="pg-enlace-bloque" href="pdf/Ley-Movilidad.pdf" target="_blank" rel="noopener">Ley de Movilidad (PDF)</a></li>

@@ -109,21 +109,21 @@
         <form id="decision-form" class="pg-formulario" novalidate>
           <div>
             <label for="decision-question" class="pg-etiqueta">Pregunta o problema a evaluar</label>
-            <textarea id="decision-question" rows="4" required maxlength="2000" class="pg-modulo-area" placeholder="Describe el problema, ubicación o alternativas que deseas evaluar"></textarea>
+            <textarea id="decision-question" rows="4" required maxlength="2000" placeholder="Describe el problema, ubicación o alternativas que deseas evaluar"></textarea>
           </div>
           <div class="pg-dos-columnas">
             <div>
               <label for="decision-lat" class="pg-etiqueta">Latitud (opcional)</label>
-              <input id="decision-lat" type="number" step="any" min="-90" max="90" class="pg-modulo-entrada" placeholder="Ej. 20.6668" autocomplete="off">
+              <input id="decision-lat" type="number" step="any" min="-90" max="90" placeholder="Ej. 20.6668" autocomplete="off">
             </div>
             <div>
               <label for="decision-lon" class="pg-etiqueta">Longitud (opcional)</label>
-              <input id="decision-lon" type="number" step="any" min="-180" max="180" class="pg-modulo-entrada" placeholder="Ej. -103.3868" autocomplete="off">
+              <input id="decision-lon" type="number" step="any" min="-180" max="180" placeholder="Ej. -103.3868" autocomplete="off">
             </div>
           </div>
-          <button type="submit" id="decision-submit" class="pg-modulo-boton">Consultar en URBIN</button>
+          <button type="submit" id="decision-submit">Consultar en URBIN</button>
         </form>
-        <div id="decision-result" class="hidden pg-salida" role="status" aria-live="polite"></div>
+        <div id="decision-result" class="hidden" role="status" aria-live="polite"></div>
       </div>
     </div>
 
