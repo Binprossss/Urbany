@@ -23,3 +23,13 @@ test('una lista guardada dañada no rompe la página', () => {
   for (const mal of [null, '', '{', '{}', '[null, 3, {"nombre":"x"}]']) assert.deepStrictEqual(leerLista(mal), []);
   assert.strictEqual(leerLista(JSON.stringify(Array(30).fill(p('a', 1, 1, 1, 1)))).length, 20);
 });
+
+const fs = require('node:fs');
+const leer = f => fs.readFileSync(__dirname + '/../' + f, 'utf8');
+test('la página tiene el priorizador y un CSS corto y hecho a mano', () => {
+  const html = leer('toma-de-decisiones.html'), css = leer('css/pag-toma-de-decisiones.css');
+  for (const id of ['prioridad-form', 'prioridad-filas', 'prioridad-urbin', 'decision-form']) assert.match(html, new RegExp(`id="${id}"`));
+  assert.doesNotMatch(html, /class="pg-|\sstyle=/);
+  assert.doesNotMatch(css, /tailwind|--tw|\\:|:not\(\[hidden\]\)/i);
+  assert.ok(css.split('\n').length <= 200);
+});
