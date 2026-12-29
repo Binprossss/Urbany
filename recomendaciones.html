@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" class="pg-pagina">
+<html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta property="og:title" content="Recomendaciones urbanas | UrbanBuild">
@@ -21,104 +21,79 @@
 
   <link rel="stylesheet" href="css/ub.css">
   <script src="js/ub-boot.js"></script>
-<link rel="stylesheet" href="css/pag-recomendaciones.css">
+<link rel="stylesheet" href="css/reinicio.css">
+  <link rel="stylesheet" href="css/pag-recomendaciones.css">
 </head>
-<body class="pg-rec-cuerpo">
+<body>
 
-  <nav class="pg-rec-barra" aria-label="Principal">
-    <div class="pg-ancho">
-      <div class="pg-barra-fila">
-        <div class="pg-logo">
-          <a href="index.html" class="pg-logo-enlace" aria-label="UrbanBuild, ir al inicio"><span class="pg-logo-negro">Urban</span><span class="pg-marca">Build</span></a>
-        </div>
-        <div class="menu-escritorio pg-menu">
-          <a href="index.html" class="pg-menu-enlace">Inicio</a>
-          <a href="estadisticas.html" class="pg-menu-enlace">Estadísticas</a>
-          <a href="normatividad.html" class="pg-menu-enlace">Normativa</a>
-          <a href="recomendaciones.html" aria-current="page" class="pg-menu-activo">Recomendaciones</a>
-          <a href="toma-de-decisiones.html" class="pg-menu-enlace">Toma de Decisiones</a>
-        </div>
-        <div class="pg-acciones">
-          <button type="button" id="mobile-nav-btn" data-click="toggleMobileMenu" class="pg-hamburguesa" aria-label="Abrir menú" aria-controls="mobile-nav-menu" aria-expanded="false">
-            <i class="fas fa-bars pg-icono-menu" aria-hidden="true"></i>
-          </button>
-        </div>
+  <nav aria-label="Principal">
+    <div>
+      <a href="index.html" aria-label="UrbanBuild, ir al inicio">Urban<span>Build</span></a>
+      <div class="menu-escritorio">
+        <a href="index.html">Inicio</a>
+        <a href="estadisticas.html">Estadísticas</a>
+        <a href="normatividad.html">Normativa</a>
+        <a href="recomendaciones.html" aria-current="page">Recomendaciones</a>
+        <a href="toma-de-decisiones.html">Toma de Decisiones</a>
+      </div>
+      <div class="acciones">
+        <button type="button" id="mobile-nav-btn" data-click="toggleMobileMenu" aria-label="Abrir menú" aria-controls="mobile-nav-menu" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
       </div>
     </div>
-    <div id="mobile-nav-menu" class="hidden pg-menu-movil">
-      <div class="pg-menu-movil-lista">
-        <a href="index.html" class="pg-movil-enlace">Inicio</a>
-        <a href="estadisticas.html" class="pg-movil-enlace">Estadísticas</a>
-        <a href="normatividad.html" class="pg-movil-enlace">Normativa</a>
-        <a href="recomendaciones.html" aria-current="page" class="pg-movil-activo">Recomendaciones</a>
-        <a href="toma-de-decisiones.html" class="pg-movil-enlace">Toma de Decisiones</a>
-      </div>
+    <div id="mobile-nav-menu" class="hidden">
+      <a href="index.html">Inicio</a>
+      <a href="estadisticas.html">Estadísticas</a>
+      <a href="normatividad.html">Normativa</a>
+      <a href="recomendaciones.html" aria-current="page">Recomendaciones</a>
+      <a href="toma-de-decisiones.html">Toma de Decisiones</a>
     </div>
   </nav>
 
-  <main id="main-content" class="pg-rec-principal">
+  <main id="main-content">
 
-    <div class="pg-bloque">
-      <div class="pg-encabezado">
+    <header>
+      <div>
+        <h1><span><i class="fas fa-book" aria-hidden="true"></i></span>3. Recomendaciones</h1>
+        <p>Respuestas a tus problemas urbanos con base en leyes, reglamentos y códigos de urbanismo.</p>
+      </div>
+    </header>
+
+    <section class="caja amplia">
+      <h2><i class="fas fa-brain" aria-hidden="true"></i>Consulta la normativa</h2>
+      <p>Escribe tu problema y aquí mismo verás la recomendación. También aparecen las preguntas que le hagas a URBIN desde el inicio.</p>
+      <form id="rag-form" novalidate>
+        <label for="rag-query">Consulta normativa</label>
         <div>
-          <div class="pg-encabezado-fila">
-            <span class="pg-insignia"><i class="fas fa-book" aria-hidden="true"></i></span>
-            <h1 class="pg-rec-titulo">3. Recomendaciones</h1>
-          </div>
-          <p class="pg-rec-intro">
-            Respuestas a tus problemas urbanos con base en leyes, reglamentos y códigos de urbanismo.
-          </p>
+          <input type="text" id="rag-query" maxlength="500" placeholder="Pregunta con tus palabras. Ej. ¿Cómo deben ser las banquetas?" autocomplete="off">
+          <button type="submit" id="rag-submit">Obtener recomendación</button>
         </div>
-      </div>
-    </div>
-
-    <div class="pg-bloque-final">
-      <div class="pg-panel">
-        <h2 class="pg-panel-titulo">
-          <i class="fas fa-brain" aria-hidden="true"></i> Consulta la normativa
-        </h2>
-        <p class="pg-panel-ayuda">Escribe tu problema y aquí mismo verás la recomendación. También aparecen las preguntas que le hagas a URBIN desde el inicio.</p>
-
-        <form id="rag-form" novalidate>
-          <label for="rag-query" class="pg-etiqueta">Consulta normativa</label>
-          <div>
-            <input type="text" id="rag-query" maxlength="500" class="pg-area" placeholder="Pregunta con tus palabras. Ej. ¿Cómo deben ser las banquetas?" autocomplete="off">
-            <button type="submit" id="rag-submit">Obtener recomendación</button>
-          </div>
-        </form>
-
-        <p id="rag-results" class="hidden" role="status" aria-live="polite"></p>
-      </div>
-    </div>
-
-    <section class="pg-bloque-final" aria-labelledby="rec-titulo">
-      <h2 id="rec-titulo">Tus recomendaciones</h2>
-      <div id="rec-lista" class="pg-formulario"></div>
+      </form>
+      <p id="rag-results" class="hidden" role="status" aria-live="polite"></p>
     </section>
 
-    <div class="pg-ancho">
-      <div class="pg-centrado">
-        <h2 class="pg-subtitulo-centrado">Fuentes disponibles</h2>
-        <div class="pg-linea-corta"></div>
-      </div>
-      <div class="card-architecture pg-tarjeta-nota">
+    <section aria-labelledby="rec-titulo">
+      <h2 id="rec-titulo">Tus recomendaciones</h2>
+      <div id="rec-lista"></div>
+    </section>
+
+    <section class="fuentes">
+      <h2>Fuentes disponibles</h2>
+      <div class="card-architecture">
         <p>URBIN responde con estos documentos. Para confirmar qué norma respalda una recomendación, revisa el artículo citado en el PDF.</p>
         <ul>
-          <li><a class="pg-enlace-bloque" href="pdf/Codigo-Urbano.pdf" target="_blank" rel="noopener">Código Urbano (PDF)</a></li>
-          <li><a class="pg-enlace-bloque" href="pdf/Reglamento-Zonificacion.pdf" target="_blank" rel="noopener">Reglamento de Zonificación (PDF)</a></li>
-          <li><a class="pg-enlace-bloque" href="pdf/Ley-Movilidad.pdf" target="_blank" rel="noopener">Ley de Movilidad (PDF)</a></li>
-          <li><a class="pg-enlace-bloque" href="pdf/Ley-Inclusion.pdf" target="_blank" rel="noopener">Ley de Inclusión (PDF)</a></li>
-          <li><a class="pg-enlace-bloque" href="pdf/Discapacitados.pdf" target="_blank" rel="noopener">Accesibilidad para personas con discapacidad (PDF)</a></li>
+          <li><a href="pdf/Codigo-Urbano.pdf" target="_blank" rel="noopener">Código Urbano (PDF)</a></li>
+          <li><a href="pdf/Reglamento-Zonificacion.pdf" target="_blank" rel="noopener">Reglamento de Zonificación (PDF)</a></li>
+          <li><a href="pdf/Ley-Movilidad.pdf" target="_blank" rel="noopener">Ley de Movilidad (PDF)</a></li>
+          <li><a href="pdf/Ley-Inclusion.pdf" target="_blank" rel="noopener">Ley de Inclusión (PDF)</a></li>
+          <li><a href="pdf/Discapacitados.pdf" target="_blank" rel="noopener">Accesibilidad para personas con discapacidad (PDF)</a></li>
         </ul>
       </div>
-    </div>
+    </section>
 
   </main>
 
-  <footer class="pg-rec-pie">
-    <div class="pg-pie-texto">
-      <p>&copy; 2026 UrbanBuild. Todos los derechos reservados. Escuela Politécnica de Guadalajara.</p>
-    </div>
+  <footer>
+    <p>&copy; 2026 UrbanBuild. Todos los derechos reservados. Escuela Politécnica de Guadalajara.</p>
   </footer>
 
   <script src="js/pag-recomendaciones.js"></script>
