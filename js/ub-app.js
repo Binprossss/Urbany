@@ -338,7 +338,7 @@ const heroSlides = [
             if (!cont) return false;
             if (mapOlmos) { mapOlmos.invalidateSize(); return true; }
             if (typeof L === 'undefined' || !L.map) {
-                cont.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:16px;text-align:center;font-size:12px;color:#475569;background:#f1f5f9">No se pudo cargar el mapa. Revisa tu conexion y vuelve a abrir el asistente.</div>';
+                cont.innerHTML = '<div class="ub-mapa-sin-carga">No se pudo cargar el mapa. Revisa tu conexion y vuelve a abrir el asistente.</div>';
                 return false;
             }
             if (cont._leaflet_id) { try { cont._leaflet_id = null; cont.innerHTML = ''; } catch (_) {} }
@@ -691,22 +691,22 @@ const heroSlides = [
                 hudText.innerHTML = `Tramo A-B: <span class="hud-accent">${distStr}</span> | <span class="text-slate-300 text-[10px]">${jerarquia.split('(')[0].trim()}</span>`;
             }
             const popupAB = `
-              <div style="font-family:var(--hik-font); min-width:220px; color:#0f172a;">
-                <div style="font-weight:800; font-size:12px; color:#ea580c; display:flex; align-items:center; gap:5px; margin-bottom:4px;">
+              <div class="ub-popup">
+                <div class="ub-popup-titulo-tramo">
                   <i class="fa-solid fa-road"></i> Tramo Vial A-B
                 </div>
-                <div style="font-size:11px; margin-bottom:2px;"><strong>Longitud lineal:</strong> <span style="color:#0284c7; font-weight:700;">${distStr}</span></div>
-                <div style="font-size:10px; color:#475569; margin-bottom:6px;"><strong>Jerarquía:</strong> ${jerarquia}</div>
-                <div style="font-size:9.5px; background:#f8fafc; padding:4px 6px; border-radius:4px; border:1px solid #e2e8f0; margin-bottom:8px; line-height:1.3;">
+                <div class="ub-popup-dato"><strong>Longitud lineal:</strong> <span class="ub-popup-azul">${distStr}</span></div>
+                <div class="ub-popup-jerarquia"><strong>Jerarquía:</strong> ${jerarquia}</div>
+                <div class="ub-popup-nota">
                   Arrastra los puntos <strong>A</strong> o <strong>B</strong> para reajustar el tramo vial.
                 </div>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px;">
-                  <button type="button" data-click="consultarTramoAB" data-args="${escapeHTML(JSON.stringify([distStr, jerarquia]))}"
-                    style="background:#ea580c; color:#fff; font-size:10px; font-weight:700; padding:4px 6px; border-radius:6px; border:0; cursor:pointer;">
+                <div class="ub-popup-botones">
+                  <button class="ub-popup-btn-naranja" type="button" data-click="consultarTramoAB" data-args="${escapeHTML(JSON.stringify([distStr, jerarquia]))}"
+                   >
                     Evaluar Vialidad
                   </button>
-                  <button type="button" data-click="invertirPuntosAB"
-                    style="background:#334155; color:#fff; font-size:10px; font-weight:700; padding:4px 6px; border-radius:6px; border:0; cursor:pointer;">
+                  <button class="ub-popup-btn-gris" type="button" data-click="invertirPuntosAB"
+                   >
                     Invertir A ⇄ B
                   </button>
                 </div>
@@ -860,29 +860,29 @@ function limpiarMedicionAB() {
                     const displayCoords = document.getElementById('coordsDisplayText') || document.getElementById('coordsDisplayVal');
                     if (displayCoords) displayCoords.innerText = `${centroide.lat.toFixed(4)}, ${centroide.lng.toFixed(4)}`;
                     const popupContent = `
-                      <div style="font-family:var(--hik-font); font-size:11px; color:#0f172a; min-width:215px;">
-                        <div style="font-weight:800; font-size:12px; color:#0284c7; display:flex; align-items:center; gap:5px; margin-bottom:4px;">
+                      <div class="ub-popup-predio">
+                        <div class="ub-popup-titulo-predio">
                           <i class="fa-solid fa-draw-polygon"></i> Predio Catastral Delimitado
                         </div>
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px; font-size:10px; margin-bottom:6px; background:#f8fafc; padding:4px 6px; border-radius:4px; border:1px solid #e2e8f0;">
-                          <div><strong>Superficie:</strong><br><span style="color:#0284c7; font-weight:700;">${areaStr}</span></div>
-                          <div><strong>Perímetro:</strong><br><span style="color:#334155; font-weight:700;">${perim.toFixed(1)} m</span></div>
+                        <div class="ub-popup-medidas">
+                          <div><strong>Superficie:</strong><br><span class="ub-popup-azul">${areaStr}</span></div>
+                          <div><strong>Perímetro:</strong><br><span class="ub-popup-gris">${perim.toFixed(1)} m</span></div>
                         </div>
-                        <div style="font-size:9.5px; color:#64748b; margin-bottom:6px;">
+                        <div class="ub-popup-ayuda">
                           <i class="fa-solid fa-arrows-up-down-left-right text-[8.5px]"></i> Puedes arrastrar cualquier vértice numerado para calibrar el trazo.
                         </div>
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-bottom:4px;">
-                          <button type="button" data-click="consultarPoligonoPredio" data-args="[${areaM2.toFixed(1)}, ${perim.toFixed(1)}, ${verticesPoligono.length}, ${centroide.lat}, ${centroide.lng}]"
-                            style="background:#D7150E; color:#fff; font-size:10.5px; font-weight:700; padding:4px 6px; border-radius:6px; border:0; cursor:pointer;">
+                        <div class="ub-popup-botones-predio">
+                          <button class="ub-popup-btn-rojo" type="button" data-click="consultarPoligonoPredio" data-args="[${areaM2.toFixed(1)}, ${perim.toFixed(1)}, ${verticesPoligono.length}, ${centroide.lat}, ${centroide.lng}]"
+                           >
                             Dictamen
                           </button>
-                          <button type="button" data-click="cargarAreaPoligonoEnCalc"
-                            style="background:#334155; color:#fff; font-size:10.5px; font-weight:700; padding:4px 6px; border-radius:6px; border:0; cursor:pointer;">
+                          <button class="ub-popup-btn-pizarra" type="button" data-click="cargarAreaPoligonoEnCalc"
+                           >
                             COS/CUS
                           </button>
                         </div>
-                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:9.5px; border-top:1px solid #f1f5f9; padding-top:4px;">
-                          <button type="button" data-click="copiarGeoJsonPoligono" style="background:none; border:0; color:#0284c7; font-weight:600; cursor:pointer; font-size:9.5px; padding:0;">
+                        <div class="ub-popup-pie">
+                          <button class="ub-popup-enlace" type="button" data-click="copiarGeoJsonPoligono">
                             Copiar GeoJSON
                           </button>
                         </div>
@@ -1848,15 +1848,14 @@ function cambiarSeccionPrincipal(sec) {
                 ov.setAttribute('aria-modal', 'true');
                 ov.setAttribute('aria-labelledby', 'urbin-nivel-t');
                 ov.setAttribute('aria-describedby', 'urbin-nivel-d');
-                ov.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.72);backdrop-filter:blur(3px)';
+                ov.className = 'ub-nivel-velo';
                 ov.innerHTML =
-                    '<style>@keyframes ubNivelIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}#urbin-nivel-modal>div{animation:ubNivelIn .25s ease both}#urbin-nivel-modal button[data-n]{transition:transform .15s,box-shadow .15s,border-color .15s}#urbin-nivel-modal button[data-n]:hover,#urbin-nivel-modal button[data-n]:focus-visible{transform:translateY(-2px);box-shadow:0 8px 20px rgba(215,21,14,.18);border-color:#D7150E!important;outline:none}@media(prefers-reduced-motion:reduce){#urbin-nivel-modal>div{animation:none}#urbin-nivel-modal button[data-n]{transition:none}}</style>' +
-                    '<div style="background:#fff;color:#0f172a;max-width:440px;width:100%;border-radius:20px;padding:24px;box-shadow:0 25px 60px rgba(0,0,0,.35);border-top:5px solid #D7150E">' +
-                    '<h2 id="urbin-nivel-t" style="font-size:18px;font-weight:800;margin:0 0 6px">¿Cómo quieres que te conteste URBIN?</h2>' +
-                    '<p id="urbin-nivel-d" style="font-size:13px;color:#475569;margin:0 0 16px;line-height:1.5">Elige una opción para empezar. Podrás cambiarla cuando quieras con el botón "Modo" que está sobre el cuadro de texto.</p>' +
-                    '<div style="display:grid;gap:10px">' +
-                    '<button type="button" data-n="casual" style="text-align:left;border:2px solid #fecaca;background:#fff;border-radius:14px;padding:12px 14px;cursor:pointer"><strong style="display:block;font-size:14px;color:#b91c1c"><i class="fa-solid fa-comments" aria-hidden="true"></i> Lenguaje simple</strong><span style="font-size:12px;color:#475569">Explicado como a una persona común: lo que más importa, con ejemplos y sin tecnicismos.</span></button>' +
-                    '<button type="button" data-n="tecnico" style="text-align:left;border:2px solid #e2e8f0;background:#fff;border-radius:14px;padding:12px 14px;cursor:pointer"><strong style="display:block;font-size:14px;color:#0f172a"><i class="fa-solid fa-ruler-combined" aria-hidden="true"></i> Lenguaje técnico</strong><span style="font-size:12px;color:#475569">Criterios, artículos y valores del reglamento, para profesionales de la construcción y el urbanismo.</span></button>' +
+                    '<div class="ub-nivel-caja">' +
+                    '<h2 class="ub-nivel-titulo" id="urbin-nivel-t">¿Cómo quieres que te conteste URBIN?</h2>' +
+                    '<p class="ub-nivel-texto" id="urbin-nivel-d">Elige una opción para empezar. Podrás cambiarla cuando quieras con el botón "Modo" que está sobre el cuadro de texto.</p>' +
+                    '<div class="ub-nivel-opciones">' +
+                    '<button class="ub-nivel-casual" type="button" data-n="casual"><strong class="ub-nivel-casual-titulo"><i class="fa-solid fa-comments" aria-hidden="true"></i> Lenguaje simple</strong><span class="ub-nivel-detalle">Explicado como a una persona común: lo que más importa, con ejemplos y sin tecnicismos.</span></button>' +
+                    '<button class="ub-nivel-tecnico" type="button" data-n="tecnico"><strong class="ub-nivel-tecnico-titulo"><i class="fa-solid fa-ruler-combined" aria-hidden="true"></i> Lenguaje técnico</strong><span class="ub-nivel-detalle">Criterios, artículos y valores del reglamento, para profesionales de la construcción y el urbanismo.</span></button>' +
                     '</div></div>';
                 const botones = Array.from(ov.querySelectorAll('button'));
                 const desborde = document.body.style.overflow;
@@ -3254,29 +3253,6 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
     return node;
   }
 
-  var CSS = [
-    '.ub-qr-overlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.6)}',
-    '.ub-qr-overlay.is-open{display:flex;animation:ub-qr-fade .15s ease-out}',
-    '.ub-qr-modal{position:relative;width:min(760px,94vw);max-width:none;max-height:94vh;overflow:auto;background:#fff;color:#1a1a1a;border:1px solid #e5e7eb;border-radius:14px;padding:44px clamp(20px,5vw,56px) 36px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}',
-    '.ub-qr-modal h3{margin:0 0 10px;padding:0 36px;font-size:clamp(22px,4vw,32px);line-height:1.25;font-weight:700}',
-    '.ub-qr-modal p{margin:0 0 22px;color:#4b5563;font-size:clamp(15px,2.4vw,18px);line-height:1.5}',
-    '.ub-qr-img{display:block;width:min(420px,100%);height:auto;margin:0 auto 24px;border:0;border-radius:4px;background:#fff;padding:8px;box-sizing:border-box;image-rendering:pixelated}',
-    '.ub-qr-svg{display:block;width:min(420px,100%);height:auto;margin:0 auto 24px;border:0;border-radius:4px;background:#fff;padding:8px;box-sizing:border-box;color:#000}',
-    '.ub-qr-fallback{margin:0 0 14px;padding:12px;border:1px dashed #9ca3af;border-radius:4px;font-size:13px;word-break:break-all}',
-    '.ub-qr-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}',
-    '.ub-qr-btn{display:inline-block;font:inherit;font-weight:600;font-size:clamp(15px,2.2vw,17px);line-height:1.2;padding:13px 24px;border-radius:7px;cursor:pointer;text-decoration:none;border:1px solid #D7150E}',
-    '.ub-qr-dl{background:#D7150E;color:#fff}',
-    '.ub-qr-dl:hover{background:#a80f1c}',
-    '.ub-qr-sec{background:#fff;color:#D7150E}',
-    '.ub-qr-sec:hover{background:#fdf2f3}',
-    '.ub-qr-status{min-height:18px;margin:10px 0 0;font-size:12px;color:#4b5563}',
-    '.ub-qr-btn:focus-visible,.ub-qr-x:focus-visible,#ub-qr-btn:focus-visible{outline:3px solid #D7150E;outline-offset:2px}',
-    '.ub-qr-x{position:absolute;top:12px;right:16px;background:none;border:0;font-size:32px;line-height:1;color:#4b5563;cursor:pointer;padding:4px 8px}',
-    'body.ub-qr-lock{overflow:hidden}',
-    '@keyframes ub-qr-fade{from{opacity:0}to{opacity:1}}',
-    '@media (prefers-reduced-motion:reduce){.ub-qr-overlay.is-open{animation:none}}',
-    '@media print{.ub-qr-overlay,#ub-qr-btn{display:none!important}}'
-  ].join('\n');
 
   function qrSvg(texto) {
     var qr = window.qrcode(0, 'M');
@@ -3312,8 +3288,7 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
   function init() {
     if (document.getElementById('ub-qr-overlay')) return;
 
-    document.head.appendChild(el('style', { id: 'ub-qr-css' }, CSS));
-
+    
     // El QR se dibuja como SVG sin fondo (hereda el color del texto). El PNG solo es respaldo.
     var img = el('img', {
       className: 'ub-qr-img',
@@ -3323,7 +3298,7 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
       height: '240',
       decoding: 'async'
     });
-    var qrBox = el('div', { className: 'ub-qr-box', style: 'min-height:min(420px,70vw)' });
+    var qrBox = el('div', { className: 'ub-qr-box ub-qr-alto' });
     var status = el('p', { className: 'ub-qr-status', role: 'status', 'aria-live': 'polite' });
     var closeBtn = el('button', { type: 'button', className: 'ub-qr-x', 'aria-label': 'Cerrar' }, '×');
     var copyBtn = el('button', { type: 'button', className: 'ub-qr-btn ub-qr-sec' }, 'Copiar enlace');
@@ -3370,7 +3345,7 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
       cont.appendChild(trigger);
     } else {
       document.body.appendChild(trigger);
-      trigger.style.cssText = 'position:fixed;top:16px;right:16px;z-index:99999;background:#fff;padding:8px;border-radius:50%;box-shadow:0 2px 5px rgba(0,0,0,.2)';
+      trigger.classList.add('ub-qr-suelto');
     }
 
     var lastFocus = null, generado = false;

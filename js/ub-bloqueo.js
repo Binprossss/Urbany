@@ -30,7 +30,7 @@
       n = document.createElement('div');
       n.id = 'ub-bloqueo-aviso';
       n.setAttribute('role', 'alert');
-      n.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:100000;max-width:90vw;padding:10px 16px;border-radius:8px;background:#7f1d1d;color:#fff;font-size:14px';
+      n.className = 'ub-aviso';
       document.body.appendChild(n);
     }
     n.textContent = 'Se quitó código no permitido del texto.';

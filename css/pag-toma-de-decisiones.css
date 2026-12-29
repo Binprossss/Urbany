@@ -1,3 +1,9 @@
+/* Antes en <style> de toma-de-decisiones.html. Va primero para que el resto lo pueda ajustar. */
+    body { font-family: var(--hik-font); }
+    .card-architecture { background:#fff; border:1px solid #e5e7eb; border-radius:6px; transition:all .2s ease; }
+    .card-architecture:hover { box-shadow:0 10px 25px -5px rgba(0,0,0,.1); transform:translateY(-2px); }
+  
+
 /*
 Reinicio base de estilos. Partes derivadas de Tailwind CSS, licencia MIT, (c) Tailwind Labs, Inc.
 */

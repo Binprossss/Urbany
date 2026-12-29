@@ -396,9 +396,7 @@
     a.href = '#' + main.id;
     a.className = 'skip-link';
     a.textContent = 'Saltar al contenido';
-    a.style.cssText = 'position:fixed;left:12px;top:-60px;z-index:2147483000;background:#D7150E;color:#fff;padding:10px 16px;border-radius:6px;font-weight:700;font-size:13px;text-decoration:none;transition:top .2s';
-    a.addEventListener('focus', function () { a.style.top = '12px'; });
-    a.addEventListener('blur', function () { a.style.top = '-60px'; });
+    a.classList.add('ub-saltar');
     document.body.insertBefore(a, document.body.firstChild);
   }
   var pendiente = false;
@@ -471,7 +469,7 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { mega.hidden = true; nav.classList.remove('hik-open'); } });
     /* Recursos ▾ */
     var wrap = el('div', { class: 'hik-dd' });
-    wrap.innerHTML = '<button type="button" class="text-sm font-semibold text-gray-600 hover:text-hikred transition-colors py-2" aria-haspopup="true" aria-expanded="false">Recursos <i class="fa-solid fa-chevron-down" aria-hidden="true" style="font-size:9px"></i></button><div class="hik-dd-panel" hidden>' + RES.map(function (r) { return '<a href="' + r[1] + '">' + esc(r[0]) + '</a>'; }).join('') + '</div>';
+    wrap.innerHTML = '<button type="button" class="text-sm font-semibold text-gray-600 hover:text-hikred transition-colors py-2" aria-haspopup="true" aria-expanded="false">Recursos <i class="fa-solid fa-chevron-down ub-flecha-menu" aria-hidden="true"></i></button><div class="hik-dd-panel" hidden>' + RES.map(function (r) { return '<a href="' + r[1] + '">' + esc(r[0]) + '</a>'; }).join('') + '</div>';
     desktop.appendChild(wrap);
     var btn = wrap.firstChild, panel = wrap.lastChild;
     function setDD(v) { panel.hidden = !v; btn.setAttribute('aria-expanded', v ? 'true' : 'false'); }
@@ -516,7 +514,7 @@
       '<div><h3>UrbanBuild</h3><p>Plataforma de movilidad urbana con IA para la Zona Metropolitana de Guadalajara. Datos de demostración.</p></div>' +
       '<div><h3>Módulos</h3>' + MODS.map(function (m) { return '<a href="' + m.href + '">' + esc(m.t) + '</a>'; }).join('') + '</div>' +
       '<div><h3>Recursos</h3>' + RES.map(function (r) { return '<a href="' + r[1] + '">' + esc(r[0]) + '</a>'; }).join('') + '</div>' +
-      '<div><h3>Institución</h3><p>Escuela Politécnica de Guadalajara<br>Universidad de Guadalajara<br>EXPOLITEC 2026B</p><p style="margin-top:10px;font-size:11px">Fotografías: <a href="https://unsplash.com" target="_blank" rel="noopener" style="display:inline">Unsplash</a></p></div>');
+      '<div><h3>Institución</h3><p>Escuela Politécnica de Guadalajara<br>Universidad de Guadalajara<br>EXPOLITEC 2026B</p><p class="ub-pie-creditos">Fotografías: <a class="ub-en-linea" href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></p></div>');
     (inner ? inner.parentNode : f).insertBefore(cols, inner);
   }
 

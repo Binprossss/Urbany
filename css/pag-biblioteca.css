@@ -907,3 +907,10 @@ video {
 .hover\:text-hikred:hover {
   color: rgb(215 21 14 / 1);
 }
+
+/* Antes en <style> de biblioteca.html */
+  mark { background: #fde68a; color: inherit; padding: 0 1px; border-radius: 2px; }
+  .doc-off { opacity: .45; }
+
+/* Progreso inicial */
+html:root body .bib-en-cero{width:0%;}

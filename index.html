@@ -100,22 +100,22 @@
     <section id="modulos" class="apl-historia" aria-label="Las cuatro fases">
       <div class="apl-fijo">
         <article class="apl-paso">
-          <div class="apl-foto" style="background-image:url('https://images.unsplash.com/photo-1644354821516-fea26e2bda92?q=80&w=1600&auto=format&fit=crop')" aria-hidden="true"></div>
+          <div class="apl-foto apl-foto-1" aria-hidden="true"></div>
           <div class="apl-texto"><span>1. Estadísticas</span><h2>Cuenta lo que pasa en la calle.</h2><p>Conteo de peatones y vehículos a partir de foto o video.</p><a href="estadisticas.html">Ver módulo <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
           <a class="apl-todo" href="estadisticas.html" tabindex="-1" aria-hidden="true"></a>
         </article>
         <article class="apl-paso">
-          <div class="apl-foto" style="background-image:url('https://images.unsplash.com/photo-1499669404910-ba8b35824a3c?q=80&w=1600&auto=format&fit=crop')" aria-hidden="true"></div>
+          <div class="apl-foto apl-foto-2" aria-hidden="true"></div>
           <div class="apl-texto"><span>2. Normativa</span><h2>Cruza cada dato con la norma.</h2><p>Reglamentos y normativas municipales vigentes.</p><a href="normatividad.html">Ver módulo <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
           <a class="apl-todo" href="normatividad.html" tabindex="-1" aria-hidden="true"></a>
         </article>
         <article class="apl-paso">
-          <div class="apl-foto" style="background-image:url('https://images.unsplash.com/photo-1765273558882-2f281ab58454?q=80&w=1600&auto=format&fit=crop')" aria-hidden="true"></div>
+          <div class="apl-foto apl-foto-3" aria-hidden="true"></div>
           <div class="apl-texto"><span>3. Recomendaciones</span><h2>Propone qué cambiar.</h2><p>Guía de intervención visual y estructural con fundamento normativo.</p><a href="recomendaciones.html">Ver módulo <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
           <a class="apl-todo" href="recomendaciones.html" tabindex="-1" aria-hidden="true"></a>
         </article>
         <article class="apl-paso">
-          <div class="apl-foto" style="background-image:url('https://images.unsplash.com/photo-1529792083865-d23889753466?q=80&w=1600&auto=format&fit=crop')" aria-hidden="true"></div>
+          <div class="apl-foto apl-foto-4" aria-hidden="true"></div>
           <div class="apl-texto"><span>4. Toma de decisiones</span><h2>Decide qué va primero.</h2><p>Panel ejecutivo para priorizar proyectos y presupuesto.</p><a href="toma-de-decisiones.html">Ver módulo <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
           <a class="apl-todo" href="toma-de-decisiones.html" tabindex="-1" aria-hidden="true"></a>
         </article>
@@ -153,13 +153,13 @@
   </div>
 
 
-  <div id="urbin-fab" style="position: fixed; bottom: 24px; right: 24px; z-index: 9999;">
-    <button type="button" data-click="toggleOlmosModal" class="btn-ia-flotante" aria-label="Abrir asistente URBIN IA" style="background-color: #ffffff; color: #000000; height: 56px; border-radius: 28px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); border: 1px solid #d1d5db; display: flex; align-items: center; cursor: pointer; overflow: hidden; position: relative;">
-      <div style="width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; position: relative;">
-        <i class="bi bi-robot" aria-hidden="true" style="font-size: 24px; color: #D7150E;"></i>
-        <span aria-hidden="true" style="position: absolute; top: 12px; right: 12px; width: 10px; height: 10px; background-color: #22c55e; border-radius: 50%; border: 2px solid #ffffff;"></span>
+  <div class="urbin-caja" id="urbin-fab">
+    <button type="button" data-click="toggleOlmosModal" class="btn-ia-flotante urbin-boton" aria-label="Abrir asistente URBIN IA">
+      <div class="urbin-icono">
+        <i class="bi bi-robot urbin-robot" aria-hidden="true"></i>
+        <span class="urbin-punto" aria-hidden="true"></span>
       </div>
-      <span style="white-space: nowrap; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; padding-right: 16px; font-weight: 700;">URBIN IA</span>
+      <span class="urbin-texto">URBIN IA</span>
     </button>
   </div>
 

@@ -16,10 +16,6 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="description" content="Busca dentro del texto de los PDF de normativa cargados en UrbanBuild.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<style>
-  mark { background: #fde68a; color: inherit; padding: 0 1px; border-radius: 2px; }
-  .doc-off { opacity: .45; }
-</style>
   <link rel="stylesheet" href="css/ub.css">
   <script src="js/ub-boot.js"></script>
 <link rel="stylesheet" href="css/pag-biblioteca.css">
@@ -54,7 +50,7 @@
       <h2 class="bib-subtitulo">Documentos (<span id="n-docs">0</span>)</h2>
       <span id="estado" class="bib-contador" role="status" aria-live="polite"></span>
     </div>
-    <div id="barra-wrap" class="bib-progreso hidden"><div id="barra" class="bib-progreso-barra" style="width:0%"></div></div>
+    <div id="barra-wrap" class="bib-progreso hidden"><div id="barra" class="bib-progreso-barra bib-en-cero"></div></div>
     <ul id="docs" class="bib-lista"></ul>
   </section>
 

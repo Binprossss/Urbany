@@ -724,3 +724,7 @@ video {
 .hover\:text-hikred:hover {
   color: rgb(215 21 14 / 1);
 }
+
+/* Antes en <style> de login.html */
+        body { font-family: var(--hik-font); }
+    

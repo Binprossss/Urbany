@@ -1208,3 +1208,10 @@ video {
 .hover\:text-hikred:hover {
   color: rgb(215 21 14 / 1);
 }
+
+/* Colores de las portadas */
+html:root body .portada-cu{background:#b91c1c;}
+html:root body .portada-lm{background:#1d4ed8;}
+html:root body .portada-rz{background:#047857;}
+html:root body .portada-li{background:#6d28d9;}
+html:root body .portada-ad{background:#9a3412;}
