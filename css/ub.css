@@ -565,3 +565,13 @@ footer a.ub-en-linea:hover{color:#fff}
 .ub-link-preview-image{width:76px;height:52px;flex:0 0 76px;object-fit:cover;border:1px solid #e2e8f0;border-radius:7px}
 .ub-link-preview-favicon{object-fit:contain;padding:10px;background:#f8fafc}
 .ub-link-preview-no-image{display:none}
+
+
+/* REGLA BASE TIPOGRÁFICA GLOBAL: Open Sans es la única fuente de texto de Urbany/URBIN. */
+html body,
+html body :not(i):not(svg):not(path):not([class*="fa-"]):not(.material-icons):not(.material-symbols-outlined) {
+  font-family: "Open Sans", sans-serif !important;
+}
+input, textarea, select, button, option {
+  font-family: "Open Sans", sans-serif !important;
+}
