@@ -220,7 +220,7 @@
         box.innerHTML =
             '<a href="estadisticas.html">Estadísticas</a><a href="normatividad.html">Normativa</a><a href="recomendaciones.html">Recomendaciones</a><a href="toma-de-decisiones.html">Toma de decisiones</a><a href="#documentos">Documentos</a><a href="#faq">Preguntas frecuentes</a>' +
             '<span class="sep"></span>' +
-            '<span id="ub-textsize" role="group" aria-label="Tamaño del texto">Texto <button type="button" class="ub-btn" data-ts="-1" aria-label="Reducir texto">A−</button><button type="button" class="ub-btn" data-ts="0" aria-label="Tamaño normal">A</button><button type="button" class="ub-btn" data-ts="1" aria-label="Aumentar texto">A+</button></span>' +
+            '<span id="ub-textsize" role="group" aria-label="Tamaño del texto">Texto <button type="button" class="ub-btn" data-ts="-1" aria-label="A− Reducir texto">A−</button><button type="button" class="ub-btn" data-ts="0" aria-label="A Tamaño normal">A</button><button type="button" class="ub-btn" data-ts="1" aria-label="A+ Aumentar texto">A+</button></span>' +
             '<button type="button" class="ub-btn" id="ub-share"><i class="fas fa-share-nodes"></i> Compartir</button>';
         f.insertBefore(box, f.firstChild);
         var sizes = [93.75, 100, 112.5, 125], idx = 1;
