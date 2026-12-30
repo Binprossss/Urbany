@@ -201,7 +201,7 @@
         var items = [
             ['¿Qué zona cubre la plataforma?', 'La Zona Metropolitana de Guadalajara (ZMG): Guadalajara, Zapopan, San Pedro Tlaquepaque, Tlajomulco de Zúñiga, Tonalá, El Salto, Ixtlahuacán de los Membrillos, Juanacatlán y Zapotlanejo.'],
             ['¿Qué normativa se consulta?', 'El Código Urbano para el Estado de Jalisco, el Reglamento de Zonificación, la Ley de Movilidad, la Ley de Inclusión y los criterios de accesibilidad. Puedes descargarlos en la sección de documentos normativos.'],
-            ['¿Qué archivos puedo analizar con URBIN?', 'Imágenes (JPG, PNG, WEBP), videos (MP4, MOV) y documentos (PDF, TXT) de hasta 4 MB. También puedes activar tu cámara para el aforo en vivo.'],
+            ['¿Qué archivos puedo analizar con URBIN?', 'Imágenes (JPG, PNG, WEBP) y videos (MP4, MOV) de hasta 4 MB. También puedes activar tu cámara para el aforo en vivo.'],
             ['¿Cómo uso el asistente URBIN?', 'Con el botón flotante «URBIN IA» abajo a la derecha. Ahí puedes seleccionar un predio en el mapa, calcular COS/CUS, consultar indicadores INEGI y pedir dictámenes territoriales.<br><button type="button" data-click="toggleOlmosModal">Abrir URBIN</button>'],
             ['¿Cómo busco información rápidamente?', 'Usa la lupa del menú o presiona la tecla «/» (o Ctrl/Cmd + K) para abrir la búsqueda documental.']
         ];
@@ -1350,68 +1350,6 @@ function ubMasIniciar() {
     watch(run);
   }
 
-  function filesFix() {
-    var TXT = ['md', 'csv', 'json', 'xml', 'html', 'htm', 'rtf', 'dxf', 'svg', 'ifc', 'gml', 'geojson', 'kml', 'log', 'tsv'];
-    var EXTRA = TXT.concat(['docx', 'doc', 'dwg', 'odt']);
-    function toTxt(name, text) { return new File([text], name + '.txt', { type: 'text/plain' }); }
-    function mammothLoad(ok, fail) {
-      if (window.mammoth) return ok();
-      var sc = document.createElement('script');
-      sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js';
-      sc.onload = ok; sc.onerror = fail; document.head.appendChild(sc);
-    }
-    function patch() {
-      var orig = window.handleFile;
-      if (typeof orig !== 'function' || orig.__mas) return false;
-      var wrapped = function (file) {
-        if (!file) return;
-        var ext = (file.name.split('.').pop() || '').toLowerCase();
-        if (EXTRA.indexOf(ext) < 0) return orig(file);
-        if (ext === 'dwg' || ext === 'doc' || ext === 'odt') {
-          alert(ext === 'dwg'
-            ? 'Los archivos DWG no se pueden leer directamente. Exporta el plano a PDF, imagen (PNG/JPG) o DXF y súbelo de nuevo.'
-            : 'Este formato de documento no se puede leer directamente. Guárdalo como DOCX, PDF o TXT y súbelo de nuevo.');
-          var fi = document.getElementById('file-input'); if (fi) fi.value = '';
-          return;
-        }
-        if (file.size > 4 * 1024 * 1024) { alert('El archivo debe pesar 4 MB o menos.'); return; }
-        if (ext === 'docx') {
-          mammothLoad(function () {
-            var fr = new FileReader();
-            fr.onload = function () {
-              window.mammoth.extractRawText({ arrayBuffer: fr.result }).then(function (r) {
-                orig(toTxt(file.name, r.value || ''));
-              }, function () { alert('No se pudo leer el documento DOCX.'); });
-            };
-            fr.readAsArrayBuffer(file);
-          }, function () { alert('No se pudo cargar el lector de DOCX. Guarda el documento como PDF o TXT.'); });
-          return;
-        }
-        var r = new FileReader();
-        r.onload = function () {
-          var t = String(r.result || '');
-          if (ext === 'rtf') t = t.replace(/\\par[d]?/g, '\n').replace(/\\'[0-9a-f]{2}/gi, '').replace(/\\[a-z]+-?\d* ?/gi, '').replace(/[{}]/g, '');
-          orig(toTxt(file.name, t));
-        };
-        r.readAsText(file);
-      };
-      wrapped.__mas = true;
-      window.handleFile = wrapped;
-      return true;
-    }
-    function ui() {
-      var fi = document.getElementById('file-input');
-      if (fi) fi.setAttribute('accept', 'image/*,video/*,.pdf,.txt,.' + EXTRA.join(',.'));
-      var dz = document.getElementById('drop-zone');
-      if (dz && !dz.querySelector('.mas-fmt')) {
-        var h = el('p', { class: 'mas-fmt' }, 'Imágenes, video, PDF, TXT, DOCX, planos (PDF, DXF, SVG) y más');
-        dz.appendChild(h);
-      }
-    }
-    patch(); ui();
-    watch(function () { patch(); ui(); });
-  }
-
   function attachFix() {
     var last = null;
     function build() {
@@ -1451,7 +1389,7 @@ function ubMasIniciar() {
     load(); apply();
     try { heroCopy(); } catch (e) {}
     window.addEventListener('load', function () { setTimeout(function () { try { sectionNav(); } catch (e) {} }, 800); });
-    [urbinNames, a11yFixes, brandMeta, prefsPanel, howItWorks, glossary, selfDestruct, excelFix, printFix, layoutFix, toolsBar, tabsFix, robotIcon, filesFix, attachFix].forEach(function (fn) { try { fn(); } catch (e) { if (window.console) console.warn('mas:', fn.name, e); } });
+    [urbinNames, a11yFixes, brandMeta, prefsPanel, howItWorks, glossary, selfDestruct, excelFix, printFix, layoutFix, toolsBar, tabsFix, robotIcon, attachFix].forEach(function (fn) { try { fn(); } catch (e) { if (window.console) console.warn('mas:', fn.name, e); } });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

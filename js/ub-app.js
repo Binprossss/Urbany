@@ -1833,12 +1833,10 @@ function cambiarSeccionPrincipal(sec) {
                 return;
             }
             const extension = (file.name.split('.').pop() || '').toLowerCase();
-            const allowedExtensions = ['pdf', 'txt', 'jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'mp4', 'mov', 'avi', 'mkv', 'webm'];
             const isImage = file.type.startsWith('image/') || ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'].includes(extension);
             const isVideo = file.type.startsWith('video/') || ['mp4', 'mov', 'avi', 'mkv', 'webm'].includes(extension);
-            const isDoc = file.type === 'application/pdf' || file.type === 'text/plain' || ['pdf', 'txt'].includes(extension);
-            if (!isImage && !isVideo && !isDoc && !allowedExtensions.includes(extension)) {
-                alert('Formato no admitido. Usa imágenes (JPG, PNG, WEBP), videos (MP4, MOV) o documentos (PDF, TXT).');
+            if (!isImage && !isVideo) {
+                alert('Formato no admitido. Usa fotos (JPG, PNG, WEBP) o videos (MP4, MOV).');
                 if (fileInputOlmos) fileInputOlmos.value = '';
                 return;
             }
