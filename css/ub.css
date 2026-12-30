@@ -575,3 +575,250 @@ html body :not(i):not(svg):not(path):not([class*="fa-"]):not(.material-icons):no
 input, textarea, select, button, option {
   font-family: "Open Sans", sans-serif !important;
 }
+
+
+/* URBIN: tipografía e iconos del chat con prioridad sobre estilos heredados. */
+#panel-chat,
+#panel-chat #chat-history,
+#panel-chat #chat-history .markdown-body,
+#panel-chat #chat-history .markdown-body :not(i):not(svg):not(path),
+#panel-chat #chat-history .markdown-body p,
+#panel-chat #chat-history .markdown-body li,
+#panel-chat #chat-history .markdown-body strong,
+#panel-chat #chat-history .markdown-body em,
+#panel-chat #chat-history .markdown-body a,
+#panel-chat #chat-history .markdown-body h1,
+#panel-chat #chat-history .markdown-body h2,
+#panel-chat #chat-history .markdown-body h3,
+#panel-chat #chat-history .markdown-body blockquote,
+#panel-chat #chat-history button,
+#panel-chat #chat-history span:not(.fa):not(.fas):not(.far):not(.fab) {
+  font-family: "Open Sans", sans-serif !important;
+}
+#panel-chat #chat-history .fa,
+#panel-chat #chat-history .fas,
+#panel-chat #chat-history .fa-solid {
+  font-family: "Font Awesome 6 Free" !important;
+  font-style: normal !important;
+  font-weight: 900 !important;
+  speak: never;
+}
+#panel-chat #chat-history .far,
+#panel-chat #chat-history .fa-regular {
+  font-family: "Font Awesome 6 Free" !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
+}
+#panel-chat #chat-history .fab,
+#panel-chat #chat-history .fa-brands {
+  font-family: "Font Awesome 6 Brands" !important;
+  font-weight: 400 !important;
+}
+#panel-chat #chat-history .fa::before,
+#panel-chat #chat-history .fas::before,
+#panel-chat #chat-history .far::before,
+#panel-chat #chat-history .fab::before {
+  display: inline-block;
+  line-height: 1;
+}
+
+
+/* URBIN: enlaces visibles en azul, incluso dentro del Markdown y sus listas. */
+#panel-chat #chat-history .markdown-body a[href],
+#panel-chat #chat-history .markdown-body a[href]:visited {
+  color: #2563eb !important;
+  -webkit-text-fill-color: #2563eb !important;
+  text-decoration: underline !important;
+  text-decoration-color: #2563eb !important;
+  text-decoration-thickness: 1.5px !important;
+  text-underline-offset: 2px !important;
+}
+#panel-chat #chat-history .markdown-body a[href]:hover {
+  color: #1d4ed8 !important;
+  -webkit-text-fill-color: #1d4ed8 !important;
+  text-decoration-color: #1d4ed8 !important;
+  background: #eff6ff;
+  border-radius: 2px;
+}
+#panel-chat #chat-history .markdown-body a[href]:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Páginas consultadas: tarjetas más grandes y juntas, con miniaturas amplias. */
+#panel-chat #chat-history .ub-link-previews {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)) !important;
+  gap: 10px !important;
+  align-items: stretch;
+}
+#panel-chat #chat-history .ub-link-preview {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 7px !important;
+  gap: 6px !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  text-decoration: none !important;
+}
+#panel-chat #chat-history .ub-link-preview-image {
+  display: block !important;
+  width: 100% !important;
+  height: 132px !important;
+  min-height: 132px !important;
+  flex: 0 0 132px !important;
+  object-fit: cover !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 7px !important;
+}
+#panel-chat #chat-history .ub-link-preview-image.ub-link-preview-favicon {
+  object-fit: contain !important;
+  padding: 28px !important;
+  background: #f8fafc !important;
+}
+@media (max-width: 560px) {
+  #panel-chat #chat-history .ub-link-previews {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  #panel-chat #chat-history .ub-link-preview-image {
+    height: 104px !important;
+    min-height: 104px !important;
+    flex-basis: 104px !important;
+  }
+}
+
+
+/* Preguntas rápidas de URBIN: conservar el tamaño compacto de la bienvenida. */
+#chat-history .ub-quick-questions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+#chat-history .ub-quick-question {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+  font-family: "Open Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color .15s, border-color .15s, color .15s;
+}
+#chat-history .ub-quick-question:hover {
+  border-color: #cbd5e1;
+  background: #e8eef5;
+}
+#chat-history .ub-quick-question:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+@media (max-width: 560px) {
+  #chat-history .ub-quick-questions { gap: 7px; }
+  #chat-history .ub-quick-question {
+    min-height: 30px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+}
+
+
+/* Corrección de distribución del mapa URBIN: controles, popup y atribución. */
+#map {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 270px;
+  overflow: hidden;
+  isolation: isolate;
+}
+#map .leaflet-pane,
+#map .leaflet-top,
+#map .leaflet-bottom { z-index: auto; }
+#map .leaflet-top { z-index: 700; }
+#map .leaflet-bottom { z-index: 650; }
+#map .leaflet-control { margin: 10px; }
+#map .leaflet-control-zoom { margin-top: 64px; }
+#map .leaflet-control-attribution {
+  max-width: calc(100% - 12px);
+  padding: 2px 6px;
+  border-radius: 5px 0 0 0;
+  background: rgba(255,255,255,.88);
+  color: #334155;
+  font: 10px/1.35 "Open Sans", sans-serif;
+  white-space: normal;
+  text-align: right;
+}
+#map .leaflet-control-attribution a { color: #1d4ed8; }
+.ub-maptools {
+  top: 10px;
+  left: 12px;
+  right: 56px;
+  max-width: calc(100% - 68px);
+  box-sizing: border-box;
+  z-index: 800;
+  gap: 6px;
+  padding: 7px 8px;
+}
+.ub-maptools .ub-tool { min-height: 34px; padding: 7px 10px; }
+.ub-maptools .ub-radio { gap: 5px; }
+#map .leaflet-popup { max-width: min(310px, calc(100vw - 34px)); }
+#map .leaflet-popup-content-wrapper {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#map .leaflet-popup-content {
+  width: auto !important;
+  max-width: min(270px, calc(100vw - 72px));
+  margin: 10px 12px;
+  overflow-wrap: anywhere;
+}
+#map .ub-pop {
+  width: 100%;
+  min-width: 0;
+  max-width: 270px;
+  box-sizing: border-box;
+}
+#map .leaflet-popup-close-button {
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  padding: 5px 6px 0 0;
+}
+#map .leaflet-popup-tip-container { pointer-events: none; }
+#map .leaflet-control-zoom a {
+  width: 32px;
+  height: 32px;
+  line-height: 32px;
+}
+@media (max-width: 600px) {
+  .ub-maptools {
+    left: 8px;
+    right: 48px;
+    max-width: calc(100% - 56px);
+    gap: 5px;
+    padding: 6px;
+  }
+  .ub-maptools .ub-tool { font-size: 11px; padding: 7px 8px; }
+  .ub-maptools .ub-radio { flex-basis: 100%; }
+  #map .leaflet-control-zoom { margin-top: 112px; }
+  #map .leaflet-control-attribution { font-size: 9px; }
+  #map .leaflet-popup-content { max-width: calc(100vw - 78px); }
+}
