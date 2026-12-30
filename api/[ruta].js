@@ -5,6 +5,7 @@ const { http, atlas, llm } = require('../lib/ub-servidor');
 const { cargarCorpus, responderChat, textoAforo, textoDocumento, preguntaDePredio, FUENTES_GIS, ETIQUETAS, CLAVES_CONTEO } = require('../lib/ub-normativa');
 const { json, readJson, readRaw, parseMultipart, numeroOpcional, coordsValidas, ipDe, permitir, agotado, configLimites, mismoOrigen, bloquear, MAX_BODY } = http;
 const { mejorarRespuesta } = llm;
+const openaiWeb = require('../lib/ub-openai');
 const rutas = Object.create(null);
 
 // ===================== /api/ub-health =====================
@@ -149,6 +150,21 @@ rutas['ub-chat'] = async (req, res) => {
         out = { respuesta_texto: esMapa
           ? 'CUDA no está conectado, así que no contesto sobre dictámenes, PPDU ni puntos del mapa. Conecta el motor CUDA y vuelve a preguntar.'
           : 'El modo técnico necesita el motor CUDA y no pude obtener su respuesta. Conéctalo o cambia a modo simple.', memoria, sin_cuda: true };
+      }
+    }
+
+    // Respaldo externo solo para consultas informativas sin fundamento documental.
+    // No se usa para dictámenes ni análisis de predios: esos requieren evidencia GIS/normativa específica.
+    const estadoRag = base.datos_normativos && base.datos_normativos.status;
+    const sinEvidencia = estadoRag === 'sin_fundamento' || /^No tengo eso cargado/i.test(String(base.respuesta_texto || ''));
+    const esPreguntaInformativa = /[?¿]|\b(que|qué|como|cómo|cuando|cuándo|donde|dónde|cuanto|cuánto|cuantos|cuántos|cual|cuál|explica|define|vigente|actualizacion|actualización|actual)\b/i.test(pregunta);
+    if (!tecnico && !esMapa && sinEvidencia && esPreguntaInformativa && process.env.OPENAI_API_KEY) {
+      try {
+        const respaldo = await openaiWeb.responderConWeb(pregunta, base.respuesta_texto || '');
+        if (respaldo) out = { ...base, ...respaldo, memoria: base.memoria, datos_normativos: base.datos_normativos };
+      } catch (e) {
+        console.warn('[urbin-openai-web] respaldo no disponible:', e.message);
+        out = { ...base, respaldo_web: 'no_disponible' };
       }
     }
     return json(res, 200, out);
