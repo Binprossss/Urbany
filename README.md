@@ -152,6 +152,6 @@ Configura en Vercel, en **Settings → Environment Variables**:
 - `OPENAI_MODEL`: opcional; por defecto `gpt-6.2-sol`.
 - `OPENAI_TIMEOUT_MS`: opcional; por defecto 22000.
 
-La vista de prueba está en `/urbin-prueba.html`. No está enlazada desde la navegación pública y lleva `noindex`; aun así, la protección real depende de no compartir su URL. Sin `OPENAI_API_KEY`, URBIN conserva el comportamiento actual basado en reglas/RAG.
+Sin `OPENAI_API_KEY`, URBIN conserva el comportamiento actual basado en reglas/RAG.
 
 El respaldo restringe la búsqueda a dominios institucionales configurados en `lib/ub-openai.js`. Las respuestas web se etiquetan como externas y muestran enlaces de origen. Las consultas a la API y a la búsqueda web generan cargos en la cuenta de OpenAI.
