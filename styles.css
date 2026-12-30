@@ -1,0 +1,3 @@
+/* Compatibilidad con clientes y enlaces antiguos que solicitan /styles.css. */
+@import url('/css/ub.css');
+@import url('/css/pag-index.css');
