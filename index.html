@@ -1,6 +1,18 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<!-- UTM de atribución para la entrada a la página principal -->
+<script>
+(function () {
+  if (window.location.pathname !== '/') return;
+  var params = new URLSearchParams(window.location.search);
+  if (params.has('utm_source')) return;
+  params.set('utm_source', 'https://urbany-5.vercel.app');
+  var query = params.toString();
+  window.history.replaceState(null, '', window.location.pathname + '?' + query + window.location.hash);
+})();
+</script>
+
   <meta charset="UTF-8">
   <title>UrbanBuild: movilidad y normativa urbana en Guadalajara</title>
   <meta name="description" content="Aforos, normativa y recomendaciones de movilidad urbana para la Zona Metropolitana de Guadalajara.">
