@@ -2304,15 +2304,14 @@ function cambiarSeccionPrincipal(sec) {
                         thumb.loading = 'lazy';
                         thumb.referrerPolicy = 'no-referrer';
                         thumb.src = 'https://s.wordpress.com/mshots/v1/' + encodeURIComponent(url) + '?w=900';
-                        thumb.addEventListener('error', () => { thumb.hidden = true; card.classList.add('ub-link-preview-no-image'); }, { once: true });
-                        const meta = document.createElement('span');
-                        meta.className = 'ub-link-preview-meta';
-                        const name = document.createElement('strong');
-                        name.textContent = parsed.hostname.replace(/^www\./, '');
-                        const address = document.createElement('small');
-                        address.textContent = parsed.pathname === '/' ? 'Abrir sitio oficial' : parsed.pathname;
-                        meta.append(name, address);
-                        card.append(thumb, meta);
+                        // Si falla la captura, usar el favicon del dominio como miniatura de respaldo.
+                        thumb.addEventListener('error', () => {
+                            if (thumb.dataset.fallback) { thumb.hidden = true; return; }
+                            thumb.dataset.fallback = '1';
+                            thumb.src = 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(parsed.hostname) + '&sz=128';
+                            thumb.classList.add('ub-link-preview-favicon');
+                        });
+                        card.appendChild(thumb);
                         previews.appendChild(card);
                     });
                     if (previews.querySelector('.ub-link-preview')) bubble.appendChild(previews);
