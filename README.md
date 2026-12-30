@@ -140,3 +140,18 @@ Para regenerar `yolov8n.onnx`: `pip install ultralytics onnx onnxslim` y `yolo e
 Colores de referencia de Hikvision: rojo `#D7150E` (acción principal), azul `#3157A1` (enlaces y secundarios) y cian `#00A7E2` (detalles). Tipografía Open Sans, botones en píldora y tarjetas con radio de 8px. Usa los tokens `--hik-*` de `css/ub.css`.
 
 La portada tiene parallax con `data-parallax` y el carrusel se puede pausar; ambos respetan la preferencia de movimiento reducido.
+
+
+### Respaldo web de URBIN (opcional)
+
+El chat simple puede recurrir a OpenAI cuando la búsqueda documental local devuelve `sin_fundamento` o no encuentra el tema. Los dictámenes, PPDU y consultas ligadas a un predio no usan este respaldo: requieren el motor y la evidencia específica del visor.
+
+Configura en Vercel, en **Settings → Environment Variables**:
+
+- `OPENAI_API_KEY`: clave secreta de la API (solo servidor).
+- `OPENAI_MODEL`: opcional; por defecto `gpt-6-luna`.
+- `OPENAI_TIMEOUT_MS`: opcional; por defecto 22000.
+
+La vista de prueba está en `/urbin-prueba.html`. No está enlazada desde la navegación pública y lleva `noindex`; aun así, la protección real depende de no compartir su URL. Sin `OPENAI_API_KEY`, URBIN conserva el comportamiento actual basado en reglas/RAG.
+
+El respaldo restringe la búsqueda a dominios institucionales configurados en `lib/ub-openai.js`. Las respuestas web se etiquetan como externas y muestran enlaces de origen. Las consultas a la API y a la búsqueda web generan cargos en la cuenta de OpenAI.
