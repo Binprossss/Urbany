@@ -694,3 +694,46 @@ input, textarea, select, button, option {
     flex-basis: 104px !important;
   }
 }
+
+
+/* Preguntas rápidas de URBIN: conservar el tamaño compacto de la bienvenida. */
+#chat-history .ub-quick-questions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+#chat-history .ub-quick-question {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+  font-family: "Open Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color .15s, border-color .15s, color .15s;
+}
+#chat-history .ub-quick-question:hover {
+  border-color: #cbd5e1;
+  background: #e8eef5;
+}
+#chat-history .ub-quick-question:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+@media (max-width: 560px) {
+  #chat-history .ub-quick-questions { gap: 7px; }
+  #chat-history .ub-quick-question {
+    min-height: 30px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+}
