@@ -2304,13 +2304,38 @@ function cambiarSeccionPrincipal(sec) {
                         thumb.className = 'ub-link-preview-image';
                         thumb.alt = 'Vista previa de ' + parsed.hostname;
                         thumb.loading = 'lazy';
+                        thumb.decoding = 'async';
+                        thumb.fetchPriority = 'low';
                         thumb.referrerPolicy = 'no-referrer';
-                        thumb.src = 'https://s.wordpress.com/mshots/v1/' + encodeURIComponent(url) + '?w=900';
-                        // Si falla la captura, usar el favicon del dominio como miniatura de respaldo.
+                        // Mostrar primero el favicon ligero; la captura completa se solicita al acercarse a pantalla.
+                        const faviconUrl = 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(parsed.hostname) + '&sz=128';
+                        const screenshotUrl = 'https://s.wordpress.com/mshots/v1/' + encodeURIComponent(url) + '?w=640';
+                        thumb.src = faviconUrl;
+                        thumb.classList.add('ub-link-preview-favicon');
+                        if ('IntersectionObserver' in window) {
+                            const previewObserver = new IntersectionObserver((entries) => {
+                                entries.forEach((entry) => {
+                                    if (!entry.isIntersecting) return;
+                                    previewObserver.disconnect();
+                                    const capture = new Image();
+                                    capture.decoding = 'async';
+                                    capture.onload = () => {
+                                        thumb.src = screenshotUrl;
+                                        thumb.classList.remove('ub-link-preview-favicon');
+                                    };
+                                    capture.src = screenshotUrl;
+                                });
+                            }, { root: chatHistoryOlmos, rootMargin: '160px 0px' });
+                            previewObserver.observe(thumb);
+                        } else {
+                            thumb.src = screenshotUrl;
+                            thumb.classList.remove('ub-link-preview-favicon');
+                        }
+                        // Si falla la captura, conservar el favicon rápido como respaldo.
                         thumb.addEventListener('error', () => {
-                            if (thumb.dataset.fallback) { thumb.hidden = true; return; }
+                            if (thumb.dataset.fallback) return;
                             thumb.dataset.fallback = '1';
-                            thumb.src = 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(parsed.hostname) + '&sz=128';
+                            thumb.src = faviconUrl;
                             thumb.classList.add('ub-link-preview-favicon');
                         });
                         card.appendChild(thumb);
