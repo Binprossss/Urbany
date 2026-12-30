@@ -1,3 +1,16 @@
+/* ===== UTM de atribución para la entrada a la página principal ===== */
+(function () {
+  'use strict';
+  try {
+    if (window.location.pathname !== '/') return;
+    var params = new URLSearchParams(window.location.search);
+    if (params.has('utm_source')) return;
+    params.set('utm_source', 'https://urbany-5.vercel.app');
+    var next = window.location.pathname + '?' + params.toString() + window.location.hash;
+    window.history.replaceState(window.history.state, '', next);
+  } catch (_) {}
+})();
+
 /* ===== dark.js ===== */
 (function () {
   'use strict';
