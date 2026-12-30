@@ -31,11 +31,21 @@
         .card-architecture { transition: all 0.2s ease; }
         .card-architecture:hover { transform: translateY(-2px); }
 
-        .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        [id="panel-tools"]::-webkit-scrollbar,
+[id="banco-temas-list"]::-webkit-scrollbar,
+[id="banco-programas-list"]::-webkit-scrollbar,
+[id="chat-history"]::-webkit-scrollbar,
+[id="yolo-modal"] > div > div:nth-of-type(2)::-webkit-scrollbar,
+[id="yolo-counts"]::-webkit-scrollbar { width: 5px; height: 5px; }
+        [id="panel-tools"]::-webkit-scrollbar-thumb,
+[id="banco-temas-list"]::-webkit-scrollbar-thumb,
+[id="banco-programas-list"]::-webkit-scrollbar-thumb,
+[id="chat-history"]::-webkit-scrollbar-thumb,
+[id="yolo-modal"] > div > div:nth-of-type(2)::-webkit-scrollbar-thumb,
+[id="yolo-counts"]::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
         #map { height: 100%; width: 100%; min-height: 220px; border-radius: 0.5rem; z-index: 10; }
         @keyframes slideUp { from { opacity: 0; transform: translateY(20px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-        .chat-modal-animation { animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        [id="olmosModalContainer"] > :where(div) { animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         .markdown-body { line-height: 1.6; }
         .markdown-body > :first-child { margin-top: 0 !important; }
         .markdown-body p { margin-bottom: 0.6rem; font-weight: 400; color: #334155; }
@@ -62,7 +72,7 @@
             .btn-ia-flotante:hover { width: 175px; }
         }
 
-        .banco-indicadores-container {
+        [id="section-banco-desplegable"] {
             background: #ffffff;
             border: 1px solid #ced4da;
             border-radius: 6px;
@@ -114,7 +124,7 @@
             border-radius: 12px;
             border: 1px solid #bfdbfe;
         }
-        .banco-body-content {
+        [id="banco-body-desplegable"] {
             padding: 10px 14px;
             display: flex;
             flex-direction: column;
@@ -139,7 +149,7 @@
         @media (max-width: 640px) {
             .banco-two-columns-box { grid-template-columns: 1fr; }
         }
-        .banco-filter-panel {
+        [id="banco-body-desplegable"] > div:nth-of-type(2) > div {
             border: 1px solid #ced4da;
             border-radius: 4px;
             background: #ffffff;
@@ -147,7 +157,8 @@
             flex-direction: column;
             overflow: hidden;
         }
-        .banco-filter-panel-title {
+        [id="banco-body-desplegable"] > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1),
+[id="banco-body-desplegable"] > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) {
             background: #f8f9fa;
             border-bottom: 1px solid #ced4da;
             padding: 5px 8px;
@@ -158,7 +169,8 @@
             align-items: center;
             justify-content: space-between;
         }
-        .banco-filter-panel-body {
+        [id="banco-temas-list"],
+[id="banco-programas-list"] {
             padding: 6px;
             max-height: 140px;
             overflow-y: auto;
@@ -166,13 +178,13 @@
             flex-direction: column;
             gap: 4px;
         }
-        .banco-search-field-sm {
+        [id="banco-body-desplegable"] > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div {
             position: relative;
             display: flex;
             align-items: center;
             margin-bottom: 4px;
         }
-        .banco-search-field-sm input {
+        [id="banco-body-desplegable"] > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div input {
             width: 100%;
             padding: 3px 22px 3px 6px;
             border: 1px solid #ced4da;
@@ -180,7 +192,7 @@
             font-size: 10px;
             outline: none;
         }
-        .banco-search-field-sm i {
+        [id="banco-body-desplegable"] > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2) > div i {
             position: absolute;
             right: 6px;
             color: #6b7280;
@@ -206,7 +218,7 @@
             margin: 0;
             cursor: pointer;
         }
-        .banco-btn-clean {
+        [data-click="limpiarFiltrosBanco"] {
             background: #ffffff;
             color: #3157A1;
             border: 1px solid #3157A1;
@@ -217,10 +229,10 @@
             cursor: pointer;
             transition: all 0.15s;
         }
-        .banco-btn-clean:hover {
+        [data-click="limpiarFiltrosBanco"]:hover {
             background: #e8f0fe;
         }
-        .banco-btn-filter {
+        [id="banco-body-desplegable"] > div:nth-of-type(3) > button:nth-of-type(2) {
             background: #3157A1;
             color: #ffffff;
             border: 1px solid #004494;
@@ -231,10 +243,10 @@
             cursor: pointer;
             transition: all 0.15s;
         }
-        .banco-btn-filter:hover {
+        [id="banco-body-desplegable"] > div:nth-of-type(3) > button:nth-of-type(2):hover {
             background: #004085;
         }
-        .banco-search-row {
+        [id="banco-body-desplegable"] > :where(div:nth-of-type(4)) {
             border: 1px solid #ced4da;
             border-radius: 4px;
             display: flex;
@@ -242,7 +254,7 @@
             background: #ffffff;
             overflow: hidden;
         }
-        .banco-search-input {
+        [id="banco-search-text"] {
             flex: 1;
             padding: 6px 10px;
             border: none;
@@ -250,7 +262,7 @@
             font-size: 11px;
             color: #212529;
         }
-        .banco-search-btn-clean {
+        [data-click="limpiarTextoBusquedaBanco"] {
             padding: 6px 10px;
             background: transparent;
             border: none;
@@ -259,14 +271,14 @@
             font-weight: bold;
             font-size: 11px;
         }
-        .banco-search-btn-icon {
+        [id="banco-body-desplegable"] > div:nth-of-type(4) > button:nth-of-type(2) {
             padding: 6px 12px;
             background: #f8f9fa;
             border-left: 1px solid #ced4da;
             color: #374151;
             cursor: pointer;
         }
-        .banco-search-options-row {
+        [id="banco-body-desplegable"] > :where(div:nth-of-type(5)) {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
@@ -275,7 +287,7 @@
             font-size: 10px;
             color: #4b5563;
         }
-        .banco-stats-bar {
+        [id="banco-body-desplegable"] > :where(div:nth-of-type(6)) {
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -283,20 +295,20 @@
             padding-top: 4px;
             border-top: 1px solid #e5e7eb;
         }
-        .banco-link-deselect {
+        [data-click="deseleccionarTodoBanco"] {
             color: #3157A1;
             text-decoration: underline;
             cursor: pointer;
             font-weight: 600;
         }
-        .banco-badge-selected {
+        [id="banco-count-selected-badge"] {
             background: #3157A1;
             color: #ffffff;
             font-weight: 700;
             padding: 1px 7px;
             border-radius: 10px;
         }
-        .banco-badge-total {
+        [id="banco-body-desplegable"] > div:nth-of-type(6) > div > span:nth-of-type(3) {
             background: #4b5563;
             color: #ffffff;
             font-weight: 700;
@@ -309,7 +321,11 @@
             overflow: hidden;
             margin-bottom: 4px;
         }
-        .banco-accordion-header {
+        [data-args="[\"acc-demografia\"]"],
+[data-args="[\"acc-economia\"]"],
+[data-args="[\"acc-geografia\"]"],
+[data-args="[\"acc-gobierno\"]"],
+[data-args="[\"acc-genero\"]"] {
             background: #f3f4f6;
             padding: 6px 10px;
             font-weight: 700;
@@ -321,7 +337,11 @@
             cursor: pointer;
             user-select: none;
         }
-        .banco-accordion-header:hover {
+        [data-args="[\"acc-demografia\"]"]:hover,
+[data-args="[\"acc-economia\"]"]:hover,
+[data-args="[\"acc-geografia\"]"]:hover,
+[data-args="[\"acc-gobierno\"]"]:hover,
+[data-args="[\"acc-genero\"]"]:hover {
             background: #e5e7eb;
         }
         .banco-accordion-content {
@@ -610,9 +630,15 @@ html:not(.app-ready){overflow:hidden}
 .map-tools-bar .buffer-menu-list{top:0;left:calc(100% + 8px)}
 
 /* Fila superior: iconos de seccion + capas base */
-.side-tab-ico{width:auto;height:28px;padding:0 8px;gap:5px;white-space:nowrap;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:8px;color:#64748b;font-size:13px;transition:background .15s,color .15s}
-.side-tab-ico:hover{background:#f1f5f9;color:#0f172a}
-.side-tab-ico.bg-white{background:#eff6ff!important;border-color:#bfdbfe;color:#2563eb!important;box-shadow:none}
+[id="side-tab-gis"],
+[id="side-tab-yolo"],
+[id="side-tab-coscus"] {width:auto;height:28px;padding:0 8px;gap:5px;white-space:nowrap;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:8px;color:#64748b;font-size:13px;transition:background .15s,color .15s}
+[id="side-tab-gis"]:hover,
+[id="side-tab-yolo"]:hover,
+[id="side-tab-coscus"]:hover {background:#f1f5f9;color:#0f172a}
+[id="side-tab-gis"].bg-white,
+[id="side-tab-yolo"].bg-white,
+[id="side-tab-coscus"].bg-white {background:#eff6ff!important;border-color:#bfdbfe;color:#2563eb!important;box-shadow:none}
 #gis-layer-switch{display:flex;gap:2px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:2px}
 #gis-layer-switch.hidden{display:none}
 #gis-layer-switch .map-tool-btn{border:0;background:transparent;color:#475569;padding:2px 8px;font-size:10.5px;font-weight:600;border-radius:6px;box-shadow:none}
@@ -640,20 +666,32 @@ html.urbin-open,html.urbin-open body{overflow:hidden!important;height:100%}
 /* El Banco de Indicadores se abre desde el chip junto a los municipios */
 #section-banco-desplegable:has(#banco-body-desplegable.hidden){display:none}
 
-.side-tab-ico i{font-size:13px}
+[id="side-tab-gis"] i,
+[id="side-tab-yolo"] i,
+[id="side-tab-coscus"] i {font-size:13px}
 #gis-layer-switch{margin-left:auto;flex-shrink:0}
 
 /* Tipografia sans-serif en todo lo funcional del mapa (controles, ventanas, medicion, capas) */
 .leaflet-container,
 .leaflet-container *:not([class*="fa-"]):not(.fa):not(.fas):not(.far):not(.fab),
 #section-map *:not([class*="fa-"]):not(.fa):not(.fas):not(.far):not(.fab),
-#gis-layer-switch, #gis-layer-switch *,
-.side-tab-ico, .side-tab-ico span,
-.map-hud-badge, .map-hud-badge *:not([class*="fa-"]),
-.leaflet-popup-content, .leaflet-popup-content *:not([class*="fa-"]),
-.leaflet-control-geocoder, .leaflet-control-geocoder *,
-.leaflet-control-layers, .leaflet-control-layers *,
-.leaflet-tooltip{
+#gis-layer-switch,
+#gis-layer-switch *,
+[id="side-tab-gis"],
+[id="side-tab-yolo"],
+[id="side-tab-coscus"],
+[id="side-tab-gis"] span,
+[id="side-tab-yolo"] span,
+[id="side-tab-coscus"] span,
+.map-hud-badge,
+.map-hud-badge *:not([class*="fa-"]),
+.leaflet-popup-content,
+.leaflet-popup-content *:not([class*="fa-"]),
+.leaflet-control-geocoder,
+.leaflet-control-geocoder *,
+.leaflet-control-layers,
+.leaflet-control-layers *,
+.leaflet-tooltip {
   font-family: var(--hik-font) !important;
 }
 
@@ -667,17 +705,33 @@ html.urbin-open,html.urbin-open body{overflow:hidden!important;height:100%}
 
 /* Botones "Eliminar" del mapa (radio / polígono / A-B): esquina superior izquierda, bajo el zoom */
 .map-delete-bar{position:absolute;top:66px;left:10px;z-index:1000;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-.map-del-btn{display:inline-flex;align-items:center;gap:5px;background:#fff1f2;color:#be123c;border:1px solid #fecdd3;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.18);white-space:nowrap}
-.map-del-btn:hover{background:#be123c;color:#fff;border-color:#9f1239}
-.map-del-btn.hidden{display:none}
+[id="btn-del-radio"],
+[id="btn-del-poly"],
+[id="btn-del-ab"] {display:inline-flex;align-items:center;gap:5px;background:#fff1f2;color:#be123c;border:1px solid #fecdd3;border-radius:6px;padding:4px 8px;font-size:10.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.18);white-space:nowrap}
+[id="btn-del-radio"]:hover,
+[id="btn-del-poly"]:hover,
+[id="btn-del-ab"]:hover {background:#be123c;color:#fff;border-color:#9f1239}
+[id="btn-del-radio"].hidden,
+[id="btn-del-poly"].hidden,
+[id="btn-del-ab"].hidden {display:none}
 
 /* Pestañas Mapa / Archivos / COS-CUS: control segmentado, mismo estilo que el selector de capas */
 #side-tabs{display:flex;gap:2px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:2px}
-#side-tabs .side-tab-ico{height:24px;padding:0 10px;gap:5px;font-size:11.5px;font-weight:600;border:0;border-radius:6px;background:transparent;color:#475569;box-shadow:none}
-#side-tabs .side-tab-ico i{font-size:12px}
-#side-tabs .side-tab-ico:hover{background:#f1f5f9;color:#0f172a}
-#side-tabs .side-tab-ico.bg-white{background:#2563eb!important;color:#fff!important;font-weight:700;border:0}
-#side-tabs .side-tab-ico.bg-white:hover{background:#1d4ed8!important}
+#side-tabs [id="side-tab-gis"],
+#side-tabs [id="side-tab-yolo"],
+#side-tabs [id="side-tab-coscus"] {height:24px;padding:0 10px;gap:5px;font-size:11.5px;font-weight:600;border:0;border-radius:6px;background:transparent;color:#475569;box-shadow:none}
+#side-tabs [id="side-tab-gis"] i,
+#side-tabs [id="side-tab-yolo"] i,
+#side-tabs [id="side-tab-coscus"] i {font-size:12px}
+#side-tabs [id="side-tab-gis"]:hover,
+#side-tabs [id="side-tab-yolo"]:hover,
+#side-tabs [id="side-tab-coscus"]:hover {background:#f1f5f9;color:#0f172a}
+#side-tabs [id="side-tab-gis"].bg-white,
+#side-tabs [id="side-tab-yolo"].bg-white,
+#side-tabs [id="side-tab-coscus"].bg-white {background:#2563eb!important;color:#fff!important;font-weight:700;border:0}
+#side-tabs [id="side-tab-gis"].bg-white:hover,
+#side-tabs [id="side-tab-yolo"].bg-white:hover,
+#side-tabs [id="side-tab-coscus"].bg-white:hover {background:#1d4ed8!important}
 
 /* ===== extras.css (solo portada) ===== */
 /* ===== extras.css ===== */
@@ -863,7 +917,29 @@ a:hover #hero-cta+i,.portada:hover #hero-cta+i{animation-duration:.7s}
 .mas-reset{margin-top:8px;width:100%;border:0;background:none;color:#D7150E;font-weight:700;font-size:12px;cursor:pointer;text-align:left;padding:0}
 html.mas-contrast body{background:#fff!important;color:#000!important}
 html.mas-contrast a{text-decoration:underline}
-html.mas-contrast .menu-escritorio>a:not([aria-current]),html.mas-contrast .acciones>*,html.mas-contrast footer>p span,html.mas-contrast #search-results>p,html.mas-contrast .text-gray-500,html.mas-contrast .text-gray-600,html.mas-contrast .text-slate-500,html.mas-contrast .text-slate-600{color:#111!important}
+html.mas-contrast .menu-escritorio>a:not([aria-current]),
+html.mas-contrast .acciones>*,
+html.mas-contrast footer>p span,
+html.mas-contrast #search-results>p,
+html.mas-contrast .text-gray-500,
+html.mas-contrast .text-gray-600,
+html.mas-contrast .text-slate-500,
+html.mas-contrast :is([id="section-map"] > div:nth-of-type(3) > span),
+html.mas-contrast [for="banco-cobertura-sel"],
+html.mas-contrast [for="banco-area-sel"],
+html.mas-contrast :is([id="banco-categories-tree"] > div:nth-of-type(1)),
+html.mas-contrast [id="banco-coord-status"],
+html.mas-contrast [id="camStatus"],
+html.mas-contrast :is([id="reporte-printable-content"] > div:nth-of-type(1) > div:nth-of-type(1) > p),
+html.mas-contrast :is([id="reporte-printable-content"] > div:nth-of-type(1) > div:nth-of-type(2)),
+html.mas-contrast :is([id="reporte-printable-content"] > div:nth-of-type(2) > div:nth-of-type(1) > span),
+html.mas-contrast :is([id="reporte-printable-content"] > div:nth-of-type(2) > div:nth-of-type(2) > span),
+html.mas-contrast :is([id="reporte-printable-content"] > div:nth-of-type(2) > div:nth-of-type(3) > span),
+html.mas-contrast :is([id="reporte-printable-content"] > div:nth-of-type(2) > div:nth-of-type(4) > span),
+html.mas-contrast :is([id="reporte-printable-content"] > div:nth-of-type(2) > div:nth-of-type(5) > span),
+html.mas-contrast :is([id="reporte-printable-content"] > div:nth-of-type(2) > div:nth-of-type(6) > span),
+html.mas-contrast [data-click="cerrarYoloModal"],
+html.mas-contrast .text-slate-600 {color:#111!important}
 html.mas-calm *,html.mas-calm *::before,html.mas-calm *::after{animation:none!important;transition:none!important}
 #como-funciona{background:#fff}
 .mas-steps{display:grid;grid-template-columns:1fr;gap:18px;counter-reset:paso}

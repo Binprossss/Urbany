@@ -151,36 +151,36 @@
     </button>
   </div>
 
-  <div id="olmosModalContainer" role="dialog" aria-modal="true" aria-label="Asistente URBIN IA y Visor Urbano" class="hidden urbin-ventana">
-    <div class="bg-white max-w-[1400px] flex chat-modal-animation urbin-marco-caja">
-      <div class="sm:px-5 flex urbin-cabecera">
-        <div class="flex urbin-marca">
-          <div class="flex text-white urbin-avatar">
+  <div id="olmosModalContainer" role="dialog" aria-modal="true" aria-label="Asistente URBIN IA y Visor Urbano" class="hidden">
+    <div class="bg-white max-w-[1400px] flex">
+      <div class="flex">
+        <div class="flex">
+          <div class="flex text-white">
             <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
           </div>
           <div>
-            <div class="flex urbin-acciones">
+            <div class="flex">
               <h2 class="text-white">URBIN · IA</h2>
             </div>
-            <p class="md:text-[10px] hidden sm:block urbin-subtitulo">Ingeniería Vial, Normativa RAG Jalisco y Aforo de Medios en Vivo</p>
+            <p class="hidden sm:block">Ingeniería Vial, Normativa RAG Jalisco y Aforo de Medios en Vivo</p>
           </div>
         </div>
 
-        <div class="flex sm:gap-3 urbin-acciones">
-          <div id="coordsDisplay" class="font-mono flex">
-            <i class="fa-solid fa-location-dot urbin-coordenadas-icono" aria-hidden="true"></i>
+        <div class="flex">
+          <div id="coordsDisplay" class="flex">
+            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
             <span id="coordsDisplayVal"><span id="coordsDisplayText" class="cifra">20.6766, -103.3472</span></span>
           </div>
-          <button type="button" data-click="borrarChat" class="flex shadow-sm urbin-boton-borrar" title="Eliminar sesión" aria-label="Eliminar sesión">
-            <i class="fa-solid fa-trash-can urbin-borrar-icono" aria-hidden="true"></i> <span class="hidden sm:inline">Eliminar sesión</span>
+          <button type="button" data-click="borrarChat" class="flex shadow-sm" title="Eliminar sesión" aria-label="Eliminar sesión">
+            <i class="fa-solid fa-trash-can" aria-hidden="true"></i> <span class="hidden">Eliminar sesión</span>
           </button>
-          <button type="button" data-click="abrirModalExportarReporte" class="flex shadow-sm urbin-boton-exportar" title="Exportar Ficha Técnica Territorial" aria-label="Exportar ficha técnica territorial">
-            <i class="fa-solid fa-download urbin-exportar-icono" aria-hidden="true"></i> <span class="hidden sm:inline">Exportar</span>
+          <button type="button" data-click="abrirModalExportarReporte" class="flex shadow-sm" title="Exportar Ficha Técnica Territorial" aria-label="Exportar ficha técnica territorial">
+            <i class="fa-solid fa-download" aria-hidden="true"></i> <span class="hidden">Exportar</span>
           </button>
-          <button type="button" data-click="toggleFullscreenModal" class="urbin-boton-pantalla" title="Pantalla completa" aria-label="Pantalla completa">
-            <i class="fa-solid fa-expand urbin-pantalla-icono" aria-hidden="true"></i>
+          <button type="button" data-click="toggleFullscreenModal" title="Pantalla completa" aria-label="Pantalla completa">
+            <i class="fa-solid fa-expand" aria-hidden="true"></i>
           </button>
-          <button type="button" data-click="toggleOlmosModal" class="urbin-boton-cerrar" title="Cerrar" aria-label="Cerrar asistente">
+          <button type="button" data-click="toggleOlmosModal" title="Cerrar" aria-label="Cerrar asistente">
             <i class="fa-solid fa-xmark" aria-hidden="true"></i>
           </button>
         </div>
@@ -188,23 +188,23 @@
 
       <nav class="flex text-slate-300" aria-label="Secciones del asistente">
         <button type="button" id="tab-btn-chat" data-click="cambiarTabMobile" data-args="[&quot;chat&quot;]" class="border-blue-500 text-white flex"><i class="fa-solid fa-comments" aria-hidden="true"></i> <span>Chat</span></button>
-        <button type="button" id="tab-btn-gis" data-click="cambiarTabMobile" data-args="[&quot;gis&quot;]" class="border-transparent flex urbin-pestana"><i class="fa-solid fa-map" aria-hidden="true"></i> <span>Mapa</span></button>
-        <button type="button" id="tab-btn-vision" data-click="cambiarTabMobile" data-args="[&quot;vision&quot;]" class="border-transparent flex urbin-pestana"><i class="fa-solid fa-camera" aria-hidden="true"></i> <span>Aforo</span></button>
-        <button type="button" id="tab-btn-banco-mob" data-click="cambiarTabMobile" data-args="[&quot;banco&quot;]" class="border-transparent flex urbin-pestana"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> <span>INEGI</span></button>
+        <button type="button" id="tab-btn-gis" data-click="cambiarTabMobile" data-args="[&quot;gis&quot;]" class="border-transparent flex"><i class="fa-solid fa-map" aria-hidden="true"></i> <span>Mapa</span></button>
+        <button type="button" id="tab-btn-vision" data-click="cambiarTabMobile" data-args="[&quot;vision&quot;]" class="border-transparent flex"><i class="fa-solid fa-camera" aria-hidden="true"></i> <span>Aforo</span></button>
+        <button type="button" id="tab-btn-banco-mob" data-click="cambiarTabMobile" data-args="[&quot;banco&quot;]" class="border-transparent flex"><i class="fa-solid fa-chart-column" aria-hidden="true"></i> <span>INEGI</span></button>
       </nav>
 
-      <div class="flex md:flex-row urbin-paneles">
-        <aside id="panel-tools" class="bg-white flex custom-scrollbar hidden md:flex herramientas">
+      <div class="flex">
+        <aside id="panel-tools" class="bg-white flex hidden md:flex">
 
           <div class="flex">
-            <div id="side-tabs" class="flex herramientas-pestanas">
-              <button type="button" data-click="cambiarSeccionPrincipal" data-args="[&quot;gis&quot;]" id="side-tab-gis" class="side-tab-ico bg-white text-blue-600 shadow-xs" title="Mapa GIS" aria-label="Mapa GIS">
+            <div id="side-tabs" class="flex">
+              <button type="button" data-click="cambiarSeccionPrincipal" data-args="[&quot;gis&quot;]" id="side-tab-gis" class="bg-white text-blue-600 shadow-xs" title="Mapa GIS" aria-label="Mapa GIS">
                 <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span>Mapa</span>
               </button>
-              <button type="button" data-click="cambiarSeccionPrincipal" data-args="[&quot;yolo&quot;]" id="side-tab-yolo" class="side-tab-ico" title="Archivos" aria-label="Archivos">
+              <button type="button" data-click="cambiarSeccionPrincipal" data-args="[&quot;yolo&quot;]" id="side-tab-yolo" title="Archivos" aria-label="Archivos">
                 <i class="fa-solid fa-video" aria-hidden="true"></i><span>Archivos</span>
               </button>
-              <button type="button" data-click="cambiarSeccionPrincipal" data-args="[&quot;coscus&quot;]" id="side-tab-coscus" class="side-tab-ico" title="COS / CUS" aria-label="COS / CUS">
+              <button type="button" data-click="cambiarSeccionPrincipal" data-args="[&quot;coscus&quot;]" id="side-tab-coscus" title="COS / CUS" aria-label="COS / CUS">
                 <i class="fa-solid fa-calculator" aria-hidden="true"></i><span>COS / CUS</span>
               </button>
             </div>
@@ -215,7 +215,7 @@
             </div>
           </div>
 
-          <div id="view-section-gis" class="flex herramientas-vista">
+          <div id="view-section-gis" class="flex">
 
             <div id="section-map" class="flex">
 
@@ -236,9 +236,9 @@
                 </div>
 
                 <div id="map-delete-bar" class="map-delete-bar" role="group" aria-label="Eliminar elementos del mapa">
-                  <button type="button" id="btn-del-radio" class="map-del-btn hidden" data-click="eliminarRadio" title="Eliminar radio" aria-label="Eliminar radio"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>Eliminar radio</span></button>
-                  <button type="button" id="btn-del-poly" class="map-del-btn hidden" data-click="eliminarPoligono" title="Eliminar polígono" aria-label="Eliminar polígono"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>Eliminar polígono</span></button>
-                  <button type="button" id="btn-del-ab" class="map-del-btn hidden" data-click="eliminarAB" title="Eliminar A-B" aria-label="Eliminar A-B"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>Eliminar A-B</span></button>
+                  <button type="button" id="btn-del-radio" class="hidden" data-click="eliminarRadio" title="Eliminar radio" aria-label="Eliminar radio"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>Eliminar radio</span></button>
+                  <button type="button" id="btn-del-poly" class="hidden" data-click="eliminarPoligono" title="Eliminar polígono" aria-label="Eliminar polígono"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>Eliminar polígono</span></button>
+                  <button type="button" id="btn-del-ab" class="hidden" data-click="eliminarAB" title="Eliminar A-B" aria-label="Eliminar A-B"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>Eliminar A-B</span></button>
                 </div>
 
                 <div id="map-measurement-hud" class="map-hud-badge hidden">
@@ -258,33 +258,33 @@
               </div>
 
 
-              <div class="municipios">
-                <span class="text-slate-500 municipios-titulo">9 Municipios Metropolitanos ZMG:</span>
-                <div class="flex municipios-lista">
-                  <button type="button" data-click="centrarMunicipio" data-args="[&quot;guadalajara&quot;]" class="bg-white municipio-boton">Guadalajara</button>
-                  <button type="button" data-click="centrarMunicipio" data-args="[&quot;zapopan&quot;]" class="bg-white municipio-boton">Zapopan</button>
-                  <button type="button" data-click="centrarMunicipio" data-args="[&quot;tlaquepaque&quot;]" class="bg-white municipio-boton">Tlaquepaque</button>
-                  <button type="button" data-click="centrarMunicipio" data-args="[&quot;tlajomulco&quot;]" class="bg-white municipio-boton">Tlajomulco</button>
-                  <button type="button" data-click="centrarMunicipio" data-args="[&quot;tonala&quot;]" class="bg-white municipio-boton">Tonalá</button>
-                  <button type="button" data-click="centrarMunicipio" data-args="[&quot;elsalto&quot;]" class="bg-white municipio-boton">El Salto</button>
-                  <button type="button" data-click="centrarMunicipio" data-args="[&quot;juanacatlan&quot;]" class="bg-white municipio-boton">Juanacatlán</button>
-                  <button type="button" data-click="centrarMunicipio" data-args="[&quot;ixtlahuacan&quot;]" class="bg-white municipio-boton">Ixtlahuacán</button>
-                  <button type="button" data-click="centrarMunicipio" data-args="[&quot;zapotlanejo&quot;]" class="bg-white municipio-boton">Zapotlanejo</button>
-                  <button type="button" id="banco-chip-btn" data-click="toggleBancoIndicadores" class="bg-blue-50 text-blue-700" title="Banco de Indicadores INEGI CPV/DENUE" aria-label="Banco de Indicadores CPV/DENUE">
-                    <i class="fa-solid fa-chart-column" aria-hidden="true"></i><span>Banco de Indicadores CPV/DENUE</span><i id="banco-chevron-icon" class="fa-solid fa-chevron-down censo-boton-flecha" aria-hidden="true"></i>
+              <div>
+                <span>9 Municipios Metropolitanos ZMG:</span>
+                <div class="flex">
+                  <button type="button" data-click="centrarMunicipio" data-args="[&quot;guadalajara&quot;]" class="bg-white">Guadalajara</button>
+                  <button type="button" data-click="centrarMunicipio" data-args="[&quot;zapopan&quot;]" class="bg-white">Zapopan</button>
+                  <button type="button" data-click="centrarMunicipio" data-args="[&quot;tlaquepaque&quot;]" class="bg-white">Tlaquepaque</button>
+                  <button type="button" data-click="centrarMunicipio" data-args="[&quot;tlajomulco&quot;]" class="bg-white">Tlajomulco</button>
+                  <button type="button" data-click="centrarMunicipio" data-args="[&quot;tonala&quot;]" class="bg-white">Tonalá</button>
+                  <button type="button" data-click="centrarMunicipio" data-args="[&quot;elsalto&quot;]" class="bg-white">El Salto</button>
+                  <button type="button" data-click="centrarMunicipio" data-args="[&quot;juanacatlan&quot;]" class="bg-white">Juanacatlán</button>
+                  <button type="button" data-click="centrarMunicipio" data-args="[&quot;ixtlahuacan&quot;]" class="bg-white">Ixtlahuacán</button>
+                  <button type="button" data-click="centrarMunicipio" data-args="[&quot;zapotlanejo&quot;]" class="bg-white">Zapotlanejo</button>
+                  <button type="button" id="banco-chip-btn" data-click="toggleBancoIndicadores" class="bg-blue-50" title="Banco de Indicadores INEGI CPV/DENUE" aria-label="Banco de Indicadores CPV/DENUE">
+                    <i class="fa-solid fa-chart-column" aria-hidden="true"></i><span>Banco de Indicadores CPV/DENUE</span><i id="banco-chevron-icon" class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                     <span id="banco-badge-selected-count" class="hidden">0 seleccionados</span>
                   </button>
                 </div>
               </div>
             </div>
 
-            <div id="section-banco-desplegable" class="banco-indicadores-container">
-              <div id="banco-body-desplegable" class="banco-body-content hidden">
+            <div id="section-banco-desplegable">
+              <div id="banco-body-desplegable" class="hidden">
 
                 <div class="banco-top-filters-grid">
                   <div>
-                    <label for="banco-cobertura-sel" class="text-slate-500 censo-etiqueta">Cobertura geográfica:</label>
-                    <select id="banco-cobertura-sel" class="bg-white censo-selector" data-change="actualizarFiltrosBanco">
+                    <label for="banco-cobertura-sel">Cobertura geográfica:</label>
+                    <select id="banco-cobertura-sel" class="bg-white" data-change="actualizarFiltrosBanco">
                       <option value="todas" selected>Todas las coberturas</option>
                       <option value="nacional">Nacional (Estados Unidos Mexicanos)</option>
                       <option value="estatal">Estatal (Jalisco)</option>
@@ -293,8 +293,8 @@
                     </select>
                   </div>
                   <div>
-                    <label for="banco-area-sel" class="text-slate-500 censo-etiqueta">Área geográfica:</label>
-                    <select id="banco-area-sel" class="bg-white censo-selector" data-change="actualizarFiltrosBanco">
+                    <label for="banco-area-sel">Área geográfica:</label>
+                    <select id="banco-area-sel" class="bg-white" data-change="actualizarFiltrosBanco">
                       <option value="todas_areas" selected>Todas las áreas</option>
                       <option value="14039">Guadalajara (14039)</option>
                       <option value="14120">Zapopan (14120)</option>
@@ -311,19 +311,19 @@
 
 
                 <div class="banco-two-columns-box">
-                  <div class="banco-filter-panel">
-                    <div class="banco-filter-panel-title">
+                  <div>
+                    <div>
                       <span>Tema</span>
-                      <i class="fa-solid fa-caret-up censo-flecha-panel" aria-hidden="true"></i>
+                      <i class="fa-solid fa-caret-up" aria-hidden="true"></i>
                     </div>
-                    <div class="bg-white censo-buscador-tema">
-                      <div class="banco-search-field-sm">
+                    <div class="bg-white">
+                      <div>
                         <input type="text" id="banco-tema-search" placeholder="Buscar..." aria-label="Buscar tema" data-input="filtrarTemasBanco" data-args="[&quot;$value&quot;]">
                         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                       </div>
                     </div>
-                    <div class="banco-filter-panel-body custom-scrollbar" id="banco-temas-list">
-                      <label class="banco-radio-item"><input type="radio" name="banco_tema_radio" value="all" checked data-change="filtrarArbolBanco"> <span class="censo-todos-temas">+ O Todos los temas</span></label>
+                    <div id="banco-temas-list">
+                      <label class="banco-radio-item"><input type="radio" name="banco_tema_radio" value="all" checked data-change="filtrarArbolBanco"> <span>+ O Todos los temas</span></label>
                       <label class="banco-radio-item"><input type="radio" name="banco_tema_radio" value="demografia" data-change="filtrarArbolBanco"> <span>+ O Demografía y Sociedad</span></label>
                       <label class="banco-radio-item"><input type="radio" name="banco_tema_radio" value="economia" data-change="filtrarArbolBanco"> <span>+ O Economía y Sectores Productivos</span></label>
                       <label class="banco-radio-item"><input type="radio" name="banco_tema_radio" value="geografia" data-change="filtrarArbolBanco"> <span>+ O Geografía y Medio Ambiente</span></label>
@@ -332,12 +332,12 @@
                     </div>
                   </div>
 
-                  <div class="banco-filter-panel">
-                    <div class="banco-filter-panel-title">
+                  <div>
+                    <div>
                       <span>Programa</span>
-                      <i class="fa-solid fa-caret-up censo-flecha-panel" aria-hidden="true"></i>
+                      <i class="fa-solid fa-caret-up" aria-hidden="true"></i>
                     </div>
-                    <div class="banco-filter-panel-body custom-scrollbar" id="banco-programas-list">
+                    <div id="banco-programas-list">
                       <label class="banco-radio-item"><input type="radio" name="banco_prog_radio" value="all" checked data-change="filtrarArbolBanco"> <span>O Todos los programas</span></label>
                       <label class="banco-radio-item"><input type="radio" name="banco_prog_radio" value="censo" data-change="filtrarArbolBanco"> <span>O INEGI Censo de Población y Vivienda 2020</span></label>
                       <label class="banco-radio-item"><input type="radio" name="banco_prog_radio" value="denue" data-change="filtrarArbolBanco"> <span>O INEGI Directorio Económico (DENUE) 2024</span></label>
@@ -349,26 +349,26 @@
                   </div>
                 </div>
 
-                <div class="flex censo-acciones">
-                  <button type="button" data-click="limpiarFiltrosBanco" class="banco-btn-clean">Limpiar filtros</button>
-                  <button type="button" data-click="filtrarArbolBanco" class="banco-btn-filter">Filtrar</button>
+                <div class="flex">
+                  <button type="button" data-click="limpiarFiltrosBanco">Limpiar filtros</button>
+                  <button type="button" data-click="filtrarArbolBanco">Filtrar</button>
                 </div>
 
-                <div class="banco-search-row">
-                  <input type="text" id="banco-search-text" class="banco-search-input" placeholder="Búsqueda de indicadores..." aria-label="Buscar indicadores" data-input="filtrarArbolBanco">
-                  <button type="button" data-click="limpiarTextoBusquedaBanco" class="banco-search-btn-clean" title="Limpiar búsqueda" aria-label="Limpiar búsqueda">✕</button>
-                  <button type="button" data-click="filtrarArbolBanco" class="banco-search-btn-icon" title="Buscar" aria-label="Buscar"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+                <div>
+                  <input type="text" id="banco-search-text" placeholder="Búsqueda de indicadores..." aria-label="Buscar indicadores" data-input="filtrarArbolBanco">
+                  <button type="button" data-click="limpiarTextoBusquedaBanco" title="Limpiar búsqueda" aria-label="Limpiar búsqueda">✕</button>
+                  <button type="button" data-click="filtrarArbolBanco" title="Buscar" aria-label="Buscar"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
                 </div>
 
-                <div class="banco-search-options-row">
-                  <div class="flex portada-puntos-botones">
-                    <label class="flex censo-opcion-palabra"><input type="radio" name="banco_word_match" value="all" checked data-change="filtrarArbolBanco"> Todas las palabras</label>
-                    <label class="flex censo-opcion-palabra"><input type="radio" name="banco_word_match" value="any" data-change="filtrarArbolBanco"> Cualquier palabra</label>
-                    <label class="flex censo-opcion-palabra"><input type="radio" name="banco_word_match" value="exact" data-change="filtrarArbolBanco"> Frase completa</label>
+                <div>
+                  <div class="flex">
+                    <label class="flex"><input type="radio" name="banco_word_match" value="all" checked data-change="filtrarArbolBanco"> Todas las palabras</label>
+                    <label class="flex"><input type="radio" name="banco_word_match" value="any" data-change="filtrarArbolBanco"> Cualquier palabra</label>
+                    <label class="flex"><input type="radio" name="banco_word_match" value="exact" data-change="filtrarArbolBanco"> Frase completa</label>
                   </div>
-                  <div class="flex censo-grupo">
+                  <div class="flex">
                     <label for="banco-order-select">Orden:</label>
-                    <select id="banco-order-select" class="bg-white censo-orden" data-change="ordenarArbolBanco" data-args="[&quot;$value&quot;]">
+                    <select id="banco-order-select" class="bg-white" data-change="ordenarArbolBanco" data-args="[&quot;$value&quot;]">
                       <option value="proximity" selected>Por proximidad</option>
                       <option value="name">Por nombre</option>
                       <option value="code">Por clave oficial</option>
@@ -376,22 +376,22 @@
                   </div>
                 </div>
 
-                <div class="banco-stats-bar">
-                  <button type="button" data-click="deseleccionarTodoBanco" class="banco-link-deselect">Deseleccionar todo</button>
-                  <div class="flex censo-grupo">
-                    <span id="banco-count-selected-badge" class="banco-badge-selected">0</span>
+                <div>
+                  <button type="button" data-click="deseleccionarTodoBanco">Deseleccionar todo</button>
+                  <div class="flex">
+                    <span id="banco-count-selected-badge">0</span>
                     <span class="text-slate-600">indicadores seleccionados de un total de</span>
-                    <span class="cifra banco-badge-total">22</span>
+                    <span class="cifra">22</span>
                   </div>
                 </div>
 
                 <div id="banco-categories-tree">
-                  <div class="text-slate-500">Cobertura geográfica: Todas</div>
+                  <div>Cobertura geográfica: Todas</div>
 
                   <div class="banco-accordion-item" data-cat="demografia">
-                    <div class="banco-accordion-header" role="button" tabindex="0" data-click="toggleAcordeonBanco" data-args="[&quot;acc-demografia&quot;]" data-activar>
-                      <span class="flex censo-categoria"><i class="fa-solid fa-users text-blue-600" aria-hidden="true"></i> Demografía y Sociedad</span>
-                      <i id="chevron-acc-demografia" class="fa-solid fa-chevron-down censo-categoria-flecha" aria-hidden="true"></i>
+                    <div role="button" tabindex="0" data-click="toggleAcordeonBanco" data-args="[&quot;acc-demografia&quot;]" data-activar>
+                      <span class="flex"><i class="fa-solid fa-users text-blue-600" aria-hidden="true"></i> Demografía y Sociedad</span>
+                      <i id="chevron-acc-demografia" class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                     </div>
                     <div id="acc-demografia" class="banco-accordion-content">
                       <label class="inegi-tree-leaf" for="b-dem-1">
@@ -426,9 +426,9 @@
                   </div>
 
                   <div class="banco-accordion-item" data-cat="economia">
-                    <div class="banco-accordion-header" role="button" tabindex="0" data-click="toggleAcordeonBanco" data-args="[&quot;acc-economia&quot;]" data-activar>
-                      <span class="flex censo-categoria"><i class="fa-solid fa-briefcase censo-icono-economia" aria-hidden="true"></i> Economía y Sectores Productivos</span>
-                      <i id="chevron-acc-economia" class="fa-solid fa-chevron-down censo-categoria-flecha" aria-hidden="true"></i>
+                    <div role="button" tabindex="0" data-click="toggleAcordeonBanco" data-args="[&quot;acc-economia&quot;]" data-activar>
+                      <span class="flex"><i class="fa-solid fa-briefcase" aria-hidden="true"></i> Economía y Sectores Productivos</span>
+                      <i id="chevron-acc-economia" class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                     </div>
                     <div id="acc-economia" class="banco-accordion-content hidden">
                       <label class="inegi-tree-leaf" for="b-eco-1">
@@ -455,9 +455,9 @@
                   </div>
 
                   <div class="banco-accordion-item" data-cat="geografia">
-                    <div class="banco-accordion-header" role="button" tabindex="0" data-click="toggleAcordeonBanco" data-args="[&quot;acc-geografia&quot;]" data-activar>
-                      <span class="flex censo-categoria"><i class="fa-solid fa-tree text-green-600" aria-hidden="true"></i> Geografía y Medio Ambiente</span>
-                      <i id="chevron-acc-geografia" class="fa-solid fa-chevron-down censo-categoria-flecha" aria-hidden="true"></i>
+                    <div role="button" tabindex="0" data-click="toggleAcordeonBanco" data-args="[&quot;acc-geografia&quot;]" data-activar>
+                      <span class="flex"><i class="fa-solid fa-tree text-green-600" aria-hidden="true"></i> Geografía y Medio Ambiente</span>
+                      <i id="chevron-acc-geografia" class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                     </div>
                     <div id="acc-geografia" class="banco-accordion-content hidden">
                       <label class="inegi-tree-leaf" for="b-geo-1">
@@ -480,9 +480,9 @@
                   </div>
 
                   <div class="banco-accordion-item" data-cat="gobierno">
-                    <div class="banco-accordion-header" role="button" tabindex="0" data-click="toggleAcordeonBanco" data-args="[&quot;acc-gobierno&quot;]" data-activar>
-                      <span class="flex censo-categoria"><i class="fa-solid fa-shield-halved censo-icono-gobierno" aria-hidden="true"></i> Gobierno, Seguridad y Justicia</span>
-                      <i id="chevron-acc-gobierno" class="fa-solid fa-chevron-down censo-categoria-flecha" aria-hidden="true"></i>
+                    <div role="button" tabindex="0" data-click="toggleAcordeonBanco" data-args="[&quot;acc-gobierno&quot;]" data-activar>
+                      <span class="flex"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Gobierno, Seguridad y Justicia</span>
+                      <i id="chevron-acc-gobierno" class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                     </div>
                     <div id="acc-gobierno" class="banco-accordion-content hidden">
                       <label class="inegi-tree-leaf" for="b-gob-1">
@@ -501,9 +501,9 @@
                   </div>
 
                   <div class="banco-accordion-item" data-cat="genero">
-                    <div class="banco-accordion-header" role="button" tabindex="0" data-click="toggleAcordeonBanco" data-args="[&quot;acc-genero&quot;]" data-activar>
-                      <span class="flex censo-categoria"><i class="fa-solid fa-venus-mars censo-icono-genero" aria-hidden="true"></i> Mujeres y Hombres en México Género</span>
-                      <i id="chevron-acc-genero" class="fa-solid fa-chevron-down censo-categoria-flecha" aria-hidden="true"></i>
+                    <div role="button" tabindex="0" data-click="toggleAcordeonBanco" data-args="[&quot;acc-genero&quot;]" data-activar>
+                      <span class="flex"><i class="fa-solid fa-venus-mars" aria-hidden="true"></i> Mujeres y Hombres en México Género</span>
+                      <i id="chevron-acc-genero" class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                     </div>
                     <div id="acc-genero" class="banco-accordion-content hidden">
                       <label class="inegi-tree-leaf" for="b-gen-1">
@@ -523,12 +523,12 @@
                 </div>
 
                 <div class="flex">
-                  <span id="banco-coord-status" class="text-slate-500">
+                  <span id="banco-coord-status">
                     <i class="fa-solid fa-location-crosshairs text-blue-600" aria-hidden="true"></i> Ubicación seleccionada
                   </span>
-                  <div class="flex urbin-acciones">
-                    <button type="button" data-click="limpiarSeleccionBanco" class="censo-limpiar">Limpiar</button>
-                    <button type="button" id="btn-analizar-zona-banco" data-click="enviarAnalisisZonaBanco" class="bg-blue-600 hover:bg-blue-700 text-white shadow-sm flex">
+                  <div class="flex">
+                    <button type="button" data-click="limpiarSeleccionBanco">Limpiar</button>
+                    <button type="button" id="btn-analizar-zona-banco" data-click="enviarAnalisisZonaBanco" class="bg-blue-600 text-white shadow-sm flex">
                       <i class="fa-solid fa-chart-pie" aria-hidden="true"></i> <span>Analizar Zona</span>
                     </button>
                   </div>
@@ -541,9 +541,9 @@
                 <i class="fa-solid fa-cloud-arrow-up tarjeta-titulo-icono" aria-hidden="true"></i> Subir Archivo Propio
               </h3>
               <div id="drop-zone" class="bg-white">
-                <i class="fa-solid fa-image subir-icono" aria-hidden="true"></i>
+                <i class="fa-solid fa-image" aria-hidden="true"></i>
                 <p>Arrastra o selecciona imagen o video</p>
-                <p class="subir-ayuda">Imágenes, video, PDF o TXT (hasta 4 MB)</p>
+                <p>Imágenes, video, PDF o TXT (hasta 4 MB)</p>
                 <input type="file" id="file-input" aria-label="Subir archivo" class="hidden" accept="image/*,video/*,.pdf,.txt,.jpg,.jpeg,.png,.webp,.gif,.bmp,.mp4,.mov,.avi,.mkv,.webm">
               </div>
               <div id="file-preview" class="hidden bg-white shadow-xs">
@@ -563,9 +563,9 @@
                 <h3 class="flex">
                   <i class="fa-solid fa-camera tarjeta-titulo-icono" aria-hidden="true"></i> Aforo en vivo (cámara)
                 </h3>
-                <span id="camStatus" role="status" class="text-slate-500">Inactiva</span>
+                <span id="camStatus" role="status">Inactiva</span>
               </div>
-              <div class="flex camara-pantalla">
+              <div class="flex">
                 <video id="webcamVideo" autoplay playsinline muted class="hidden"></video>
                 <img id="liveFeedImg" class="hidden" alt="Transmisión en vivo con URBIN">
                 <p id="camPlaceholder">Pulsa activar para transmitir en vivo.</p>
@@ -582,59 +582,59 @@
 
           </div>
 
-          <div id="view-section-yolo" class="hidden herramientas-vista">
+          <div id="view-section-yolo" class="hidden">
             <div>
               <h3 class="aforo-titulo"><i class="fa-solid fa-video aforo-titulo-icono" aria-hidden="true"></i> Módulo de Análisis de Aforo URBIN</h3>
               <p class="text-slate-600">Conteo vehicular, peatonal y ciclista para aforos en cruceros viales de la ZMG.</p>
               <div class="bg-white aforo-datos">
-                <div class="flex fila-dato"><span class="text-slate-600">Modelo de detección:</span><span class="aforo-dato-etiqueta">Configurado en el servidor</span></div>
-                <div class="flex fila-dato"><span class="text-slate-600">Clases detectadas:</span><span class="aforo-dato-etiqueta">Automóvil, Autobús, Camión, Moto, Bicicleta, Peatón</span></div>
-                <div class="flex fila-dato"><span class="text-slate-600">Procesamiento:</span><span class="aforo-dato-etiqueta">En el servidor (depende de la red)</span></div>
+                <div class="flex fila-dato"><span class="text-slate-600">Modelo de detección:</span><span>Configurado en el servidor</span></div>
+                <div class="flex fila-dato"><span class="text-slate-600">Clases detectadas:</span><span>Automóvil, Autobús, Camión, Moto, Bicicleta, Peatón</span></div>
+                <div class="flex fila-dato"><span class="text-slate-600">Procesamiento:</span><span>En el servidor (depende de la red)</span></div>
               </div>
             </div>
           </div>
 
-          <div id="view-section-coscus" class="hidden herramientas-vista">
+          <div id="view-section-coscus" class="hidden">
             <div>
-              <div class="flex cos-cabecera">
+              <div class="flex">
                 <h3 class="flex">
                   <i class="fa-solid fa-calculator text-blue-600" aria-hidden="true"></i> Calculadora COS / CUS
                 </h3>
-                <span class="text-blue-700 cos-insignia">Código Urbano Jalisco</span>
+                <span>Código Urbano Jalisco</span>
               </div>
 
               <p class="text-slate-600">
                 Coeficientes de referencia según el Código Urbano de Jalisco y Planes Parciales del Municipio de Guadalajara. Los valores iniciales son de ejemplo: captura los de tu predio y valídalos en la fuente oficial.
               </p>
 
-              <div class="cos-formulario">
+              <div>
                 <div>
                   <label for="calc-superficie">Superficie del Predio (m²):</label>
-                  <div class="flex cos-fila-superficie">
-                    <input type="number" id="calc-superficie" value="350" step="any" min="1" class="bg-white font-mono" data-input="calcularCosCus" autocomplete="off">
-                    <button type="button" data-click="cargarAreaPoligonoEnCalc" class="text-white flex cos-del-mapa" title="Cargar área del polígono dibujado en el mapa">
+                  <div class="flex">
+                    <input type="number" id="calc-superficie" value="350" step="any" min="1" class="bg-white" data-input="calcularCosCus" autocomplete="off">
+                    <button type="button" data-click="cargarAreaPoligonoEnCalc" class="text-white flex" title="Cargar área del polígono dibujado en el mapa">
                       <i class="fa-solid fa-draw-polygon" aria-hidden="true"></i> <span>Del mapa</span>
                     </button>
                   </div>
                 </div>
-                <div class="cos-dos-columnas">
+                <div>
                   <div>
                     <label for="calc-cos">COS Permitido:</label>
-                    <input type="number" id="calc-cos" value="0.70" step="0.05" min="0.1" max="1" class="bg-white font-mono cos-campo" data-input="calcularCosCus" autocomplete="off">
+                    <input type="number" id="calc-cos" value="0.70" step="0.05" min="0.1" max="1" class="bg-white" data-input="calcularCosCus" autocomplete="off">
                   </div>
                   <div>
                     <label for="calc-cus">CUS Permitido:</label>
-                    <input type="number" id="calc-cus" value="2.10" step="0.1" min="0.1" max="10" class="bg-white font-mono cos-campo" data-input="calcularCosCus" autocomplete="off">
+                    <input type="number" id="calc-cus" value="2.10" step="0.1" min="0.1" max="10" class="bg-white" data-input="calcularCosCus" autocomplete="off">
                   </div>
                 </div>
-                <div class="cos-dos-columnas">
+                <div>
                   <div>
                     <label for="calc-niveles">Niveles Máx.:</label>
-                    <input type="number" id="calc-niveles" value="4" min="1" max="50" class="bg-white font-mono cos-campo" data-input="calcularCosCus" autocomplete="off">
+                    <input type="number" id="calc-niveles" value="4" min="1" max="50" class="bg-white" data-input="calcularCosCus" autocomplete="off">
                   </div>
                   <div>
                     <label for="calc-giro">Giro Destino:</label>
-                    <select id="calc-giro" class="bg-white cos-campo" data-change="calcularCosCus">
+                    <select id="calc-giro" class="bg-white" data-change="calcularCosCus">
                       <option value="habitacional">Habitacional (H)</option>
                       <option value="mixto" selected>Mixto Central (MC)</option>
                       <option value="comercio">Comercio / Servicios (CS)</option>
@@ -645,49 +645,49 @@
               </div>
 
               <div role="status" aria-live="polite">
-                <div class="flex cos-resultado-fila">
+                <div class="flex">
                   <span>Área Máx. de Desplante (Huella):</span>
-                  <strong id="res-desplante" class="cifra cos-resultado">245.00 m²</strong>
+                  <strong id="res-desplante" class="cifra">245.00 m²</strong>
                 </div>
-                <div class="flex cos-resultado-fila">
+                <div class="flex">
                   <span>Superficie Máx. Construible:</span>
-                  <strong id="res-construible" class="cifra cos-resultado">735.00 m²</strong>
+                  <strong id="res-construible" class="cifra">735.00 m²</strong>
                 </div>
-                <div class="flex cos-resultado-fila">
+                <div class="flex">
                   <span>Área Libre / Permeable mín.:</span>
                   <strong id="res-area-libre" class="cifra">105.00 m²</strong>
                 </div>
-                <div class="flex cos-cajones-fila">
+                <div class="flex">
                   <span>Cajones de estacionamiento req.:</span>
                   <strong id="res-cajones">4 cajones</strong>
                 </div>
               </div>
 
-              <button type="button" data-click="enviarCalculoAlChat" class="bg-blue-600 hover:bg-blue-700 text-white shadow-xs flex">
-                <i class="fa-solid fa-paper-plane icono-chico" aria-hidden="true"></i> <span>Incorporar al Dictamen del Asistente</span>
+              <button type="button" data-click="enviarCalculoAlChat" class="bg-blue-600 text-white shadow-xs flex">
+                <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> <span>Incorporar al Dictamen del Asistente</span>
               </button>
             </div>
           </div>
         </aside>
 
         <section id="panel-chat" aria-label="Chat con URBIN" class="flex chat">
-          <div id="chat-history" role="log" aria-live="polite" class="custom-scrollbar">
+          <div id="chat-history" role="log" aria-live="polite">
 
             <div class="flex">
-              <div class="flex text-white chat-burbuja">
+              <div class="flex text-white">
                 <i class="fa-solid fa-robot" aria-hidden="true"></i>
               </div>
-              <div class="bg-white shadow-xs md:text-sm chat-burbuja-bloque">
-                <div class="flex chat-burbuja-autor">
+              <div class="bg-white shadow-xs">
+                <div class="flex">
                   <span>URBIN</span>
                 </div>
                 <p>
                   Bienvenido al Asistente de Inteligencia Urbana <strong>URBIN</strong>. El sistema está <strong>restringido y especializado exclusivamente en la Zona Metropolitana de Guadalajara (ZMG)</strong>: Guadalajara, Zapopan, San Pedro Tlaquepaque, Tlajomulco de Zúñiga, Tonalá, El Salto, Ixtlahuacán de los Membrillos, Juanacatlán y Zapotlanejo.
                 </p>
-                <p class="text-slate-600 icono-chico">
+                <p class="text-slate-600">
                   Selecciona un predio en el mapa de Jalisco para análisis territorial con cruce de zonificación, solicita dictámenes normativos (Código Urbano de Jalisco / POTmet), activa tu cámara para aforo o usa los botones de consulta rápida.
                 </p>
-                <div class="flex chat-consultas">
+                <div class="flex">
                   <button type="button" data-click="ejecutarConsultaRapida" data-args="[&quot;dictamen&quot;]">Dictamen Territorial</button>
                   <button type="button" data-click="ejecutarConsultaRapida" data-args="[&quot;zonificacion&quot;]">Zonificación PPDU</button>
                   <button type="button" data-click="ejecutarConsultaRapida" data-args="[&quot;coscus&quot;]">COS / CUS</button>
@@ -702,19 +702,19 @@
             <div id="loading-indicator" role="status" class="hidden text-slate-600 flex">
               <span class="ub-sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="loading-text" class="ub-think-txt">Procesando solicitud territorial...</span>
             </div>
-            <div class="flex chat-modo">
+            <div class="flex">
               <button type="button" id="urbin-modo" class="ub-sug" aria-live="polite" title="Cambiar entre lenguaje simple y técnico" hidden></button>
             </div>
             <form id="chat-form" class="flex shadow-xs">
               <input id="chat-input" type="text" aria-label="Mensaje para el asistente" placeholder="Escribe tu consulta urbana o pide dictamen del predio...">
-              <button type="button" data-click="toggleVozDictado" class="chat-voz" title="Dictado por voz" aria-label="Dictado por voz">
+              <button type="button" data-click="toggleVozDictado" title="Dictado por voz" aria-label="Dictado por voz">
                 <i class="fa-solid fa-microphone" aria-hidden="true"></i>
               </button>
               <button type="button" id="chat-stop" data-click="detenerRespuestaUrbin" class="hidden text-white flex" aria-label="Detener respuesta" title="Detener respuesta">
-                <i class="fa-solid fa-stop icono-chico" aria-hidden="true"></i>
+                <i class="fa-solid fa-stop" aria-hidden="true"></i>
               </button>
               <button type="submit" id="chat-send" class="text-white flex" aria-label="Enviar mensaje">
-                <i class="fa-solid fa-paper-plane icono-chico" aria-hidden="true"></i>
+                <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
               </button>
             </form>
           </div>
@@ -725,36 +725,36 @@
 
   <div id="modal-export-dictamen" role="dialog" aria-modal="true" aria-label="Ficha técnica y dictamen territorial" class="hidden">
     <div class="bg-white flex">
-      <div class="text-white flex ficha-cabecera">
-        <div class="flex urbin-acciones">
-          <i class="fa-solid fa-file-invoice ficha-icono" aria-hidden="true"></i>
+      <div class="text-white flex">
+        <div class="flex">
+          <i class="fa-solid fa-file-invoice" aria-hidden="true"></i>
           <h3>Ficha Técnica y Dictamen Territorial Guadalajara / ZMG</h3>
         </div>
-        <button type="button" data-click="cerrarModalExportarReporte" class="boton-cerrar-ventana" aria-label="Cerrar ficha"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        <button type="button" data-click="cerrarModalExportarReporte" aria-label="Cerrar ficha"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
       </div>
       <div id="reporte-printable-content">
         <div class="flex">
           <div>
             <h4>DICTAMEN TÉCNICO URBANÍSTICO SIMULADO</h4>
-            <p class="text-slate-500 ficha-aviso">Plataforma URBIN / Visor Urbano Guadalajara. Documento de demostración sin validez oficial.</p>
+            <p>Plataforma URBIN / Visor Urbano Guadalajara. Documento de demostración sin validez oficial.</p>
           </div>
-          <div class="text-slate-500 ficha-folio">
-            <div class="ficha-folio-fila">Fecha: <span id="rep-fecha" class="cifra">2026-10-14</span> <span id="rep-hora"></span></div>
-            <div id="rep-seccion-wrap" class="hidden">Sección de la página: <strong class="ficha-folio-valor" id="rep-seccion">Inicio</strong></div>
-            <div>Folio: <strong class="ficha-folio-valor" id="rep-folio">URB-ZMG-2026-089</strong></div>
+          <div>
+            <div>Fecha: <span id="rep-fecha" class="cifra">2026-10-14</span> <span id="rep-hora"></span></div>
+            <div id="rep-seccion-wrap" class="hidden">Sección de la página: <strong id="rep-seccion">Inicio</strong></div>
+            <div>Folio: <strong id="rep-folio">URB-ZMG-2026-089</strong></div>
           </div>
         </div>
 
-        <div class="ficha-datos">
-          <div><span class="text-slate-500">Ubicación / Coordenadas:</span> <strong id="rep-coords" class="cifra font-mono ficha-dato">20.6766, -103.3472</strong></div>
-          <div><span class="text-slate-500">Superficie del Predio:</span> <strong id="rep-superficie" class="cifra ficha-dato">350.00 m²</strong></div>
-          <div><span class="text-slate-500">Zonificación Primaria:</span> <strong id="rep-zonif" class="text-blue-700">MC-3 (Mixto Central)</strong></div>
-          <div><span class="text-slate-500">Instrumento Normativo:</span> <strong id="rep-ppdu" class="ficha-dato">Plan Parcial Guadalajara</strong></div>
-          <div><span class="text-slate-500">Giro de Uso:</span> <strong id="rep-giro" class="ficha-dato">Mixto</strong></div>
-          <div><span class="text-slate-500">Niveles Considerados:</span> <strong id="rep-niveles" class="cifra ficha-dato">4</strong></div>
+        <div>
+          <div><span>Ubicación / Coordenadas:</span> <strong id="rep-coords" class="cifra">20.6766, -103.3472</strong></div>
+          <div><span>Superficie del Predio:</span> <strong id="rep-superficie" class="cifra">350.00 m²</strong></div>
+          <div><span>Zonificación Primaria:</span> <strong id="rep-zonif">MC-3 (Mixto Central)</strong></div>
+          <div><span>Instrumento Normativo:</span> <strong id="rep-ppdu">Plan Parcial Guadalajara</strong></div>
+          <div><span>Giro de Uso:</span> <strong id="rep-giro">Mixto</strong></div>
+          <div><span>Niveles Considerados:</span> <strong id="rep-niveles" class="cifra">4</strong></div>
         </div>
 
-        <div class="ficha-tabla-marco">
+        <div>
           <table>
             <thead>
               <tr>
@@ -764,11 +764,11 @@
               </tr>
             </thead>
             <tbody>
-              <tr><td>COS (Coeficiente Ocupación Suelo)</td><td class="ficha-celda" id="rep-cos-norma">0.70 máx.</td><td class="text-blue-700 ficha-celda-calculo" id="rep-desplante-val">245.00 m² desplante</td></tr>
-              <tr><td>CUS (Coeficiente Utilización Suelo)</td><td class="ficha-celda" id="rep-cus-norma">2.10 máx.</td><td class="text-blue-700 ficha-celda-calculo" id="rep-construible-val">735.00 m² total</td></tr>
-              <tr><td>Área Libre y Permeable mín.</td><td class="ficha-celda">30% (1 - COS)</td><td class="cifra" id="rep-area-libre-val">105.00 m²</td></tr>
-              <tr><td>Restricción Frontal (Servidumbre)</td><td class="ficha-celda">3.00 metros lineales</td><td class="ficha-celda">Obligatoria</td></tr>
-              <tr><td>Cajones de Estacionamiento</td><td class="ficha-celda">1 cajón c/ 100 m² cons.</td><td class="ficha-celda-calculo" id="rep-cajones-val">4 cajones</td></tr>
+              <tr><td>COS (Coeficiente Ocupación Suelo)</td><td id="rep-cos-norma">0.70 máx.</td><td id="rep-desplante-val">245.00 m² desplante</td></tr>
+              <tr><td>CUS (Coeficiente Utilización Suelo)</td><td id="rep-cus-norma">2.10 máx.</td><td id="rep-construible-val">735.00 m² total</td></tr>
+              <tr><td>Área Libre y Permeable mín.</td><td>30% (1 - COS)</td><td class="cifra" id="rep-area-libre-val">105.00 m²</td></tr>
+              <tr><td>Restricción Frontal (Servidumbre)</td><td>3.00 metros lineales</td><td>Obligatoria</td></tr>
+              <tr><td>Cajones de Estacionamiento</td><td>1 cajón c/ 100 m² cons.</td><td id="rep-cajones-val">4 cajones</td></tr>
             </tbody>
           </table>
         </div>
@@ -782,9 +782,9 @@
 
         <p>Resultado orientativo calculado con los datos capturados en el visor (coordenadas, superficie, COS, CUS y niveles). No sustituye el dictamen de usos y destinos ni la validación de la autoridad municipal competente.</p>
       </div>
-      <div class="flex ficha-botones">
-        <button type="button" data-click="cerrarModalExportarReporte" class="ficha-cerrar">Cerrar</button>
-        <button type="button" data-click="print" class="bg-blue-600 hover:bg-blue-700 text-white shadow-sm flex ficha-imprimir">
+      <div class="flex">
+        <button type="button" data-click="cerrarModalExportarReporte">Cerrar</button>
+        <button type="button" data-click="print" class="bg-blue-600 text-white shadow-sm flex">
           <i class="fa-solid fa-print" aria-hidden="true"></i> <span>Imprimir / Guardar PDF</span>
         </button>
       </div>
@@ -793,18 +793,18 @@
 
   <div id="yolo-modal" role="dialog" aria-modal="true" aria-label="Análisis de aforo visual" class="hidden flex">
     <div class="bg-white flex">
-      <div class="md:p-4 flex analisis-cabecera">
-        <h3><i class="fa-solid fa-eye text-blue-600 analisis-titulo-icono" aria-hidden="true"></i> Análisis de Aforo Visual</h3>
-        <button type="button" data-click="cerrarYoloModal" class="text-slate-500 analisis-cerrar" aria-label="Cerrar análisis"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      <div class="flex">
+        <h3><i class="fa-solid fa-eye text-blue-600" aria-hidden="true"></i> Análisis de Aforo Visual</h3>
+        <button type="button" data-click="cerrarYoloModal" aria-label="Cerrar análisis"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
       </div>
-      <div class="md:p-6 flex custom-scrollbar analisis-cuerpo">
+      <div class="flex">
         <div class="analisis-columnas">
           <div id="modalMediaContainer" class="flex"></div>
-          <div class="flex analisis-lateral">
+          <div class="flex">
             <h4>Desglose de Elementos Detectados</h4>
-            <div id="yolo-counts" class="custom-scrollbar"></div>
-            <div class="analisis-descarga">
-              <button type="button" data-click="descargarExcelDirecto" class="text-white flex analisis-excel"><i class="fa-solid fa-file-excel" aria-hidden="true"></i> Descargar Excel (.xlsx)</button>
+            <div id="yolo-counts"></div>
+            <div>
+              <button type="button" data-click="descargarExcelDirecto" class="text-white flex"><i class="fa-solid fa-file-excel" aria-hidden="true"></i> Descargar Excel (.xlsx)</button>
             </div>
           </div>
         </div>

@@ -268,9 +268,19 @@ button,input,select,textarea{font-family:inherit}
 .sol-chips button[aria-pressed="true"]{background:var(--hik-red);border-color:var(--hik-red);color:#fff}
 
 /* Enlaces y acentos informativos en azul Hikvision */
-.text-blue-600,.text-blue-700,.text-blue-500{color:var(--hik-blue)!important}
+.text-blue-600,
+.text-blue-700,
+[id="banco-chip-btn"],
+[id="view-section-coscus"] > div > div:nth-of-type(1) > span,
+[id="rep-zonif"],
+[id="rep-desplante-val"],
+[id="rep-construible-val"],
+.text-blue-500 {color:var(--hik-blue)!important}
 .bg-blue-600,.bg-blue-500{background-color:var(--hik-blue-bright)!important}
-.hover\:bg-blue-700:hover{background-color:var(--hik-blue)!important}
+.hover\:bg-blue-700:hover,
+[id="btn-analizar-zona-banco"]:hover,
+[data-click="enviarCalculoAlChat"]:hover,
+[data-click="print"]:hover {background-color:var(--hik-blue)!important}
 .border-blue-500{border-color:var(--hik-blue-bright)!important}
 .text-sky-400,.text-cyan-500{color:var(--hik-cyan)!important}
 .doc-ico{background:var(--hik-red-soft);color:var(--hik-red)}
@@ -424,19 +434,39 @@ html.mas-dark .caso-card em{color:#ffb3af}
 
 /* Tipografía del v10: Open Sans. */
 .leaflet-container,.mapboxgl-map,.mapboxgl-popup-content{font-family:var(--hik-font)!important}
-code,kbd,pre,samp,.font-mono{font-family:var(--hik-mono)!important}
+code,
+kbd,
+pre,
+samp,
+.font-mono,
+[id="coordsDisplay"],
+[id="calc-superficie"],
+[id="calc-cos"],
+[id="calc-cus"],
+[id="calc-niveles"],
+[id="rep-coords"] {font-family:var(--hik-mono)!important}
 
 
 /* Tipografía del v10 en el mapa y el banco de indicadores */
-.side-tab-ico, .side-tab-ico span,
-.map-hud-badge, .map-hud-badge *:not([class*="fa-"]),
-.mapboxgl-popup-content, .leaflet-popup-content, .leaflet-popup-content *:not([class*="fa-"]),
-.leaflet-control-geocoder, .leaflet-control-geocoder *,
-.leaflet-control-layers, .leaflet-control-layers *,
-.leaflet-tooltip{
+[id="side-tab-gis"],
+[id="side-tab-yolo"],
+[id="side-tab-coscus"],
+[id="side-tab-gis"] span,
+[id="side-tab-yolo"] span,
+[id="side-tab-coscus"] span,
+.map-hud-badge,
+.map-hud-badge *:not([class*="fa-"]),
+.mapboxgl-popup-content,
+.leaflet-popup-content,
+.leaflet-popup-content *:not([class*="fa-"]),
+.leaflet-control-geocoder,
+.leaflet-control-geocoder *,
+.leaflet-control-layers,
+.leaflet-control-layers *,
+.leaflet-tooltip {
   font-family: Calibri, Carlito, "Segoe UI", sans-serif !important;
 }
-.banco-indicadores-container{font-family:Arial,Roboto,"Helvetica Neue",sans-serif!important}
+[id="section-banco-desplegable"] {font-family:Arial,Roboto,"Helvetica Neue",sans-serif!important}
 
 /* Antes escritos desde JavaScript */
 html:root body .ub-mapa-sin-carga{display:flex;align-items:center;justify-content:center;height:100%;padding:16px;text-align:center;font-size:12px;color:#475569;background:#f1f5f9;}
