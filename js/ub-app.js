@@ -2279,6 +2279,44 @@ function cambiarSeccionPrincipal(sec) {
                     answer.textContent = UrbinFX.plain(rawText);
                 }
                 bubble.appendChild(answer);
+                // Tarjetas visuales de las páginas enlazadas en la respuesta de URBIN.
+                const urlsConsultadas = [...answer.querySelectorAll('a[href]')]
+                    .map(a => a.href)
+                    .filter((url, i, all) => /^https?:\/\//i.test(url) && all.indexOf(url) === i);
+                if (urlsConsultadas.length) {
+                    const previews = document.createElement('section');
+                    previews.className = 'ub-link-previews';
+                    const heading = document.createElement('div');
+                    heading.className = 'ub-link-previews-title';
+                    heading.textContent = 'Páginas consultadas';
+                    previews.appendChild(heading);
+                    urlsConsultadas.forEach(url => {
+                        let parsed;
+                        try { parsed = new URL(url); } catch (_) { return; }
+                        const card = document.createElement('a');
+                        card.className = 'ub-link-preview';
+                        card.href = url;
+                        card.target = '_blank';
+                        card.rel = 'noopener noreferrer';
+                        const thumb = document.createElement('img');
+                        thumb.className = 'ub-link-preview-image';
+                        thumb.alt = 'Vista previa de ' + parsed.hostname;
+                        thumb.loading = 'lazy';
+                        thumb.referrerPolicy = 'no-referrer';
+                        thumb.src = 'https://s.wordpress.com/mshots/v1/' + encodeURIComponent(url) + '?w=900';
+                        thumb.addEventListener('error', () => { thumb.hidden = true; card.classList.add('ub-link-preview-no-image'); }, { once: true });
+                        const meta = document.createElement('span');
+                        meta.className = 'ub-link-preview-meta';
+                        const name = document.createElement('strong');
+                        name.textContent = parsed.hostname.replace(/^www\./, '');
+                        const address = document.createElement('small');
+                        address.textContent = parsed.pathname === '/' ? 'Abrir sitio oficial' : parsed.pathname;
+                        meta.append(name, address);
+                        card.append(thumb, meta);
+                        previews.appendChild(card);
+                    });
+                    if (previews.querySelector('.ub-link-preview')) bubble.appendChild(previews);
+                }
                 const isDoc = (yoloData && yoloData.media_type === 'document');
                 const rawMedia = (!isDoc && yoloData) ? (yoloData.media_base64 || yoloData.imagen_base64 || yoloData.image_base64 || yoloData.image || yoloData.annotated_image) : null;
                 const mediaType = (yoloData && yoloData.media_type) ? yoloData.media_type : (rawMedia ? 'image' : null);
