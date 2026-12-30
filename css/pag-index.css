@@ -3658,3 +3658,60 @@ footer > p:first-of-type { line-height: 1rem; }
 #panel-chat #chat-history .markdown-body li {
   line-height: 1.6 !important;
 }
+
+/* URBIN completo: una sola presentación tipográfica, igual a la bienvenida, en todo el panel. */
+#panel-chat,
+#panel-chat :not(i):not(svg):not(path):not(.fa):not(.fas):not(.far):not(.fab):not(.material-icons):not(.material-symbols-outlined),
+#panel-chat input,
+#panel-chat textarea,
+#panel-chat select,
+#panel-chat button {
+  font-family: "Open Sans", sans-serif !important;
+}
+#panel-chat p,
+#panel-chat li,
+#panel-chat a,
+#panel-chat label,
+#panel-chat span:not(.fa):not(.fas):not(.far):not(.fab):not(.material-icons):not(.material-symbols-outlined),
+#panel-chat input,
+#panel-chat textarea,
+#panel-chat select,
+#panel-chat button,
+#panel-chat small,
+#panel-chat summary,
+#panel-chat blockquote,
+#panel-chat td,
+#panel-chat th {
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+}
+#panel-chat p,
+#panel-chat li,
+#panel-chat a,
+#panel-chat label,
+#panel-chat span:not(.fa):not(.fas):not(.far):not(.fab):not(.material-icons):not(.material-symbols-outlined),
+#panel-chat small,
+#panel-chat summary,
+#panel-chat blockquote,
+#panel-chat td,
+#panel-chat th {
+  font-weight: 400 !important;
+}
+#panel-chat strong,
+#panel-chat b,
+#panel-chat h1,
+#panel-chat h2,
+#panel-chat h3,
+#panel-chat h4,
+#panel-chat button,
+#panel-chat label {
+  font-weight: 700 !important;
+}
+/* Los iconos mantienen su fuente y tamaño propios; no se convierten en texto Open Sans. */
+#panel-chat .fa,
+#panel-chat .fas,
+#panel-chat .fa-solid { font-family: "Font Awesome 6 Free" !important; font-weight: 900 !important; }
+#panel-chat .far,
+#panel-chat .fa-regular { font-family: "Font Awesome 6 Free" !important; font-weight: 400 !important; }
+#panel-chat .fab,
+#panel-chat .fa-brands { font-family: "Font Awesome 6 Brands" !important; font-weight: 400 !important; }
