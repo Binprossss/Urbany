@@ -1586,19 +1586,55 @@ function cambiarSeccionPrincipal(sec) {
             };
             ejecutarEnvioConsulta(consultas[tipo] || consultas.dictamen, selectedLat, selectedLng);
         }
+        // Dictado por voz: un toque empieza y otro detiene. Lo dictado se agrega a lo que ya estaba escrito.
+        let dictadoActivo = null;
+        const ERRORES_DICTADO = {
+            'not-allowed': 'No hay permiso para usar el micrófono. Actívalo en los ajustes del navegador.',
+            'service-not-allowed': 'Este navegador no permite el dictado por voz. Puedes escribir tu consulta.',
+            'audio-capture': 'No se encontró un micrófono.',
+            'no-speech': 'No se escuchó nada. Toca el micrófono e inténtalo otra vez.',
+            'network': 'El dictado necesita conexión a internet.'
+        };
+        function avisarDictado(mensaje) {
+            const aviso = document.getElementById('net-toast');
+            if (!aviso) { alert(mensaje); return; }
+            aviso.className = 'is-offline is-visible';
+            aviso.textContent = mensaje;
+            clearTimeout(avisarDictado.espera);
+            avisarDictado.espera = setTimeout(() => aviso.classList.remove('is-visible'), 4500);
+        }
+        function cancelarDictado() {
+            if (!dictadoActivo) return;
+            dictadoActivo.onresult = null;
+            dictadoActivo.abort();
+        }
         function toggleVozDictado() {
-            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-                alert("El reconocimiento de voz no está soportado en este navegador.");
-                return;
-            }
+            if (dictadoActivo) { dictadoActivo.stop(); return; }
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const input = document.getElementById('chat-input');
+            const boton = document.querySelector('[data-click="toggleVozDictado"]');
+            if (!SpeechRecognition || !input || !boton) { avisarDictado(ERRORES_DICTADO['service-not-allowed']); return; }
+            const previo = input.value.trim();
+            const textoGuia = input.placeholder;
             const recognition = new SpeechRecognition();
             recognition.lang = 'es-MX';
-            recognition.start();
-            const input = document.getElementById('chat-input');
+            recognition.interimResults = true;
             recognition.onresult = function(event) {
-                if (input) input.value = event.results[0][0].transcript;
+                const dictado = Array.from(event.results, (r) => r[0].transcript.trim()).join(' ').trim();
+                input.value = [previo, dictado].filter(Boolean).join(' ');
             };
+            recognition.onerror = function(event) {
+                if (event.error !== 'aborted') avisarDictado(ERRORES_DICTADO[event.error] || 'No se pudo usar el dictado. Puedes escribir tu consulta.');
+            };
+            recognition.onend = function() {
+                dictadoActivo = null;
+                boton.setAttribute('aria-pressed', 'false');
+                input.placeholder = textoGuia;
+            };
+            try { recognition.start(); } catch (_) { avisarDictado('No se pudo iniciar el dictado. Inténtalo otra vez.'); return; }
+            dictadoActivo = recognition;
+            boton.setAttribute('aria-pressed', 'true');
+            input.placeholder = 'Escuchando… toca el micrófono para detener';
         }
         async function actualizarUbicacion(latlng) {
             selectedLat = latlng.lat;
@@ -2824,6 +2860,7 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
                 e.preventDefault();
                 const text = chatInputOlmos.value.trim();
                 if (!text && !currentFile) return;
+                cancelarDictado();
                 chatInputOlmos.value = '';
                 ejecutarEnvioConsulta(text, selectedLat, selectedLng);
             });
