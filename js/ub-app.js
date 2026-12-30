@@ -193,10 +193,12 @@ const heroSlides = [
         }
         const API_BASE = "/api";
         let sessionId = "session_" + Math.random().toString(36).substring(2, 9);
+        // Cada carga completa (incluido F5) inicia una sesión de chat nueva.
         try {
-            sessionId = localStorage.getItem("pimus_session") || sessionId;
+            sessionId = "session_" + Math.random().toString(36).substring(2, 12);
             localStorage.setItem("pimus_session", sessionId);
         } catch (_) {}
+        if (window.UrbinMem && typeof UrbinMem.nuevaSesion === 'function') UrbinMem.nuevaSesion();
         let mapOlmos = null;
         let mapInitialized = false;
         let currentFile = null;
