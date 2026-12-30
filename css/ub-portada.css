@@ -1,6 +1,6 @@
 /* ===== app.css (solo portada) ===== */
         html { scroll-behavior: smooth; }
-        .hero-slide { background-color: #1a1a1a; }
+        #hero-section { background-color: #1a1a1a; }
         .hero-bg-layer {
             position: absolute; inset: 0;
             background-size: cover; background-position: center;
@@ -756,15 +756,15 @@ html.urbin-open,html.urbin-open body{overflow:hidden!important;height:100%}
 @media print{#scroll-progress,#back-to-top,#net-toast,#mobile-menu,#menu-toggle,#ub-footer-tools,.skip-link,#search-chips{display:none!important}.rv{opacity:1!important;transform:none!important}}
 
 #hero-section{height:580px!important;padding:0!important;display:block}
-#hero-section>.max-w-7xl{width:100%;padding-top:72px;box-sizing:border-box}
+#hero-section>[data-parallax-fade]{width:100%;padding-top:72px;box-sizing:border-box}
 #hero-text{height:22rem;min-height:0!important;display:flex;flex-direction:column;overflow:hidden}
 #hero-text>span:last-child{margin-top:auto;flex:0 0 auto;align-self:flex-start}
 #hero-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;flex:0 0 auto}
 #hero-desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden;flex:0 0 auto}
 @media (min-width:768px){
   #hero-section{height:620px!important}
-  #hero-section>.max-w-7xl{padding-top:96px;padding-left:92px!important;padding-right:92px!important}
-  #hero-dots>.max-w-7xl{padding-left:92px!important;padding-right:92px!important}
+  #hero-section>[data-parallax-fade]{padding-top:96px;padding-left:92px!important;padding-right:92px!important}
+  #hero-dots>div:first-child{padding-left:92px!important;padding-right:92px!important}
   #hero-text{height:20rem}
   #hero-title{-webkit-line-clamp:2;line-clamp:2}
   #hero-desc{-webkit-line-clamp:3;line-clamp:3}
@@ -818,7 +818,7 @@ html.urbin-open,html.urbin-open body{overflow:hidden!important;height:100%}
 
 #hero-cta+i{display:inline-block;animation:ctaNudge 1.3s ease-in-out infinite;will-change:transform}
 @keyframes ctaNudge{0%,100%{transform:translateX(0)}35%{transform:translateX(9px)}60%{transform:translateX(2px)}78%{transform:translateX(6px)}}
-a:hover #hero-cta+i,.group:hover #hero-cta+i{animation-duration:.7s}
+a:hover #hero-cta+i,.portada:hover #hero-cta+i{animation-duration:.7s}
 @media (prefers-reduced-motion:reduce){#hero-cta+i{animation:none}}
 
 /* ===== hero-info.css ===== */
@@ -863,7 +863,7 @@ a:hover #hero-cta+i,.group:hover #hero-cta+i{animation-duration:.7s}
 .mas-reset{margin-top:8px;width:100%;border:0;background:none;color:#D7150E;font-weight:700;font-size:12px;cursor:pointer;text-align:left;padding:0}
 html.mas-contrast body{background:#fff!important;color:#000!important}
 html.mas-contrast a{text-decoration:underline}
-html.mas-contrast .text-gray-500,html.mas-contrast .text-gray-600,html.mas-contrast .text-slate-500,html.mas-contrast .text-slate-600{color:#111!important}
+html.mas-contrast .menu-escritorio>a:not([aria-current]),html.mas-contrast .acciones>*,html.mas-contrast footer>p span,html.mas-contrast #search-results>p,html.mas-contrast .text-gray-500,html.mas-contrast .text-gray-600,html.mas-contrast .text-slate-500,html.mas-contrast .text-slate-600{color:#111!important}
 html.mas-calm *,html.mas-calm *::before,html.mas-calm *::after{animation:none!important;transition:none!important}
 #como-funciona{background:#fff}
 .mas-steps{display:grid;grid-template-columns:1fr;gap:18px;counter-reset:paso}

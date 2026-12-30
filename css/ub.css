@@ -218,13 +218,13 @@ button.hik-case{width:100%;border:0;padding:0;margin:0;font:inherit;text-align:l
 
 /* ===== parallax de la portada (js/ub-parallax.js) ===== */
 #hero-bg[data-parallax]{inset:-45% -32px -32px -32px!important;width:auto!important;height:auto!important;will-change:translate}
-#hero-section>.max-w-7xl[data-parallax]{will-change:translate,opacity}
+#hero-section>[data-parallax-fade][data-parallax]{will-change:translate,opacity}
 #arquitectura{position:relative;overflow:hidden}
 #arquitectura>.max-w-7xl{position:relative;z-index:1}
 .ub-px-deco{position:absolute;left:0;right:0;top:-12%;bottom:-12%;z-index:0;pointer-events:none;will-change:translate}
 .ub-px-deco--rejilla{opacity:.55;background-image:linear-gradient(rgba(215,21,14,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(215,21,14,.07) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 20%,#000 80%,transparent)}
 .ub-px-deco--halos{background:radial-gradient(circle at 12% 28%,rgba(215,21,14,.10) 0,transparent 22%),radial-gradient(circle at 86% 70%,rgba(49,87,161,.10) 0,transparent 26%)}
-@media (prefers-reduced-motion:reduce){#hero-bg[data-parallax],#hero-section>.max-w-7xl[data-parallax],.ub-px-deco,.card-architecture[data-parallax]{translate:none!important;opacity:1!important}}
+@media (prefers-reduced-motion:reduce){#hero-bg[data-parallax],#hero-section>[data-parallax-fade][data-parallax],.ub-px-deco,.card-architecture[data-parallax]{translate:none!important;opacity:1!important}}
 
 /* ===== hikvision.css ===== */
 /* UrbanBuild · hikvision.css

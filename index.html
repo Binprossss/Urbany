@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" class="pagina-inicio">
+<html lang="es">
 <head>
   <meta charset="UTF-8">
   <title>UrbanBuild: movilidad y normativa urbana en Guadalajara</title>
@@ -32,31 +32,21 @@
   <script src="js/ub-boot.js"></script>
 <link rel="stylesheet" href="css/pag-index.css">
 </head>
-<body class="flex cuerpo-inicio">
+<body>
 
-  <nav class="bg-white shadow-sm menu" aria-label="Principal">
-    <div class="max-w-7xl sm:px-6 lg:px-8 menu-ancho">
-      <div class="flex menu-fila">
-        <div class="menu-marca">
-          <a href="index.html" class="menu-logo" aria-label="UrbanBuild, ir al inicio"><span class="logo-urban">Urban</span><span class="logo-build">Build</span></a>
-        </div>
-
-        <div class="hidden md:flex lg:space-x-8 menu-enlaces">
-          <a href="index.html" aria-current="page">Inicio</a>
-          <a href="estadisticas.html" class="text-gray-600 menu-enlace">Estadísticas</a>
-          <a href="normatividad.html" class="text-gray-600 menu-enlace">Normativa</a>
-          <a href="recomendaciones.html" class="text-gray-600 menu-enlace">Recomendaciones</a>
-          <a href="toma-de-decisiones.html" class="text-gray-600 menu-enlace">Toma de Decisiones</a>
-        </div>
-
-        <div class="flex menu-iconos">
-          <a href="login.html" class="text-gray-600 menu-icono-boton" title="Portal de Administración" aria-label="Portal de Administración">
-            <i class="fas fa-user-shield menu-icono" aria-hidden="true"></i>
-          </a>
-          <button type="button" data-click="toggleSearchModal" class="text-gray-600 menu-icono-boton" title="Buscar" aria-label="Buscar">
-            <i class="fas fa-search menu-icono" aria-hidden="true"></i>
-          </button>
-        </div>
+  <nav aria-label="Principal">
+    <div>
+      <a href="index.html" aria-label="UrbanBuild, ir al inicio">Urban<span>Build</span></a>
+      <div class="menu-escritorio">
+        <a href="index.html" aria-current="page">Inicio</a>
+        <a href="estadisticas.html">Estadísticas</a>
+        <a href="normatividad.html">Normativa</a>
+        <a href="recomendaciones.html">Recomendaciones</a>
+        <a href="toma-de-decisiones.html">Toma de Decisiones</a>
+      </div>
+      <div class="acciones">
+        <a href="login.html" title="Portal de Administración" aria-label="Portal de Administración"><i class="fas fa-user-shield" aria-hidden="true"></i></a>
+        <button type="button" data-click="toggleSearchModal" title="Buscar" aria-label="Buscar"><i class="fas fa-search" aria-hidden="true"></i></button>
       </div>
     </div>
   </nav>
@@ -64,13 +54,13 @@
   <main id="main-content" class="contenido">
 
     <section id="hero-section" role="region" tabindex="0" aria-live="off" aria-label="Carrusel de destacados. Pulsa Enter para ir a los cuatro módulos"
-      class="hero-slide text-white group portada">
+      class="portada">
       <div id="hero-bg" data-parallax="0.55" data-parallax-origin="top" data-parallax-mouse="24" data-parallax-zoom="0.18" aria-hidden="true"></div>
-      <div class="portada-sombra" aria-hidden="true"></div>
+      <div aria-hidden="true"></div>
 
-      <div class="max-w-7xl sm:px-6 lg:px-8 portada-contenido" data-parallax="-0.22" data-parallax-origin="top" data-parallax-mouse="-8" data-parallax-fade>
-        <div id="hero-text" class="portada-texto">
-          <span id="hero-eyebrow" class="portada-antetitulo">Sistema de Movilidad Inteligente</span>
+      <div data-parallax="-0.22" data-parallax-origin="top" data-parallax-mouse="-8" data-parallax-fade>
+        <div id="hero-text">
+          <span id="hero-eyebrow">Sistema de Movilidad Inteligente</span>
           <h1 id="hero-title">
             Inteligencia Artificial para un Futuro Seguro
           </h1>
@@ -78,14 +68,14 @@
             De los datos a mejores ciudades. Analizamos datos de demostración de movilidad urbana para generar recomendaciones de intervención basadas en normativa vigente.
           </p>
           <span>
-            <span id="hero-cta">Ver los cuatro módulos</span> <i class="fas fa-arrow-right portada-flecha" aria-hidden="true"></i>
+            <span id="hero-cta">Ver los cuatro módulos</span> <i class="fas fa-arrow-right" aria-hidden="true"></i>
           </span>
         </div>
       </div>
 
-      <div id="hero-dots" class="portada-puntos">
-        <div class="max-w-7xl sm:px-6 lg:px-8 flex">
-          <div id="hero-dot-buttons" class="flex portada-puntos-botones" role="group" aria-label="Seleccionar diapositiva"></div>
+      <div id="hero-dots">
+        <div>
+          <div id="hero-dot-buttons" role="group" aria-label="Seleccionar diapositiva"></div>
           <button id="hero-carousel-toggle" type="button" class="hero-carousel-toggle" aria-label="Pausar carrusel" aria-pressed="false" title="Pausar carrusel">
             <i class="fas fa-pause" aria-hidden="true"></i><span>Pausar</span>
           </button>
@@ -127,26 +117,24 @@
   </main>
 
   <footer>
-    <div class="max-w-7xl sm:px-6 lg:px-8 pie-ancho">
-      <div class="flex pie-enlaces">
-        <a href="biblioteca.html" class="pie-enlace">Biblioteca PDF</a>
-        <span class="text-gray-600">·</span>
-        <a href="competencias.html" class="pie-enlace">Competencias académicas</a>
-      </div>
-      <p>&copy; 2026 UrbanBuild. Todos los derechos reservados. Escuela Politécnica de Guadalajara · EXPOLITEC 2026B.</p>
-    </div>
+    <p>
+      <a href="biblioteca.html">Biblioteca PDF</a>
+      <span>·</span>
+      <a href="competencias.html">Competencias académicas</a>
+    </p>
+    <p>&copy; 2026 UrbanBuild. Todos los derechos reservados. Escuela Politécnica de Guadalajara · EXPOLITEC 2026B.</p>
   </footer>
 
-  <div id="search-modal" role="dialog" aria-modal="true" aria-label="Búsqueda documental global" class="hidden flex lupa">
-    <div class="bg-white lupa-caja">
-      <button type="button" data-click="toggleSearchModal" aria-label="Cerrar búsqueda"><i class="fas fa-times lupa-cerrar-icono" aria-hidden="true"></i></button>
-      <h3 class="flex"><i class="fas fa-search lupa-titulo-icono" aria-hidden="true"></i> Búsqueda Documental Global (RAG)</h3>
-      <div class="flex lupa-barra">
-        <input type="text" id="search-input" class="lupa-entrada" aria-label="Buscar en la base documental" placeholder="Busca por concepto: COS, CUS, normativa, rampas, tráfico..." data-input="performSearch" data-keypress="performSearch" data-tecla="Enter">
-        <button type="button" data-click="performSearch" class="text-white lupa-buscar">Buscar</button>
+  <div id="search-modal" role="dialog" aria-modal="true" aria-label="Búsqueda documental global" class="hidden lupa">
+    <div>
+      <button type="button" data-click="toggleSearchModal" aria-label="Cerrar búsqueda"><i class="fas fa-times" aria-hidden="true"></i></button>
+      <h3><i class="fas fa-search" aria-hidden="true"></i> Búsqueda Documental Global (RAG)</h3>
+      <div>
+        <input type="text" id="search-input" aria-label="Buscar en la base documental" placeholder="Busca por concepto: COS, CUS, normativa, rampas, tráfico..." data-input="performSearch" data-keypress="performSearch" data-tecla="Enter">
+        <button type="button" data-click="performSearch">Buscar</button>
       </div>
       <div id="search-results" class="hidden">
-        <p class="text-gray-500">Resultados en la Base Documental</p>
+        <p>Resultados en la Base Documental</p>
         <ul id="search-results-list"></ul>
       </div>
     </div>
@@ -156,7 +144,7 @@
   <div id="urbin-fab">
     <button type="button" data-click="toggleOlmosModal" class="btn-ia-flotante" aria-label="Abrir asistente URBIN IA">
       <div>
-        <i class="bi bi-robot urbin-robot" aria-hidden="true"></i>
+        <i class="bi bi-robot" aria-hidden="true"></i>
         <span aria-hidden="true"></span>
       </div>
       <span>URBIN IA</span>
