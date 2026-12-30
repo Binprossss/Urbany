@@ -530,14 +530,14 @@ footer a.ub-en-linea{color:#c9ccd1}
 footer a.ub-en-linea:hover{color:#fff}
 
 
-/* URBIN: tarjetas de vista previa para las fuentes enlazadas. */
-.ub-link-previews{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #e5e7eb;font-family:"Open Sans",sans-serif}
+/* URBIN: vistas previas compactas con miniaturas y tipografía Open Sans. */
+.ub-link-previews{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #e5e7eb;font-family:"Open Sans",sans-serif}
 .ub-link-previews-title{grid-column:1/-1;font-size:12px;font-weight:700;color:#475569;font-family:"Open Sans",sans-serif}
-.ub-link-preview{display:flex;flex-direction:column;overflow:hidden;min-width:0;border:1px solid #e2e8f0;border-radius:12px;background:#fff;color:#334155;text-decoration:none!important;font-family:"Open Sans",sans-serif;transition:border-color .18s,box-shadow .18s}
-.ub-link-preview:hover{border-color:#cbd5e1;box-shadow:0 3px 12px rgba(15,23,42,.08)}
-.ub-link-preview-image{display:block;width:100%;height:124px;object-fit:cover;background:#f1f5f9;border:0}
+.ub-link-preview{display:flex;flex-direction:row;align-items:center;gap:9px;overflow:hidden;min-width:0;min-height:66px;padding:6px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;color:#334155;text-decoration:none!important;font-family:"Open Sans",sans-serif;transition:border-color .18s,box-shadow .18s}
+.ub-link-preview:hover{border-color:#cbd5e1;box-shadow:0 2px 8px rgba(15,23,42,.07)}
+.ub-link-preview-image{display:block;flex:0 0 76px;width:76px;height:52px;object-fit:cover;border-radius:6px;background:#f1f5f9;border:0}
 .ub-link-preview-image[hidden]{display:none}
-.ub-link-preview-meta{display:flex;flex-direction:column;gap:3px;padding:9px 11px;font-family:"Open Sans",sans-serif}
-.ub-link-preview-meta strong{font-size:12px;font-weight:700;color:#1e293b;font-family:"Open Sans",sans-serif}
-.ub-link-preview-meta small{overflow:hidden;color:#64748b;font-size:11px;text-overflow:ellipsis;white-space:nowrap;font-family:"Open Sans",sans-serif}
-.ub-link-preview-no-image .ub-link-preview-meta{padding:12px}
+.ub-link-preview-meta{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0;padding:2px;font-family:"Open Sans",sans-serif}
+.ub-link-preview-meta strong{overflow:hidden;font-size:11px;font-weight:700;color:#1e293b;text-overflow:ellipsis;white-space:nowrap;font-family:"Open Sans",sans-serif}
+.ub-link-preview-meta small{overflow:hidden;color:#64748b;font-size:10px;text-overflow:ellipsis;white-space:nowrap;font-family:"Open Sans",sans-serif}
+.ub-link-preview-no-image .ub-link-preview-meta{padding:8px}
