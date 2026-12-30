@@ -2377,6 +2377,36 @@ function cambiarSeccionPrincipal(sec) {
                     bubble.appendChild(actions);
                 }
                 if (content) div.dataset.respuesta = '1';
+                // Permite preguntar a URBIN sobre un fragmento seleccionado de su respuesta.
+                const mostrarAccionSeleccion = () => {
+                    const selection = window.getSelection();
+                    const fragmento = selection ? selection.toString().trim() : '';
+                    if (!fragmento || !selection.rangeCount || !answer.contains(selection.anchorNode) || !answer.contains(selection.focusNode)) return;
+                    let accion = document.getElementById('ub-preguntar-seleccion');
+                    if (!accion) {
+                        accion = document.createElement('button');
+                        accion.id = 'ub-preguntar-seleccion';
+                        accion.type = 'button';
+                        accion.className = 'ub-selection-ask';
+                        accion.textContent = 'Preguntar a URBIN';
+                        accion.addEventListener('mousedown', e => e.preventDefault());
+                        accion.addEventListener('click', () => {
+                            const texto = window.getSelection()?.toString().trim() || accion.dataset.fragmento || '';
+                            if (!texto || isApiBusy) return;
+                            accion.remove();
+                            window.getSelection()?.removeAllRanges();
+                            ejecutarEnvioConsulta('Sobre este fragmento de mi respuesta anterior:\n\n«' + texto + '»\n\nExplícalo o profundiza específicamente en este punto.');
+                        });
+                        document.body.appendChild(accion);
+                    }
+                    accion.dataset.fragmento = fragmento;
+                    const rect = selection.getRangeAt(0).getBoundingClientRect();
+                    accion.style.left = Math.max(8, Math.min(window.innerWidth - 170, rect.left + rect.width / 2 - 80)) + 'px';
+                    accion.style.top = Math.max(8, Math.min(window.innerHeight - 44, rect.bottom + 8)) + 'px';
+                    accion.hidden = false;
+                };
+                answer.addEventListener('mouseup', () => setTimeout(mostrarAccionSeleccion, 0));
+                answer.addEventListener('keyup', () => setTimeout(mostrarAccionSeleccion, 0));
             }
             div.append(avatar, bubble);
             chatHistoryOlmos.appendChild(div);
