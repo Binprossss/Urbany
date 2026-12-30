@@ -130,7 +130,7 @@ code,
 kbd,
 samp,
 pre {
-  font-family: ui-monospace, monospace;
+  font-family: "Open Sans", sans-serif;
   /* 1 */
   font-feature-settings: normal;
   /* 2 */
@@ -3130,7 +3130,7 @@ h5 {
 [id="calc-cus"],
 [id="calc-niveles"],
 [id="rep-coords"] {
-  font-family: ui-monospace, monospace;
+  font-family: "Open Sans", sans-serif;
 }
 
 .text-3xl {
@@ -3598,3 +3598,35 @@ footer > p span { color: #4b5563; }
   .menu-escritorio { gap: 2rem; }
 }
 footer > p:first-of-type { line-height: 1rem; }
+
+
+/* URBIN: tipografía unificada en Open Sans para bienvenida y respuestas. */
+#panel-chat,
+#panel-chat #chat-history,
+#panel-chat #chat-history > div > div:nth-of-type(2),
+#panel-chat #chat-history > div > div:nth-of-type(2) > div,
+#panel-chat .markdown-body,
+#panel-chat .markdown-body > div {
+  font-family: "Open Sans", sans-serif !important;
+}
+#panel-chat #chat-history > div:first-child > div:nth-of-type(2),
+#panel-chat #chat-history > div:not(:first-child) > div:nth-of-type(2) {
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+  font-weight: 400 !important;
+}
+#panel-chat #chat-history > div:first-child > div:nth-of-type(2) p,
+#panel-chat .markdown-body p,
+#panel-chat .markdown-body li {
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+  font-weight: 400 !important;
+}
+#panel-chat .markdown-body strong,
+#panel-chat .markdown-body b,
+#panel-chat .markdown-body h1,
+#panel-chat .markdown-body h2,
+#panel-chat .markdown-body h3,
+#panel-chat .markdown-body h4 {
+  font-weight: 700 !important;
+}

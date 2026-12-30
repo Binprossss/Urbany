@@ -246,7 +246,7 @@ button.hik-case{width:100%;border:0;padding:0;margin:0;font:inherit;text-align:l
   /* Tipografía */
   --hik-font:"Open Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --hik-titulo:var(--hik-font);
-  --hik-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --hik-mono:var(--hik-font);
   /* Compatibilidad con estilos previos */
   --primary-red:var(--hik-red);
 }
@@ -444,7 +444,7 @@ samp,
 [id="calc-cos"],
 [id="calc-cus"],
 [id="calc-niveles"],
-[id="rep-coords"] {font-family:var(--hik-mono)!important}
+[id="rep-coords"] {font-family:var(--hik-font)!important}
 
 
 /* Tipografía del v10 en el mapa y el banco de indicadores */
@@ -463,10 +463,10 @@ samp,
 .leaflet-control-geocoder *,
 .leaflet-control-layers,
 .leaflet-control-layers *,
-.leaflet-tooltip {
-  font-family: Calibri, Carlito, "Segoe UI", sans-serif !important;
+.leaflet-tooltip,
+[id="section-banco-desplegable"] {
+  font-family: var(--hik-font) !important;
 }
-[id="section-banco-desplegable"] {font-family:Arial,Roboto,"Helvetica Neue",sans-serif!important}
 
 /* Antes escritos desde JavaScript */
 html:root body .ub-mapa-sin-carga{display:flex;align-items:center;justify-content:center;height:100%;padding:16px;text-align:center;font-size:12px;color:#475569;background:#f1f5f9;}
@@ -528,3 +528,50 @@ html:root body .ub-saltar:focus{top:12px}
 
 footer a.ub-en-linea{color:#c9ccd1}
 footer a.ub-en-linea:hover{color:#fff}
+
+
+/* URBIN: vistas previas compactas con miniaturas y tipografía Open Sans. */
+.ub-link-previews{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #e5e7eb;font-family:"Open Sans",sans-serif}
+.ub-link-previews-title{grid-column:1/-1;font-size:12px;font-weight:700;color:#475569;font-family:"Open Sans",sans-serif}
+.ub-link-preview{display:flex;flex-direction:row;align-items:center;gap:9px;overflow:hidden;min-width:0;min-height:66px;padding:6px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;color:#334155;text-decoration:none!important;font-family:"Open Sans",sans-serif;transition:border-color .18s,box-shadow .18s}
+.ub-link-preview:hover{border-color:#cbd5e1;box-shadow:0 2px 8px rgba(15,23,42,.07)}
+.ub-link-preview-image{display:block;flex:0 0 76px;width:76px;height:52px;object-fit:cover;border-radius:6px;background:#f1f5f9;border:0}
+.ub-link-preview-image[hidden]{display:none}
+.ub-link-preview-meta{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0;padding:2px;font-family:"Open Sans",sans-serif}
+.ub-link-preview-meta strong{overflow:hidden;font-size:11px;font-weight:700;color:#1e293b;text-overflow:ellipsis;white-space:nowrap;font-family:"Open Sans",sans-serif}
+.ub-link-preview-meta small{overflow:hidden;color:#64748b;font-size:10px;text-overflow:ellipsis;white-space:nowrap;font-family:"Open Sans",sans-serif}
+.ub-link-preview-no-image .ub-link-preview-meta{padding:8px}
+
+/* Acción contextual al seleccionar texto de una respuesta de URBIN. */
+.ub-selection-ask{position:fixed;z-index:99999;display:block;padding:8px 12px;border:1px solid #b91c1c;border-radius:9px;background:#b91c1c;color:#fff;font-family:"Open Sans",sans-serif;font-size:12px;font-weight:700;line-height:1.3;box-shadow:0 4px 14px rgba(15,23,42,.2);cursor:pointer}
+.ub-selection-ask[hidden]{display:none}
+.ub-selection-ask:hover{background:#991b1b;border-color:#991b1b}
+
+/* Open Sans in every element of URBIN answers, overriding inherited theme styles. */
+#chat-history .markdown-body,
+#chat-history .markdown-body *,
+#chat-history .markdown-body a,
+#chat-history .markdown-body p,
+#chat-history .markdown-body li,
+#chat-history .markdown-body strong,
+#chat-history .markdown-body em,
+#chat-history .markdown-body code,
+#chat-history .markdown-body h1,
+#chat-history .markdown-body h2,
+#chat-history .markdown-body h3,
+#chat-history .markdown-body blockquote{font-family:"Open Sans",sans-serif!important}
+/* Miniaturas sin repetir el dominio ni la ruta, que ya aparecen en el texto. */
+.ub-link-preview{display:flex;align-items:center;justify-content:center;width:76px;min-width:76px;height:52px;min-height:52px;padding:0;border:0;background:transparent;box-shadow:none}
+.ub-link-preview-image{width:76px;height:52px;flex:0 0 76px;object-fit:cover;border:1px solid #e2e8f0;border-radius:7px}
+.ub-link-preview-favicon{object-fit:contain;padding:10px;background:#f8fafc}
+.ub-link-preview-no-image{display:none}
+
+
+/* REGLA BASE TIPOGRÁFICA GLOBAL: Open Sans es la única fuente de texto de Urbany/URBIN. */
+html body,
+html body :not(i):not(svg):not(path):not([class*="fa-"]):not(.material-icons):not(.material-symbols-outlined) {
+  font-family: "Open Sans", sans-serif !important;
+}
+input, textarea, select, button, option {
+  font-family: "Open Sans", sans-serif !important;
+}

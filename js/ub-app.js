@@ -193,10 +193,12 @@ const heroSlides = [
         }
         const API_BASE = "/api";
         let sessionId = "session_" + Math.random().toString(36).substring(2, 9);
+        // Cada carga completa (incluido F5) inicia una sesión de chat nueva.
         try {
-            sessionId = localStorage.getItem("pimus_session") || sessionId;
+            sessionId = "session_" + Math.random().toString(36).substring(2, 12);
             localStorage.setItem("pimus_session", sessionId);
         } catch (_) {}
+        if (window.UrbinMem && typeof UrbinMem.nuevaSesion === 'function') UrbinMem.nuevaSesion();
         let mapOlmos = null;
         let mapInitialized = false;
         let currentFile = null;
@@ -2279,6 +2281,43 @@ function cambiarSeccionPrincipal(sec) {
                     answer.textContent = UrbinFX.plain(rawText);
                 }
                 bubble.appendChild(answer);
+                // Tarjetas visuales de las páginas enlazadas en la respuesta de URBIN.
+                const urlsConsultadas = [...answer.querySelectorAll('a[href]')]
+                    .map(a => a.href)
+                    .filter((url, i, all) => /^https?:\/\//i.test(url) && all.indexOf(url) === i);
+                if (urlsConsultadas.length) {
+                    const previews = document.createElement('section');
+                    previews.className = 'ub-link-previews';
+                    const heading = document.createElement('div');
+                    heading.className = 'ub-link-previews-title';
+                    heading.textContent = 'Páginas consultadas';
+                    previews.appendChild(heading);
+                    urlsConsultadas.forEach(url => {
+                        let parsed;
+                        try { parsed = new URL(url); } catch (_) { return; }
+                        const card = document.createElement('a');
+                        card.className = 'ub-link-preview';
+                        card.href = url;
+                        card.target = '_blank';
+                        card.rel = 'noopener noreferrer';
+                        const thumb = document.createElement('img');
+                        thumb.className = 'ub-link-preview-image';
+                        thumb.alt = 'Vista previa de ' + parsed.hostname;
+                        thumb.loading = 'lazy';
+                        thumb.referrerPolicy = 'no-referrer';
+                        thumb.src = 'https://s.wordpress.com/mshots/v1/' + encodeURIComponent(url) + '?w=900';
+                        // Si falla la captura, usar el favicon del dominio como miniatura de respaldo.
+                        thumb.addEventListener('error', () => {
+                            if (thumb.dataset.fallback) { thumb.hidden = true; return; }
+                            thumb.dataset.fallback = '1';
+                            thumb.src = 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(parsed.hostname) + '&sz=128';
+                            thumb.classList.add('ub-link-preview-favicon');
+                        });
+                        card.appendChild(thumb);
+                        previews.appendChild(card);
+                    });
+                    if (previews.querySelector('.ub-link-preview')) bubble.appendChild(previews);
+                }
                 const isDoc = (yoloData && yoloData.media_type === 'document');
                 const rawMedia = (!isDoc && yoloData) ? (yoloData.media_base64 || yoloData.imagen_base64 || yoloData.image_base64 || yoloData.image || yoloData.annotated_image) : null;
                 const mediaType = (yoloData && yoloData.media_type) ? yoloData.media_type : (rawMedia ? 'image' : null);
@@ -2339,6 +2378,36 @@ function cambiarSeccionPrincipal(sec) {
                     bubble.appendChild(actions);
                 }
                 if (content) div.dataset.respuesta = '1';
+                // Permite preguntar a URBIN sobre un fragmento seleccionado de su respuesta.
+                const mostrarAccionSeleccion = () => {
+                    const selection = window.getSelection();
+                    const fragmento = selection ? selection.toString().trim() : '';
+                    if (!fragmento || !selection.rangeCount || !answer.contains(selection.anchorNode) || !answer.contains(selection.focusNode)) return;
+                    let accion = document.getElementById('ub-preguntar-seleccion');
+                    if (!accion) {
+                        accion = document.createElement('button');
+                        accion.id = 'ub-preguntar-seleccion';
+                        accion.type = 'button';
+                        accion.className = 'ub-selection-ask';
+                        accion.textContent = 'Preguntar a URBIN';
+                        accion.addEventListener('mousedown', e => e.preventDefault());
+                        accion.addEventListener('click', () => {
+                            const texto = window.getSelection()?.toString().trim() || accion.dataset.fragmento || '';
+                            if (!texto || isApiBusy) return;
+                            accion.remove();
+                            window.getSelection()?.removeAllRanges();
+                            ejecutarEnvioConsulta('Sobre este fragmento de mi respuesta anterior:\n\n«' + texto + '»\n\nExplícalo o profundiza específicamente en este punto.');
+                        });
+                        document.body.appendChild(accion);
+                    }
+                    accion.dataset.fragmento = fragmento;
+                    const rect = selection.getRangeAt(0).getBoundingClientRect();
+                    accion.style.left = Math.max(8, Math.min(window.innerWidth - 170, rect.left + rect.width / 2 - 80)) + 'px';
+                    accion.style.top = Math.max(8, Math.min(window.innerHeight - 44, rect.bottom + 8)) + 'px';
+                    accion.hidden = false;
+                };
+                answer.addEventListener('mouseup', () => setTimeout(mostrarAccionSeleccion, 0));
+                answer.addEventListener('keyup', () => setTimeout(mostrarAccionSeleccion, 0));
             }
             div.append(avatar, bubble);
             chatHistoryOlmos.appendChild(div);
