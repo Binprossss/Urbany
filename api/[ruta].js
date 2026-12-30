@@ -157,7 +157,7 @@ rutas['ub-chat'] = async (req, res) => {
     // No se usa para dictámenes ni análisis de predios: esos requieren evidencia GIS/normativa específica.
     const estadoRag = base.datos_normativos && base.datos_normativos.status;
     const sinEvidencia = estadoRag === 'sin_fundamento' || /^No tengo eso cargado/i.test(String(base.respuesta_texto || ''));
-    const esPreguntaInformativa = /[?¿]|\\b(que|qué|como|cómo|cuando|cuándo|donde|dónde|cuanto|cuánto|cuantos|cuántos|cual|cuál|explica|define|vigente|actualizacion|actualización|actual)\\b/i.test(pregunta);
+    const esPreguntaInformativa = /[?¿]|\b(que|qué|como|cómo|cuando|cuándo|donde|dónde|cuanto|cuánto|cuantos|cuántos|cual|cuál|explica|define|vigente|actualizacion|actualización|actual)\b/i.test(pregunta);
     if (!tecnico && !esMapa && sinEvidencia && esPreguntaInformativa && process.env.OPENAI_API_KEY) {
       try {
         const respaldo = await openaiWeb.responderConWeb(pregunta, base.respuesta_texto || '');
