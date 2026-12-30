@@ -737,3 +737,88 @@ input, textarea, select, button, option {
     font-size: 13px;
   }
 }
+
+
+/* Corrección de distribución del mapa URBIN: controles, popup y atribución. */
+#map {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 270px;
+  overflow: hidden;
+  isolation: isolate;
+}
+#map .leaflet-pane,
+#map .leaflet-top,
+#map .leaflet-bottom { z-index: auto; }
+#map .leaflet-top { z-index: 700; }
+#map .leaflet-bottom { z-index: 650; }
+#map .leaflet-control { margin: 10px; }
+#map .leaflet-control-zoom { margin-top: 64px; }
+#map .leaflet-control-attribution {
+  max-width: calc(100% - 12px);
+  padding: 2px 6px;
+  border-radius: 5px 0 0 0;
+  background: rgba(255,255,255,.88);
+  color: #334155;
+  font: 10px/1.35 "Open Sans", sans-serif;
+  white-space: normal;
+  text-align: right;
+}
+#map .leaflet-control-attribution a { color: #1d4ed8; }
+.ub-maptools {
+  top: 10px;
+  left: 12px;
+  right: 56px;
+  max-width: calc(100% - 68px);
+  box-sizing: border-box;
+  z-index: 800;
+  gap: 6px;
+  padding: 7px 8px;
+}
+.ub-maptools .ub-tool { min-height: 34px; padding: 7px 10px; }
+.ub-maptools .ub-radio { gap: 5px; }
+#map .leaflet-popup { max-width: min(310px, calc(100vw - 34px)); }
+#map .leaflet-popup-content-wrapper {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#map .leaflet-popup-content {
+  width: auto !important;
+  max-width: min(270px, calc(100vw - 72px));
+  margin: 10px 12px;
+  overflow-wrap: anywhere;
+}
+#map .ub-pop {
+  width: 100%;
+  min-width: 0;
+  max-width: 270px;
+  box-sizing: border-box;
+}
+#map .leaflet-popup-close-button {
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  padding: 5px 6px 0 0;
+}
+#map .leaflet-popup-tip-container { pointer-events: none; }
+#map .leaflet-control-zoom a {
+  width: 32px;
+  height: 32px;
+  line-height: 32px;
+}
+@media (max-width: 600px) {
+  .ub-maptools {
+    left: 8px;
+    right: 48px;
+    max-width: calc(100% - 56px);
+    gap: 5px;
+    padding: 6px;
+  }
+  .ub-maptools .ub-tool { font-size: 11px; padding: 7px 8px; }
+  .ub-maptools .ub-radio { flex-basis: 100%; }
+  #map .leaflet-control-zoom { margin-top: 112px; }
+  #map .leaflet-control-attribution { font-size: 9px; }
+  #map .leaflet-popup-content { max-width: calc(100vw - 78px); }
+}
