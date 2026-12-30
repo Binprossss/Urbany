@@ -3630,3 +3630,31 @@ footer > p:first-of-type { line-height: 1rem; }
 #panel-chat .markdown-body h4 {
   font-weight: 700 !important;
 }
+
+/* URBIN: las respuestas generadas deben conservar exactamente la lectura de la bienvenida. */
+#panel-chat #chat-history .markdown-body,
+#panel-chat #chat-history .markdown-body :not(i):not(svg):not(path):not(.fa):not(.fas):not(.far):not(.fab),
+#panel-chat #chat-history > div:first-child > div:nth-of-type(2),
+#panel-chat #chat-history > div:first-child > div:nth-of-type(2) p,
+#panel-chat #chat-history > div:not(:first-child) > div:nth-of-type(2),
+#panel-chat #chat-history > div:not(:first-child) > div:nth-of-type(2) p {
+  font-family: "Open Sans", sans-serif !important;
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+  font-weight: 400 !important;
+}
+#panel-chat #chat-history .markdown-body strong,
+#panel-chat #chat-history .markdown-body b,
+#panel-chat #chat-history .markdown-body h1,
+#panel-chat #chat-history .markdown-body h2,
+#panel-chat #chat-history .markdown-body h3,
+#panel-chat #chat-history .markdown-body h4 {
+  font-family: "Open Sans", sans-serif !important;
+  font-weight: 700 !important;
+}
+#panel-chat #chat-history .markdown-body p,
+#panel-chat #chat-history .markdown-body ul,
+#panel-chat #chat-history .markdown-body ol,
+#panel-chat #chat-history .markdown-body li {
+  line-height: 1.6 !important;
+}
