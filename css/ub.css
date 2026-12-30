@@ -621,3 +621,76 @@ input, textarea, select, button, option {
   display: inline-block;
   line-height: 1;
 }
+
+
+/* URBIN: enlaces visibles en azul, incluso dentro del Markdown y sus listas. */
+#panel-chat #chat-history .markdown-body a[href],
+#panel-chat #chat-history .markdown-body a[href]:visited {
+  color: #2563eb !important;
+  -webkit-text-fill-color: #2563eb !important;
+  text-decoration: underline !important;
+  text-decoration-color: #2563eb !important;
+  text-decoration-thickness: 1.5px !important;
+  text-underline-offset: 2px !important;
+}
+#panel-chat #chat-history .markdown-body a[href]:hover {
+  color: #1d4ed8 !important;
+  -webkit-text-fill-color: #1d4ed8 !important;
+  text-decoration-color: #1d4ed8 !important;
+  background: #eff6ff;
+  border-radius: 2px;
+}
+#panel-chat #chat-history .markdown-body a[href]:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Páginas consultadas: tarjetas más grandes y juntas, con miniaturas amplias. */
+#panel-chat #chat-history .ub-link-previews {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)) !important;
+  gap: 10px !important;
+  align-items: stretch;
+}
+#panel-chat #chat-history .ub-link-preview {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 7px !important;
+  gap: 6px !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  text-decoration: none !important;
+}
+#panel-chat #chat-history .ub-link-preview-image {
+  display: block !important;
+  width: 100% !important;
+  height: 132px !important;
+  min-height: 132px !important;
+  flex: 0 0 132px !important;
+  object-fit: cover !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 7px !important;
+}
+#panel-chat #chat-history .ub-link-preview-image.ub-link-preview-favicon {
+  object-fit: contain !important;
+  padding: 28px !important;
+  background: #f8fafc !important;
+}
+@media (max-width: 560px) {
+  #panel-chat #chat-history .ub-link-previews {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  #panel-chat #chat-history .ub-link-preview-image {
+    height: 104px !important;
+    min-height: 104px !important;
+    flex-basis: 104px !important;
+  }
+}
