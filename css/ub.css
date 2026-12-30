@@ -541,3 +541,8 @@ footer a.ub-en-linea:hover{color:#fff}
 .ub-link-preview-meta strong{overflow:hidden;font-size:11px;font-weight:700;color:#1e293b;text-overflow:ellipsis;white-space:nowrap;font-family:"Open Sans",sans-serif}
 .ub-link-preview-meta small{overflow:hidden;color:#64748b;font-size:10px;text-overflow:ellipsis;white-space:nowrap;font-family:"Open Sans",sans-serif}
 .ub-link-preview-no-image .ub-link-preview-meta{padding:8px}
+
+/* Acción contextual al seleccionar texto de una respuesta de URBIN. */
+.ub-selection-ask{position:fixed;z-index:99999;display:block;padding:8px 12px;border:1px solid #b91c1c;border-radius:9px;background:#b91c1c;color:#fff;font-family:"Open Sans",sans-serif;font-size:12px;font-weight:700;line-height:1.3;box-shadow:0 4px 14px rgba(15,23,42,.2);cursor:pointer}
+.ub-selection-ask[hidden]{display:none}
+.ub-selection-ask:hover{background:#991b1b;border-color:#991b1b}
