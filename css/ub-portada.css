@@ -1011,3 +1011,18 @@ html.sd-fall{background:#000}
 
 /* Teléfono: los puntos del carrusel van arriba de las flechas */
 @media (max-width:767px){#hero-dots{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+
+/* Teléfono: la portada cabe en la primera pantalla (flechas visibles) y el botón de accesibilidad va sobre el de URBIN, sin tapar el enlace */
+@media (max-width:767px){
+  #hero-section{height:532px!important}
+  #hero-section>[data-parallax-fade]{padding-top:24px}
+  #hero-text{height:24.5rem}
+  #mas-btn{left:auto;right:28px;bottom:92px}
+  #mas-panel{left:auto;right:18px;bottom:150px}
+}
+@media (max-width:340px){
+  #mas-btn{bottom:122px}
+}
+@media (min-width:768px) and (max-width:1023px){
+  #hero-text{height:22rem}
+}
