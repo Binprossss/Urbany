@@ -1578,7 +1578,41 @@ function cambiarSeccionPrincipal(sec) {
                 setTimeout(() => mapOlmos?.invalidateSize(), 150);
             }
         }
+        // Los planes parciales cargados (los mismos de rag/parciales.json, que no se publica).
+        const PLANES_PARCIALES = [
+            ['Distrito 2 · Minerva', ['Colomos', 'Colomos Providencia', 'Country', 'Jardines del Country-Atemajac', 'Colinas de San Javier',
+                'Circunvalación-Vallarta', 'Arcos-Ladrón de Guevara', 'Chapalita', 'Jardines del Bosque', 'Bosques de La Victoria']],
+            ['Distrito 4 · Oblatos', ['La Barranca', 'Panteón Nuevo', 'Artesanos', 'Balcones', 'Oriente']]
+        ];
+        function mostrarPlanesParciales() {
+            document.getElementById('ub-planes')?.remove();
+            const lista = document.createElement('div');
+            lista.id = 'ub-planes';
+            const titulo = document.createElement('h3');
+            titulo.textContent = '¿Cuál plan parcial necesitas?';
+            lista.appendChild(titulo);
+            PLANES_PARCIALES.forEach(([distrito, nombres]) => {
+                const subtitulo = document.createElement('h4');
+                subtitulo.textContent = distrito;
+                lista.appendChild(subtitulo);
+                nombres.forEach((nombre) => {
+                    const boton = document.createElement('button');
+                    boton.type = 'button';
+                    boton.textContent = nombre;
+                    boton.addEventListener('click', () => {
+                        if (isApiBusy) return;
+                        lista.remove();
+                        ejecutarEnvioConsulta(`¿Qué zonas tiene el plan parcial de ${nombre}?`);
+                    });
+                    lista.appendChild(boton);
+                });
+            });
+            chatHistoryOlmos.appendChild(lista);
+            lista.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            lista.querySelector('button').focus({ preventScroll: true });
+        }
         function ejecutarConsultaRapida(tipo) {
+            if (tipo === 'parciales') { mostrarPlanesParciales(); return; }
             // Sin un punto marcado por la persona no se inventa una ubicación: se pregunta en general.
             const punto = Number.isFinite(selectedLat) && Number.isFinite(selectedLng) ? ` en (${selectedLat.toFixed(5)}, ${selectedLng.toFixed(5)})` : '';
             const consultas = {

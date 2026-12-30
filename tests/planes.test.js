@@ -79,3 +79,12 @@ test('el Programa Municipal de Desarrollo Urbano 2026 está cargado y se cita co
   assert.doesNotMatch(await responder('¿Cuándo se actualizó el Programa Municipal de Desarrollo Urbano?'), /No tengo cargada/);
   assert.match(await responder('¿Qué dice el plan de centro de población 2017 sobre áreas verdes?'), /versión 2017/);
 });
+
+test('la lista del visor ofrece todos los planes parciales y cada uno responde con sus zonas', async () => {
+  const app = require('node:fs').readFileSync('js/ub-app.js', 'utf8');
+  for (const d of require('../rag/parciales.json').docs) {
+    assert.ok(app.includes(`'${d.nombre}'`), d.nombre);
+    const r = await responder(`¿Qué zonas tiene el plan parcial de ${d.nombre}?`);
+    assert.ok(r.includes(`(distrito ${d.distrito}, subdistrito ${d.sub}) tiene ${d.zonas.length} zonas`), d.nombre);
+  }
+});

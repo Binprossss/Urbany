@@ -694,3 +694,10 @@ input, textarea, select, button, option {
     flex-basis: 104px !important;
   }
 }
+
+/* Lista para elegir un plan parcial */
+#ub-planes{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-top:12px}
+#ub-planes h3{font-size:14px;font-weight:700;color:#0f172a;margin:0}
+#ub-planes h4{font-size:11px;font-weight:700;text-transform:uppercase;color:#64748b;margin:10px 0 6px}
+#ub-planes button{border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#1e293b;font-size:12px;font-weight:600;padding:7px 10px;margin:0 6px 6px 0;cursor:pointer}
+#ub-planes button:hover{border-color:#b91c1c;color:#b91c1c}
