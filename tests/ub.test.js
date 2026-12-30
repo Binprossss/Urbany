@@ -717,7 +717,7 @@ test('las páginas usan hojas CSS propias y ninguna carga Tailwind', () => {
     }
   });
   test('SARE, CUS, mapa y video tienen respuesta concreta', async () => {
-    assert.match(await decir('Consulta el Atlas de Riesgo.'), /No tengo cargado el Atlas/);
+    assert.match(await decir('Consulta el Atlas de Riesgo.'), /Atlas Metropolitano de Riesgos/);
     assert.match(await decir('¿Qué es SARE?'), /Apertura Rápida/);
     assert.match(await decir('cuál es el CUS'), /CUS \(Coeficiente/);
     assert.match(await decir('¿Cómo funciona el mapa?'), /CUDA/);
