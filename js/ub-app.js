@@ -222,6 +222,8 @@ const heroSlides = [
                 modal.classList.remove('flex');
                 modal.classList.add('hidden');
                 document.documentElement.classList.remove('urbin-open');
+                quitarAccionSeleccion();
+                window.getSelection()?.removeAllRanges();
             }
         }
         function cambiarTabMobile(tab) {
@@ -2222,6 +2224,18 @@ function cambiarSeccionPrincipal(sec) {
                 return linea;
             }).join('\n');
         }
+        // El botón "Preguntar a URBIN" solo existe mientras haya texto seleccionado en una respuesta visible.
+        function quitarAccionSeleccion() {
+            const accion = document.getElementById('ub-preguntar-seleccion');
+            if (accion) accion.remove();
+        }
+        document.addEventListener('selectionchange', () => {
+            // Se espera un momento: en pantallas táctiles la selección se borra justo antes del clic en el botón.
+            setTimeout(() => {
+                if (!String(window.getSelection() || '').trim()) quitarAccionSeleccion();
+            }, 250);
+        });
+        document.addEventListener('scroll', quitarAccionSeleccion, true);
         function appendMessage(role, content, yoloData = null, userFile = null, opts = {}) {
             // Se guarda el texto en la memoria del modo actual, salvo avisos, errores y mensajes restaurados.
             if (!opts.restaurar && !opts.noGuardar && window.UrbinMem) UrbinMem.registrar(role, content);
