@@ -7,8 +7,8 @@ test('URBIN responde preguntas sobre el Atlas de Riesgos con fuentes oficiales',
   assert.match(r.respuesta_texto, /Atlas Metropolitano de Riesgos/);
   assert.match(r.respuesta_texto, /inundaciones/);
   assert.match(r.respuesta_texto, /incendios forestales/);
-  assert.match(r.respuesta_texto, /geomatica\\.guadalajara\\.gob\\.mx/);
-  assert.match(r.respuesta_texto, /sigmetro\\.imeplan\\.mx/);
+  assert.match(r.respuesta_texto, /geomatica\.guadalajara\.gob\.mx/);
+  assert.match(r.respuesta_texto, /sigmetro\.imeplan\.mx/);
 });
 
 test('URBIN no presenta el atlas como una evaluación parcelaria ni como alerta en tiempo real', async () => {
