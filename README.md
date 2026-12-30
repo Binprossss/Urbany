@@ -155,3 +155,8 @@ Configura en Vercel, en **Settings → Environment Variables**:
 La vista de prueba está en `/urbin-prueba.html`. No está enlazada desde la navegación pública y lleva `noindex`; aun así, la protección real depende de no compartir su URL. Sin `OPENAI_API_KEY`, URBIN conserva el comportamiento actual basado en reglas/RAG.
 
 El respaldo restringe la búsqueda a dominios institucionales configurados en `lib/ub-openai.js`. Las respuestas web se etiquetan como externas y muestran enlaces de origen. Las consultas a la API y a la búsqueda web generan cargos en la cuenta de OpenAI.
+
+
+### Respaldo web de URBIN con Gemini
+
+El respaldo web usa Google Gemini (modelo predeterminado: `gemini-2.5-flash`) con Google Search grounding y restringe las fuentes aceptadas a dominios institucionales configurados en `lib/ub-gemini.js`. Configura `GEMINI_API_KEY` en Vercel para Preview y Production. Opcionalmente, define `GEMINI_MODEL` y `GEMINI_TIMEOUT_MS`. La clave permanece exclusivamente en el servidor; no la incluyas en el repositorio ni en el navegador. Si Gemini no devuelve texto y fuentes institucionales verificables, URBIN informa que no pudo verificar la respuesta.
