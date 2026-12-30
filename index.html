@@ -697,8 +697,8 @@
             <div class="flex">
               <button type="button" id="urbin-modo" class="ub-sug" aria-live="polite" title="Cambiar entre lenguaje simple y técnico" hidden></button>
             </div>
-            <form id="chat-form" class="flex shadow-xs">
-              <input id="chat-input" type="text" aria-label="Mensaje para el asistente" placeholder="Escribe tu consulta urbana o pide dictamen del predio...">
+            <form id="chat-form" class="flex shadow-xs" autocomplete="off">
+              <input id="chat-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Mensaje para el asistente" placeholder="Escribe tu consulta urbana o pide dictamen del predio...">
               <button type="button" data-click="toggleVozDictado" title="Dictado por voz" aria-label="Dictado por voz">
                 <i class="fa-solid fa-microphone" aria-hidden="true"></i>
               </button>
