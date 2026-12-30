@@ -130,7 +130,7 @@ code,
 kbd,
 samp,
 pre {
-  font-family: ui-monospace, monospace;
+  font-family: "Open Sans", sans-serif;
   /* 1 */
   font-feature-settings: normal;
   /* 2 */
@@ -3130,7 +3130,7 @@ h5 {
 [id="calc-cus"],
 [id="calc-niveles"],
 [id="rep-coords"] {
-  font-family: ui-monospace, monospace;
+  font-family: "Open Sans", sans-serif;
 }
 
 .text-3xl {
