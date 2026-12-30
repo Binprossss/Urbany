@@ -2172,6 +2172,12 @@ form:focus-within {
   color: rgb(71 85 105 / 1);
 }
 
+[data-click="toggleVozDictado"][aria-pressed="true"] {
+  border-radius: 9999px;
+  background-color: rgb(185 28 28 / 1);
+  color: #fff;
+}
+
 #chat-stop {
   height: 2.25rem;
   width: 2.25rem;
