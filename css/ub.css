@@ -575,3 +575,49 @@ html body :not(i):not(svg):not(path):not([class*="fa-"]):not(.material-icons):no
 input, textarea, select, button, option {
   font-family: "Open Sans", sans-serif !important;
 }
+
+
+/* URBIN: tipografía e iconos del chat con prioridad sobre estilos heredados. */
+#panel-chat,
+#panel-chat #chat-history,
+#panel-chat #chat-history .markdown-body,
+#panel-chat #chat-history .markdown-body :not(i):not(svg):not(path),
+#panel-chat #chat-history .markdown-body p,
+#panel-chat #chat-history .markdown-body li,
+#panel-chat #chat-history .markdown-body strong,
+#panel-chat #chat-history .markdown-body em,
+#panel-chat #chat-history .markdown-body a,
+#panel-chat #chat-history .markdown-body h1,
+#panel-chat #chat-history .markdown-body h2,
+#panel-chat #chat-history .markdown-body h3,
+#panel-chat #chat-history .markdown-body blockquote,
+#panel-chat #chat-history button,
+#panel-chat #chat-history span:not(.fa):not(.fas):not(.far):not(.fab) {
+  font-family: "Open Sans", sans-serif !important;
+}
+#panel-chat #chat-history .fa,
+#panel-chat #chat-history .fas,
+#panel-chat #chat-history .fa-solid {
+  font-family: "Font Awesome 6 Free" !important;
+  font-style: normal !important;
+  font-weight: 900 !important;
+  speak: never;
+}
+#panel-chat #chat-history .far,
+#panel-chat #chat-history .fa-regular {
+  font-family: "Font Awesome 6 Free" !important;
+  font-style: normal !important;
+  font-weight: 400 !important;
+}
+#panel-chat #chat-history .fab,
+#panel-chat #chat-history .fa-brands {
+  font-family: "Font Awesome 6 Brands" !important;
+  font-weight: 400 !important;
+}
+#panel-chat #chat-history .fa::before,
+#panel-chat #chat-history .fas::before,
+#panel-chat #chat-history .far::before,
+#panel-chat #chat-history .fab::before {
+  display: inline-block;
+  line-height: 1;
+}
