@@ -149,7 +149,7 @@ El chat simple puede recurrir a OpenAI cuando la búsqueda documental local devu
 Configura en Vercel, en **Settings → Environment Variables**:
 
 - `OPENAI_API_KEY`: clave secreta de la API (solo servidor).
-- `OPENAI_MODEL`: opcional; por defecto `gpt-6-luna`.
+- `OPENAI_MODEL`: opcional; por defecto `gpt-6.2-sol`.
 - `OPENAI_TIMEOUT_MS`: opcional; por defecto 22000.
 
 La vista de prueba está en `/urbin-prueba.html`. No está enlazada desde la navegación pública y lleva `noindex`; aun así, la protección real depende de no compartir su URL. Sin `OPENAI_API_KEY`, URBIN conserva el comportamiento actual basado en reglas/RAG.
