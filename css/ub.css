@@ -246,7 +246,7 @@ button.hik-case{width:100%;border:0;padding:0;margin:0;font:inherit;text-align:l
   /* Tipografía */
   --hik-font:"Open Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --hik-titulo:var(--hik-font);
-  --hik-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --hik-mono:var(--hik-font);
   /* Compatibilidad con estilos previos */
   --primary-red:var(--hik-red);
 }
@@ -444,7 +444,7 @@ samp,
 [id="calc-cos"],
 [id="calc-cus"],
 [id="calc-niveles"],
-[id="rep-coords"] {font-family:var(--hik-mono)!important}
+[id="rep-coords"] {font-family:var(--hik-font)!important}
 
 
 /* Tipografía del v10 en el mapa y el banco de indicadores */
