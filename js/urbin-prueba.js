@@ -16,7 +16,7 @@
       const data = await r.json();
       if (!r.ok) throw new Error(data.detail || 'No se pudo completar la consulta.');
       $('respuesta').textContent = data.respuesta_texto || 'No se recibió una respuesta.';
-      $('procedencia').textContent = data.generado_por === 'openai_web' ? 'Respaldo OpenAI · búsqueda web' :
+      $('procedencia').textContent = data.generado_por === 'openai_web' ? 'Respaldo Gemini · búsqueda web' :
         data.generado_por === 'sin_respaldo' ? 'Sin verificación · fuentes oficiales insuficientes' :
         (data.datos_normativos && data.datos_normativos.status === 'con_fundamento' ? 'RAG · documentación local' : 'Motor de reglas · sin respaldo web');
       const list = $('fuentes'); list.replaceChildren();
