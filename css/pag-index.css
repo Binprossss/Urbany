@@ -1186,7 +1186,7 @@ div > nav {
   pointer-events: none;
   position: absolute;
   bottom: 0.25rem;
-  right: 0.5rem;
+  left: 0.5rem;
   z-index: 990;
   border-radius: 0.25rem;
   background-color: rgb(255 255 255 / 0.7);
