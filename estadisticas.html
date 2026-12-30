@@ -19,75 +19,67 @@
   <link rel="stylesheet" href="css/pag-estadisticas.css">
 </head>
 <body>
-  <nav class="barra" aria-label="Principal">
-    <div class="ancho">
-      <div class="barra-fila">
-        <div class="logo"><a href="index.html" aria-label="UrbanBuild, inicio"><span class="negro">Urban</span><span class="rojo">Build</span></a></div>
-        <div class="menu-escritorio">
-          <a href="index.html">Inicio</a>
-          <a href="estadisticas.html" aria-current="page" class="actual">Estadísticas</a>
-          <a href="normatividad.html">Normativa</a>
-          <a href="recomendaciones.html">Recomendaciones</a>
-          <a href="toma-de-decisiones.html">Toma de Decisiones</a>
-        </div>
-        <div class="barra-botones">
-          <a href="login.html" class="boton-admin" aria-label="Administración"><i class="fas fa-user-shield icono"></i></a>
-          <button id="mobile-nav-btn" data-click="toggleMobileMenu" aria-label="Abrir menú" aria-controls="mobile-nav-menu" aria-expanded="false"><i class="fas fa-bars icono"></i></button>
-        </div>
-      </div>
-    </div>
-    <div id="mobile-nav-menu" class="hidden">
-      <div>
+  <nav aria-label="Principal">
+    <div>
+      <a href="index.html" aria-label="UrbanBuild, ir al inicio">Urban<span>Build</span></a>
+      <div class="menu-escritorio">
         <a href="index.html">Inicio</a>
-        <a href="estadisticas.html" class="actual">Estadísticas</a>
+        <a href="estadisticas.html" aria-current="page">Estadísticas</a>
         <a href="normatividad.html">Normativa</a>
         <a href="recomendaciones.html">Recomendaciones</a>
         <a href="toma-de-decisiones.html">Toma de Decisiones</a>
       </div>
+      <div class="acciones">
+        <a href="login.html" aria-label="Administración"><i class="fas fa-user-shield" aria-hidden="true"></i></a>
+        <button type="button" id="mobile-nav-btn" data-click="toggleMobileMenu" aria-label="Abrir menú" aria-controls="mobile-nav-menu" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <div id="mobile-nav-menu" class="hidden">
+      <a href="index.html">Inicio</a>
+      <a href="estadisticas.html" aria-current="page">Estadísticas</a>
+      <a href="normatividad.html">Normativa</a>
+      <a href="recomendaciones.html">Recomendaciones</a>
+      <a href="toma-de-decisiones.html">Toma de Decisiones</a>
     </div>
   </nav>
 
-  <main id="main-content" class="principal">
-    <div class="ancho">
-      <header class="encabezado">
-        <div>
+  <main id="main-content">
+      <header>
           <div>
             <p>UrbanBuild · Observatorio urbano</p>
             <h1>Estadísticas de movilidad</h1>
-            <p class="descripcion">Indicadores publicados por instituciones y sistemas oficiales del Área Metropolitana de Guadalajara. Cada fuente publica a su ritmo: se muestran sus últimos siete días disponibles, con la fecha de cada dato.</p>
+            <p>Indicadores publicados por instituciones y sistemas oficiales del Área Metropolitana de Guadalajara. Cada fuente publica a su ritmo: se muestran sus últimos siete días disponibles, con la fecha de cada dato.</p>
           </div>
-          <div class="estado">
-            <span class="estado-texto"><span class="status-dot"></span><span id="api-status">Conectando con fuentes…</span></span>
+          <div>
+            <span><span id="status-dot"></span><span id="api-status">Conectando con fuentes…</span></span>
             <button id="btn-refresh"><i class="fas fa-rotate-right"></i>Actualizar</button>
           </div>
-        </div>
       </header>
 
-      <section aria-labelledby="diario-title" class="panel">
+      <section aria-labelledby="diario-title">
         <h2 id="diario-title">Últimos 7 días publicados</h2>
-        <p class="nota">Las fechas cambian según la fuente; no son necesariamente de esta semana.</p>
+        <p>Las fechas cambian según la fuente; no son necesariamente de esta semana.</p>
         <div id="diario"><p class="vacio">Consultando fuentes…</p></div>
       </section>
 
-      <section aria-labelledby="resumen-title" class="resumen">
+      <section aria-labelledby="resumen-title">
         <h2 id="resumen-title">Resumen del último dato publicado</h2>
         <div id="resumen"></div>
       </section>
 
-      <details class="panel">
+      <details>
         <summary><h2>Ver todas las tablas</h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
         <div id="tablas"></div>
-        <p class="nota">Sin datos: vehicular, peatonal, rutas y frecuencias de camión, ruido, emisiones y detalle por colonia.</p>
+        <p>Sin datos: vehicular, peatonal, rutas y frecuencias de camión, ruido, emisiones y detalle por colonia.</p>
       </details>
 
-      <p class="fuentes">Fuentes: <a class="fuente" href="https://iieg.jalisco.gob.mx/datos-abiertos/es/dataset/sinestralimap-2015-2025" target="_blank" rel="noopener">IIEG Jalisco (CC BY 4.0)</a>, <a class="fuente" href="https://mibici.net/es/datos-abiertos/" target="_blank" rel="noopener">MiBici</a>, <a class="fuente" href="https://www.inegi.org.mx/programas/transporteurbano/" target="_blank" rel="noopener">INEGI (ETUP)</a> y <a class="fuente" href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener">CAMS ENSEMBLE / Copernicus vía Open-Meteo</a>.</p>
-      <p class="fuentes">Última consulta de fuentes: <strong id="last-updated">—</strong></p>
+      <p>Fuentes: <a href="https://iieg.jalisco.gob.mx/datos-abiertos/es/dataset/sinestralimap-2015-2025" target="_blank" rel="noopener">IIEG Jalisco (CC BY 4.0)</a>, <a href="https://mibici.net/es/datos-abiertos/" target="_blank" rel="noopener">MiBici</a>, <a href="https://www.inegi.org.mx/programas/transporteurbano/" target="_blank" rel="noopener">INEGI (ETUP)</a> y <a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener">CAMS ENSEMBLE / Copernicus vía Open-Meteo</a>.</p>
+      <p>Última consulta de fuentes: <strong id="last-updated">—</strong></p>
 
-      <div class="regresar"><a href="index.html"><i class="fas fa-arrow-left rojo"></i> Regresar a la página principal</a></div>
-    </div>
+      <p id="regresar"><a href="index.html"><i class="fas fa-arrow-left" aria-hidden="true"></i> Regresar a la página principal</a></p>
   </main>
 
-  <footer class="pie">
+  <footer>
     <p>&copy; 2026 UrbanBuild · Plataforma de Inteligencia Urbana y Movilidad</p>
     <p>Indicadores con atribución a sus fuentes originales.</p>
   </footer>

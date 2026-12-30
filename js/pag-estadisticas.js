@@ -241,7 +241,7 @@ function dibujarTodo(datos) {
 }
 
 function mostrarEstado(color, texto) {
-  document.querySelector('.status-dot').className = 'status-dot ' + color;
+  elemento('status-dot').className = color;
   escribir('api-status', texto);
 }
 
