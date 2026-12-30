@@ -1182,7 +1182,7 @@ div > nav {
   background-color: rgb(6 182 212 / 0.4);
 }
 
-#mapContainerWrap div:last-of-type {
+#mapContainerWrap > div:last-of-type {
   pointer-events: none;
   position: absolute;
   bottom: 0.25rem;
