@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Prueba de URBIN · RAG + búsqueda web</title>
+  <link rel="stylesheet" href="css/ub.css">
+  <style>
+    body{margin:0;background:#f4f6f8;color:#182230;font-family:Arial,sans-serif}
+    .prueba{max-width:850px;margin:36px auto;padding:0 18px}
+    .panel{background:#fff;border:1px solid #dfe4ea;border-radius:12px;padding:22px;margin:16px 0}
+    h1{font-size:clamp(1.5rem,4vw,2rem);margin:0 0 8px}
+    .muted{color:#64748b;line-height:1.5}
+    textarea{width:100%;min-height:110px;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+    button{border:0;border-radius:8px;background:#3157a1;color:#fff;padding:11px 16px;font-weight:600;cursor:pointer}
+    button.secondary{background:#e8edf5;color:#243b63}
+    .acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .estado{font-size:.9rem;color:#64748b;margin-top:10px}
+    .respuesta{white-space:pre-wrap;line-height:1.65}
+    .fuente{display:block;padding:8px 0;border-top:1px solid #edf0f3;color:#3157a1;overflow-wrap:anywhere}
+    .tag{display:inline-block;background:#eef4ff;color:#3157a1;padding:4px 8px;border-radius:20px;font-size:.78rem;margin-bottom:12px}
+    @media(max-width:600px){.prueba{margin:20px auto}.panel{padding:16px}}
+  </style>
+</head>
+<body>
+  <main class="prueba">
+    <a href="index.html">← Volver a Urbany</a>
+    <section class="panel">
+      <span class="tag">ENTORNO DE PRUEBA · NO INDEXADO</span>
+      <h1>URBIN · RAG + búsqueda web</h1>
+      <p class="muted">Prueba el chat real de Urbany. Primero consulta la documentación local; si no encuentra fundamento, puede recurrir a fuentes institucionales mediante OpenAI. La búsqueda externa requiere configurar OPENAI_API_KEY en el entorno de Vercel.</p>
+      <textarea id="pregunta" maxlength="2000" placeholder="Escribe una pregunta sobre urbanismo, movilidad o normativa de Guadalajara…"></textarea>
+      <div class="acciones">
+        <button id="enviar" type="button">Consultar URBIN</button>
+        <button class="secondary" type="button" data-ejemplo="¿Cuál es la actualización más reciente del programa de desarrollo urbano de Guadalajara?">Probar actualidad</button>
+        <button class="secondary" type="button" data-ejemplo="¿Qué establece la normativa sobre accesibilidad peatonal en banquetas?">Probar normativa</button>
+      </div>
+      <p id="estado" class="estado" role="status" aria-live="polite">Listo para probar.</p>
+    </section>
+    <section id="resultado" class="panel" hidden>
+      <span id="procedencia" class="tag"></span>
+      <h2>Respuesta</h2>
+      <div id="respuesta" class="respuesta"></div>
+      <h3>Fuentes consultadas</h3>
+      <div id="fuentes" class="muted">La respuesta documental puede mostrar sus referencias dentro del texto.</div>
+    </section>
+  </main>
+  <script src="js/urbin-prueba.js" defer></script>
+</body>
+</html>
