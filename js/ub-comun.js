@@ -514,7 +514,7 @@
       '<div><h3>UrbanBuild</h3><p>Plataforma de movilidad urbana con IA para la Zona Metropolitana de Guadalajara. Datos de demostración.</p></div>' +
       '<div><h3>Módulos</h3>' + MODS.map(function (m) { return '<a href="' + m.href + '">' + esc(m.t) + '</a>'; }).join('') + '</div>' +
       '<div><h3>Recursos</h3>' + RES.map(function (r) { return '<a href="' + r[1] + '">' + esc(r[0]) + '</a>'; }).join('') + '</div>' +
-      '<div><h3>Institución</h3><p>Escuela Politécnica de Guadalajara<br>Universidad de Guadalajara<br>EXPOLITEC 2026B</p><p class="ub-pie-creditos">Fotografías: <a class="ub-en-linea" href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></p></div>');
+      '<div><h3>Institución</h3><p>Escuela Politécnica de Guadalajara<br>Universidad de Guadalajara<br>POLIINOVA 2027A</p><p class="ub-pie-creditos">Fotografías: <a class="ub-en-linea" href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></p></div>');
     (inner ? inner.parentNode : f).insertBefore(cols, inner);
   }
 
