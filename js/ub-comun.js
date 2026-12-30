@@ -156,6 +156,21 @@
     try { root.localStorage.removeItem(KEY_MODOS); } catch (_) {}
     borrarNube();
   }
+  /* Inicia una conversación limpia al recargar la página, conservando el modo elegido. */
+  function nuevaSesion() {
+    var n = nivelElegido();
+    borrarNube();
+    try { root.localStorage.removeItem(KEY_MODOS); } catch (_) {}
+    try { root.sessionStorage.removeItem(KEY); } catch (_) {}
+    mem = n ? memVacia(n) : null;
+    if (n) {
+      var a = {}; a[n] = { mem: mem, msgs: [] };
+      guardarAlmacen(a);
+      try { root.sessionStorage.setItem(KEY, JSON.stringify(mem)); } catch (_) {}
+      programarSubida(n);
+    }
+    return n;
+  }
 
   /* Almacén por modo: { casual: { mem, msgs: [{r:'user'|'assistant', t:'texto'}] }, tecnico: {...} } */
   var KEY_MODOS = 'urbin_modos', MAX_MSGS = 40, MAX_TXT = 6000;
@@ -328,7 +343,7 @@
     return lista.sort(function (x, y) { return y.hora - x.hora; });
   }
 
-  root.UrbinMem = { recomendaciones: recomendaciones, recortar: recortar, reemplazarUltima: reemplazarUltima, get: get, set: set, reset: reset, registrar: registrar, mensajes: mensajes, traer: traer, nivelElegido: nivelElegido, elegirNivel: elegirNivel, chips: chips, mostrarChips: mostrarChips, fuentes: fuentes };
+  root.UrbinMem = { nuevaSesion: nuevaSesion, recomendaciones: recomendaciones, recortar: recortar, reemplazarUltima: reemplazarUltima, get: get, set: set, reset: reset, registrar: registrar, mensajes: mensajes, traer: traer, nivelElegido: nivelElegido, elegirNivel: elegirNivel, chips: chips, mostrarChips: mostrarChips, fuentes: fuentes };
 })(window);
 
 
