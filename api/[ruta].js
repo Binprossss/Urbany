@@ -153,15 +153,28 @@ rutas['ub-chat'] = async (req, res) => {
       }
     }
 
-    // Respaldo externo solo para consultas informativas sin fundamento documental.
-    // No se usa para dictámenes ni análisis de predios: esos requieren evidencia GIS/normativa específica.
+    // Respaldo web cuando el RAG no tiene evidencia o la pregunta exige verificar
+    // actualidad, publicación oficial o fundamento documental que la respuesta local no cita.
+    // Nunca se usa para dictámenes ni análisis de predios: requieren evidencia GIS/normativa específica.
     const estadoRag = base.datos_normativos && base.datos_normativos.status;
-    const sinEvidencia = estadoRag === 'sin_fundamento' || /^No tengo eso cargado/i.test(String(base.respuesta_texto || ''));
+    const respuestaRag = String(base.respuesta_texto || '');
+    const sinEvidencia = estadoRag === 'sin_fundamento' || /^No tengo eso cargado/i.test(respuestaRag);
+    const textoPregunta = pregunta.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const pideActualidad = /\b(ultima|ultimo|reciente|actual|actualizacion|vigente|hoy|este ano|este mes|publicad[oa]|se publico|fecha de publicacion)\b/.test(textoPregunta);
+    const pideFundamento = /\b(fundamento|articulo|articulos|documento|documentos|instrumento|instrumentos|decreto|oficio|gaceta|fuente|fuentes|cita|citar)\b/.test(textoPregunta);
+    const respuestaTieneCita = /\b(art\.?|articulo|decreto|gaceta|ppdu|programa municipal|plan parcial)\s*(\d+|municipal|de desarrollo)/i.test(respuestaRag);
+    const requiereVerificacion = pideActualidad || (pideFundamento && !respuestaTieneCita);
     const esPreguntaInformativa = /[?¿]|\b(que|qué|como|cómo|cuando|cuándo|donde|dónde|cuanto|cuánto|cuantos|cuántos|cual|cuál|explica|define|vigente|actualizacion|actualización|actual)\b/i.test(pregunta);
-    if (!tecnico && !esMapa && sinEvidencia && esPreguntaInformativa && process.env.OPENAI_API_KEY) {
+    const debeConsultarWeb = sinEvidencia || requiereVerificacion;
+    if (!tecnico && !esMapa && debeConsultarWeb && esPreguntaInformativa && process.env.OPENAI_API_KEY) {
       try {
-        const respaldo = await openaiWeb.responderConWeb(pregunta, base.respuesta_texto || '');
-        if (respaldo) out = { ...base, ...respaldo, memoria: base.memoria, datos_normativos: base.datos_normativos };
+        const respaldo = await openaiWeb.responderConWeb(pregunta, sinEvidencia ? respuestaRag : '');
+        if (respaldo) {
+          out = { ...base, ...respaldo, memoria: base.memoria, datos_normativos: base.datos_normativos };
+        } else {
+          // No se convierte una respuesta sin fuentes en una respuesta verificada.
+          out = { ...base, respaldo_web: 'sin_fuentes' };
+        }
       } catch (e) {
         console.warn('[urbin-openai-web] respaldo no disponible:', e.message);
         out = { ...base, respaldo_web: 'no_disponible' };
