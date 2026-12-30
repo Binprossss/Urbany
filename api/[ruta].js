@@ -159,17 +159,24 @@ rutas['ub-chat'] = async (req, res) => {
     const estadoRag = base.datos_normativos && base.datos_normativos.status;
     const respuestaRag = String(base.respuesta_texto || '');
     const politicaWeb = decidirRespaldoWeb({ pregunta, respuesta: respuestaRag, status: estadoRag });
-    if (!tecnico && !esMapa && politicaWeb.debeConsultarWeb && politicaWeb.informativa && process.env.OPENAI_API_KEY) {
-      try {
-        const respaldo = await openaiWeb.responderConWeb(pregunta, politicaWeb.sinEvidencia ? respuestaRag : '');
-        if (respaldo) {
-          out = { ...base, ...respaldo, memoria: base.memoria, datos_normativos: base.datos_normativos };
-        } else {
-          out = { ...base, respaldo_web: 'sin_fuentes' };
+    if (!tecnico && !esMapa && politicaWeb.debeConsultarWeb && politicaWeb.informativa) {
+      const sinVerificar = politicaWeb.requiereVerificacion
+        ? 'No puedo confirmar esta actualización o fundamento con la documentación local. Necesito una fuente institucional verificable antes de darte fechas, decretos o artículos como hechos.'
+        : 'La documentación local no contiene evidencia suficiente para responder con fundamento. No voy a inventar una cita normativa.';
+      if (!process.env.OPENAI_API_KEY) {
+        out = { ...base, respuesta_texto: sinVerificar, generado_por: 'sin_respaldo', procedencia: 'sin_verificar', fuentes_web: [], respaldo_web: 'no_configurada' };
+      } else {
+        try {
+          const respaldo = await openaiWeb.responderConWeb(pregunta, politicaWeb.sinEvidencia ? respuestaRag : '');
+          if (respaldo) {
+            out = { ...base, ...respaldo, memoria: base.memoria, datos_normativos: base.datos_normativos };
+          } else {
+            out = { ...base, respuesta_texto: 'No encontré fuentes institucionales suficientes para verificar esta respuesta. No puedo confirmar fechas, decretos ni artículos sin una referencia oficial.', generado_por: 'sin_respaldo', procedencia: 'sin_verificar', fuentes_web: [], respaldo_web: 'sin_fuentes' };
+          }
+        } catch (e) {
+          console.warn('[urbin-openai-web] respaldo no disponible:', e.message);
+          out = { ...base, respuesta_texto: 'No pude completar la verificación con fuentes institucionales. La respuesta queda sin confirmar; inténtalo más tarde.', generado_por: 'sin_respaldo', procedencia: 'sin_verificar', fuentes_web: [], respaldo_web: 'no_disponible' };
         }
-      } catch (e) {
-        console.warn('[urbin-openai-web] respaldo no disponible:', e.message);
-        out = { ...base, respaldo_web: 'no_disponible' };
       }
     }
     return json(res, 200, out);
