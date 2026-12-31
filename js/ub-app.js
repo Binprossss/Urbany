@@ -1974,6 +1974,15 @@ function cambiarSeccionPrincipal(sec) {
             if (!btnModo) return;
             btnModo.hidden = !n;
             if (n) btnModo.textContent = 'Modo: ' + (n === 'tecnico' ? 'técnico' : 'simple') + ' · cambiar';
+            document.querySelectorAll('[data-click="ejecutarConsultaRapida"]').forEach((boton) => {
+                let tipo = '';
+                try { tipo = JSON.parse(boton.getAttribute('data-args') || '[]')[0] || ''; } catch (_) {}
+                if (tipo === 'dictamen' || tipo === 'zonificacion') {
+                    boton.hidden = n !== 'tecnico';
+                    boton.setAttribute('aria-hidden', n !== 'tecnico' ? 'true' : 'false');
+                    boton.tabIndex = n === 'tecnico' ? 0 : -1;
+                }
+            });
         }
         // Vuelve a pintar el chat con lo guardado del modo actual (el chat anterior se limpia).
         function restaurarChat(sinNube) {
