@@ -1,6 +1,3 @@
-/* Botones y campos sin código dentro del HTML (la CSP ya no permite scripts escritos en la página).
-   data-click / data-input / data-change / data-keypress nombran una función de la lista PERMITIDAS;
-   data-args son sus argumentos en JSON ("$value", "$num" y "$el" se toman del elemento). */
 (function () {
   'use strict';
   var PERMITIDAS = (
@@ -71,7 +68,6 @@
     }));
   }
 
-  // Fase de captura: funciona también dentro de los globos del mapa, que detienen la propagación.
   ['click', 'input', 'change', 'keypress', 'keydown'].forEach(function (tipo) {
     document.addEventListener(tipo, function (e) {
       var el = e.target && e.target.closest ? e.target : null;

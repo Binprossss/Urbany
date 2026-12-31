@@ -6,7 +6,6 @@
     }
   
 
-// Recomendaciones: cada pregunta hecha a URBIN con su respuesta; la consulta de esta página se responde aquí mismo.
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -19,7 +18,6 @@
   function pintar(extra) {
     var lista = $('rec-lista'); if (!lista) return;
     var items = window.UrbinMem ? UrbinMem.recomendaciones() : [];
-    // Si el navegador no permite guardar, al menos se muestra la respuesta recién recibida.
     if (extra && !items.some(function (x) { return x.pregunta === extra.pregunta; })) items.unshift(extra);
     lista.textContent = '';
     if (!items.length) {

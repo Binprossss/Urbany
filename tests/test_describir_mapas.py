@@ -2,7 +2,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "herramientas"))
-import describir_mapas as d  # noqa: E402
+import describir_mapas as d
 
 
 def test_describe_lo_que_falta_y_respeta_lo_revisado(monkeypatch):

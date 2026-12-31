@@ -1,4 +1,3 @@
-        // ---- Todo se pinta con textContent (nada de innerHTML con datos del servidor) ----
         (function () {
             const $ = (id) => document.getElementById(id);
             function mostrar(tipo, texto) {

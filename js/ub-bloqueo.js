@@ -1,12 +1,7 @@
-/* Lista de bloqueo contra XSS: capa extra. La protección principal sigue siendo escapar, DOMPurify y la CSP.
-   La usan las páginas (al escribir o pegar) y el servidor (al recibir una consulta). */
 (function (root) {
   var PATRONES = [
-    // Etiquetas HTML peligrosas
     /<\s*\/?\s*(script|iframe|object|embed|applet|svg|math|img|image|video|audio|source|body|style|link|meta|base|form|input|button|details|marquee|template|frame|frameset)(?=[\s\/>])[^<>]*>?/gi,
-    // Cualquier etiqueta con un manejador de eventos (onerror=, onclick=...)
     /<[a-z][^<>]*[\s\/"'`]on[a-z]+\s*=[^<>]*>?/gi,
-    // Direcciones que ejecutan código
     /\b(javascript|vbscript):(?=\S)/gi,
     /\bdata:\s*text\/html/gi
   ];
@@ -38,7 +33,6 @@
     clearTimeout(reloj);
     reloj = setTimeout(function () { n.hidden = true; }, 3500);
   }
-  // Fase de captura: se limpia antes de que el resto de la página lea el valor. Las contraseñas no se tocan.
   document.addEventListener('input', function (e) {
     var c = e.target;
     if (!c || !(c.tagName === 'TEXTAREA' || (c.tagName === 'INPUT' && /^(text|search|url|email|tel)$/.test(c.type)))) return;

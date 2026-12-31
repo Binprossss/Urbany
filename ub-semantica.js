@@ -1,16 +1,14 @@
-// Búsqueda semántica sin modelo externo: aprende de los propios PDF y planes qué palabras aparecen en contextos
-// parecidos (PPMI + SVD truncada) y guarda un vector por palabra en rag/semantica.json.
 'use strict';
 const fs = require('fs');
 const path = require('path');
 
 const DIM = 96, VENTANA = 8;
 
-function azar(semilla) { // generador fijo: la misma entrada da siempre el mismo archivo
+function azar(semilla) {
   let a = semilla;
   return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296 - 0.5; };
 }
-function ortonormal(cols) { // Gram-Schmidt modificado
+function ortonormal(cols) {
   for (let j = 0; j < cols.length; j++) {
     const v = cols[j];
     for (let i = 0; i < j; i++) { const u = cols[i]; let p = 0; for (let k = 0; k < v.length; k++) p += u[k] * v[k]; for (let k = 0; k < v.length; k++) v[k] -= p * u[k]; }
@@ -64,7 +62,7 @@ function construirSemantica(tokens) {
   const rnd = azar(7);
   let Q = ortonormal(Array.from({ length: DIM + 8 }, () => Float64Array.from({ length: V }, rnd)));
   for (let it = 0; it < 6; it++) Q = ortonormal(por(Q));
-  const Z = por(Q); // M ≈ simétrica: la norma de cada columna aproxima su valor singular
+  const Z = por(Q);
   const orden = Z.map((z, j) => [Math.sqrt(z.reduce((a, x) => a + x * x, 0)), j]).sort((a, b) => b[0] - a[0]).slice(0, DIM);
 
   const bytes = Buffer.alloc(V * DIM);

@@ -1,4 +1,3 @@
-/* ===== app1.js ===== */
 const heroSlides = [
             { img: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=1920&auto=format&fit=crop",
               eyebrow: "Sistema de Movilidad Inteligente", title: "Inteligencia Artificial para un Futuro Seguro",
@@ -193,7 +192,6 @@ const heroSlides = [
         }
         const API_BASE = "/api";
         let sessionId = "session_" + Math.random().toString(36).substring(2, 9);
-        // Cada carga completa (incluido F5) inicia una sesión de chat nueva.
         try {
             sessionId = "session_" + Math.random().toString(36).substring(2, 12);
             localStorage.setItem("pimus_session", sessionId);
@@ -268,7 +266,6 @@ const heroSlides = [
         let cartoDarkLayer = null;
         let topoLayer = null;
         let visorUrbanoWMS = null;
-        // Visor de consulta pública del PMDU 2026 y su GeoServer
         const VISOR_PMDU = 'https://mapa.guadalajara.gob.mx/ConsultapublicaPMDU2026';
         const PMDU_WMS = 'https://mapa.guadalajara.gob.mx:8443/geoserver/ordenamiento/wms';
         const capaPmdu = (nombre) => L.tileLayer.wms(PMDU_WMS, { layers: 'ordenamiento:' + nombre, format: 'image/png', transparent: true, opacity: 0.65 });
@@ -292,8 +289,8 @@ const heroSlides = [
         let ultimoPerimetroM = 0;
         let bufferCirculo = null;
         let radioBufferMts = 0;
-        const JAL_SUR_OESTE = [18.8800, -105.7200]; // Jalisco (SO), rectangulo aproximado
-        const JAL_NOR_ESTE = [22.8000, -101.4800]; // Jalisco (NE), rectangulo aproximado
+        const JAL_SUR_OESTE = [18.8800, -105.7200];
+        const JAL_NOR_ESTE = [22.8000, -101.4800];
         function dentroDeJalisco(latlng) {
             return !!latlng &&
                 latlng.lat >= JAL_SUR_OESTE[0] && latlng.lat <= JAL_NOR_ESTE[0] &&
@@ -325,7 +322,6 @@ const heroSlides = [
                 });
             } catch (_) {}
         }
-        // Añade las demás capas E1 del visor (centralidades, movilidad, ecosistemas) con el nombre que publique el servidor.
         async function cargarCapasPmdu() {
             try {
                 const r = await fetch(`${PMDU_WMS}?service=WMS&version=1.1.1&request=GetCapabilities`);
@@ -346,8 +342,6 @@ const heroSlides = [
                 return false;
             }
             if (cont._leaflet_id) { try { cont._leaflet_id = null; cont.innerHTML = ''; } catch (_) {} }
-            // Diseño del mapa: estilos de Mapbox. El token público llega del servidor (variable MAPBOX_TOKEN);
-            // sin token, o si Mapbox no responde, se quedan las capas libres.
             const estilos = [];
             const capaMapbox = (estilo, libre) => {
                 const capa = L.tileLayer(libre.url, { maxZoom: 20, maxNativeZoom: libre.zoom, subdomains: 'abc', attribution: libre.attribution });
@@ -784,7 +778,6 @@ const heroSlides = [
         window.invertirPuntosAB = invertirPuntosAB;
         window.consultarTramoAB = consultarTramoAB;
 
-/* ===== app2.js ===== */
 function limpiarMedicionAB() {
             if (marcadorA) { mapOlmos.removeLayer(marcadorA); marcadorA = null; }
             if (marcadorB) { mapOlmos.removeLayer(marcadorB); marcadorB = null; }
@@ -1093,7 +1086,6 @@ function limpiarMedicionAB() {
             marcarRadioActivo(0);
             cerrarMenuBuffer();
         }
-        // Botones "Eliminar" (esquina superior izquierda del mapa): cada uno aparece solo si existe su elemento.
         function actualizarBotonesEliminar() {
             const hayRadio = !!bufferCirculo;
             const hayPoly = (verticesPoligono && verticesPoligono.length > 0) || !!poligonoFinal;
@@ -1164,7 +1156,6 @@ function limpiarMedicionAB() {
             ['buffer-menu-list', 'areas-menu-list'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
             ['buffer-menu-btn', 'areas-menu-btn'].forEach(id => document.getElementById(id)?.setAttribute('aria-expanded', 'false'));
         }
-        // El boton "Areas" muestra la herramienta activa (A-B / Poligono) y se resalta mientras se usa.
         function sincronizarMenuAreas() {
             const ab = document.getElementById('tool-btn-ab')?.classList.contains('active');
             const poly = document.getElementById('tool-btn-poly')?.classList.contains('active');
@@ -1468,7 +1459,6 @@ function limpiarMedicionAB() {
             }
         });
 
-/* ===== app3.js ===== */
 function cambiarSeccionPrincipal(sec) {
             setTimeout(() => { const g = document.getElementById('view-section-gis'); const oc = !!(g && g.classList.contains('hidden')); ['gis-layer-switch','gis-tools-row'].forEach(id => document.getElementById(id)?.classList.toggle('hidden', oc)); }, 0);
             const secGis = document.getElementById('view-section-gis');
@@ -1578,7 +1568,6 @@ function cambiarSeccionPrincipal(sec) {
                 setTimeout(() => mapOlmos?.invalidateSize(), 150);
             }
         }
-        // Los planes parciales cargados (los mismos de rag/parciales.json, que no se publica).
         const PLANES_PARCIALES = [
             ['Distrito 1 · Centro Metropolitano', ['Chapultepec Norte', 'Colinas de La Normal', 'Centro Médico', 'Santa Teresita', 'Centro Histórico',
                 'Analco', 'La Moderna', 'Agua Azul']],
@@ -1600,10 +1589,9 @@ function cambiarSeccionPrincipal(sec) {
             const titulo = document.createElement('h3');
             titulo.textContent = '¿Cuál plan parcial necesitas?';
             lista.appendChild(titulo);
-            // Un botón por distrito; al abrirlo se ven sus subdistritos (van en orden: la posición es su número).
             PLANES_PARCIALES.forEach(([distrito, nombres]) => {
                 const grupo = document.createElement('details');
-                grupo.name = 'ub-distrito'; // solo uno abierto a la vez
+                grupo.name = 'ub-distrito';
                 const encabezado = document.createElement('summary');
                 encabezado.textContent = distrito;
                 grupo.appendChild(encabezado);
@@ -1626,7 +1614,6 @@ function cambiarSeccionPrincipal(sec) {
         }
         function ejecutarConsultaRapida(tipo) {
             if (tipo === 'parciales') { mostrarPlanesParciales(); return; }
-            // Sin un punto marcado por la persona no se inventa una ubicación: se pregunta en general.
             const punto = Number.isFinite(selectedLat) && Number.isFinite(selectedLng) ? ` en (${selectedLat.toFixed(5)}, ${selectedLng.toFixed(5)})` : '';
             const consultas = {
                 dictamen: `Genera el Dictamen Territorial Integral de mi predio${punto}, con zonificación, uso permitido y restricciones de construcción.`,
@@ -1637,7 +1624,6 @@ function cambiarSeccionPrincipal(sec) {
             };
             ejecutarEnvioConsulta(consultas[tipo] || consultas.dictamen, selectedLat, selectedLng);
         }
-        // Dictado por voz: un toque empieza y otro detiene. Lo dictado se agrega a lo que ya estaba escrito.
         let dictadoActivo = null;
         const ERRORES_DICTADO = {
             'not-allowed': 'No hay permiso para usar el micrófono. Actívalo en los ajustes del navegador.',
@@ -1755,7 +1741,6 @@ function cambiarSeccionPrincipal(sec) {
             btn.setAttribute('aria-expanded', String(abrir));
             const pop = currentMarkerOlmos && currentMarkerOlmos.getPopup();
             if (pop) {
-                // No usar pop.update(): reconstruye el HTML y cierra el menu recien abierto.
                 if (pop._updateLayout) pop._updateLayout();
                 if (pop._updatePosition) pop._updatePosition();
                 if (pop._adjustPan) pop._adjustPan();
@@ -1779,7 +1764,6 @@ function cambiarSeccionPrincipal(sec) {
             if (coordsVal) coordsVal.innerText = '20.6766, -103.3472';
             const statusB = document.getElementById('banco-coord-status');
             if (statusB) statusB.innerHTML = '<i class="fa-solid fa-location-crosshairs text-blue-600" aria-hidden="true"></i> Sin ubicación seleccionada';
-            // Si el cuadro de chat solo tenia el texto prellenado del pin, se limpia.
             if (chatInputOlmos && /^Dictamen Territorial Integral para /.test(chatInputOlmos.value || '')) chatInputOlmos.value = '';
             if (typeof notificarUrbin === 'function') notificarUrbin('Ubicación y mediciones quitadas: URBIN ya no recibirá coordenadas.', 'fa-location-crosshairs');
         }
@@ -1919,8 +1903,6 @@ function cambiarSeccionPrincipal(sec) {
         const loadingIndicatorOlmos = document.getElementById('loading-indicator');
         const loadingTextOlmos = document.getElementById('loading-text');
         const bienvenidaChatHTML = chatHistoryOlmos ? chatHistoryOlmos.innerHTML : '';
-        // Al empezar, una alerta obliga a elegir cómo quiere las respuestas (simple o técnico); sin elegir no se abre el chat.
-        // Se pregunta en cada visita (al recargar también); dentro de la misma visita no se repite.
         let pidiendoNivel = null, nivelPreguntado = false;
         function pedirNivel() {
             if (!window.UrbinMem || (nivelPreguntado && UrbinMem.nivelElegido())) return Promise.resolve();
@@ -1954,7 +1936,6 @@ function cambiarSeccionPrincipal(sec) {
                     resolve();
                 };
                 botones.forEach((b) => b.addEventListener('click', () => cerrar(b.getAttribute('data-n'))));
-                // Sin salida: ni Escape ni clic afuera la cierran; el foco se queda dentro.
                 ov.addEventListener('keydown', (e) => {
                     if (e.key === 'Tab') { e.preventDefault(); const i = botones.indexOf(document.activeElement); botones[(i + (e.shiftKey ? -1 : 1) + botones.length) % botones.length].focus(); }
                     else if (e.key === 'Escape') e.preventDefault();
@@ -1966,7 +1947,6 @@ function cambiarSeccionPrincipal(sec) {
             return pidiendoNivel;
         }
         window.pedirNivelUrbin = pedirNivel;
-        // Botón "Modo" sobre el cuadro de texto: muestra el modo actual y lo cambia con un clic.
         const btnModo = document.getElementById('urbin-modo');
         function pintarModo() {
             const n = window.UrbinMem && UrbinMem.nivelElegido();
@@ -1991,17 +1971,15 @@ function cambiarSeccionPrincipal(sec) {
                 el.setAttribute('aria-hidden', esTecnico ? 'false' : 'true');
             });
         }
-        // Vuelve a pintar el chat con lo guardado del modo actual (el chat anterior se limpia).
         function restaurarChat(sinNube) {
             if (!chatHistoryOlmos || !window.UrbinMem) return 0;
             chatHistoryOlmos.innerHTML = bienvenidaChatHTML;
-            pintarModo(); // La bienvenida se acaba de reconstruir; reaplicar aquí las restricciones visuales.
+            pintarModo();
             const msgs = UrbinMem.mensajes();
             msgs.forEach((m) => appendMessage(m.r, m.t, null, null, { restaurar: true }));
             chatHistoryOlmos.scrollTop = chatHistoryOlmos.scrollHeight;
             const ultimaPregunta = msgs.filter(m => m.r === 'user').pop();
             window.__urbinPrevia = ultimaPregunta ? ultimaPregunta.t : '';
-            // Si hay memoria en la nube (Atlas) con más mensajes de este modo, se trae y se vuelve a pintar.
             const modoAhora = UrbinMem.nivelElegido();
             if (!sinNube && UrbinMem.traer) UrbinMem.traer(modoAhora).then((cambio) => { if (cambio && UrbinMem.nivelElegido() === modoAhora && !isApiBusy) restaurarChat(true); });
             return msgs.length;
@@ -2021,8 +1999,6 @@ function cambiarSeccionPrincipal(sec) {
                 null, null, { noGuardar: true });
         });
         pintarModo();
-        // Consulta enviada desde una página secundaria: se abre URBIN y se manda aquí.
-        // Abre URBIN y manda la pregunta. La usan los casos de uso y las páginas secundarias.
         function consultarUrbin(dato) {
             const modal = document.getElementById('olmosModalContainer');
             if (modal && modal.classList.contains('hidden')) toggleOlmosModal();
@@ -2036,7 +2012,6 @@ function cambiarSeccionPrincipal(sec) {
                 await pedirNivel();
                 setTimeout(() => {
                     if (dato.pide) {
-                        // Caso de uso: URBIN pide los datos; la respuesta se envía junto con el nombre del caso.
                         window.__urbinCaso = dato.caso;
                         appendMessage('assistant', dato.pide, null, null, { noGuardar: true });
                         if (chatInputOlmos) chatInputOlmos.focus({ preventScroll: true });
@@ -2266,7 +2241,6 @@ function cambiarSeccionPrincipal(sec) {
             }
             return null;
         }
-        // Da jerarquia visual a la respuesta: temas (#), subtemas (##/###) y etiquetas en negrita.
         function estructurarRespuestaIA(texto) {
             let enCodigo = false;
             const lineas = String(texto || '').split('\n');
@@ -2276,31 +2250,25 @@ function cambiarSeccionPrincipal(sec) {
                 if (enCodigo) return linea;
                 const l = linea.trim();
                 if (!l || /^(#{1,6}\s|>|\||---|\*\*)/.test(l)) return linea;
-                // Linea corta que termina en ":" o "1. Titulo corto" sin punto final => subtema en negrita
                 if (/^[^.!?]{3,70}:$/.test(l)) return '\n### ' + l.replace(/:$/, '');
                 const num = l.match(/^(\d+[.)])\s+([^.!?:=]{3,70})$/);
-                // Si es parte de una lista numerada (vecinos tambien numerados) no es titulo
                 if (num && !esNum(lineas[i - 1]) && !esNum(lineas[i + 1])) return '\n### ' + num[1] + ' ' + num[2];
-                // "- Etiqueta: texto" => etiqueta en negrita
                 const it = linea.match(/^(\s*(?:[-•]|\d+[.)])\s+)([^:*]{2,45}):\s+(\S.*)$/);
                 if (it) return it[1] + '**' + it[2].trim() + ':** ' + it[3];
                 return linea;
             }).join('\n');
         }
-        // El botón "Preguntar a URBIN" solo existe mientras haya texto seleccionado en una respuesta visible.
         function quitarAccionSeleccion() {
             const accion = document.getElementById('ub-preguntar-seleccion');
             if (accion) accion.remove();
         }
         document.addEventListener('selectionchange', () => {
-            // Se espera un momento: en pantallas táctiles la selección se borra justo antes del clic en el botón.
             setTimeout(() => {
                 if (!String(window.getSelection() || '').trim()) quitarAccionSeleccion();
             }, 250);
         });
         document.addEventListener('scroll', quitarAccionSeleccion, true);
         function appendMessage(role, content, yoloData = null, userFile = null, opts = {}) {
-            // Se guarda el texto en la memoria del modo actual, salvo avisos, errores y mensajes restaurados.
             if (!opts.restaurar && !opts.noGuardar && window.UrbinMem) UrbinMem.registrar(role, content);
             const div = document.createElement('div');
             div.className = "flex items-start gap-2 sm:gap-3";
@@ -2317,7 +2285,6 @@ function cambiarSeccionPrincipal(sec) {
                 div.dataset.pregunta = content;
                 const memoriaAntes = window.UrbinMem && !opts.restaurar ? UrbinMem.get() : null;
                 if (memoriaAntes) div.dataset.mem = JSON.stringify(memoriaAntes);
-                // Tocar una pregunta la vuelve a contestar.
                 bubble.classList.add('ub-pregunta');
                 bubble.tabIndex = 0;
                 bubble.setAttribute('role', 'button');
@@ -2358,7 +2325,6 @@ function cambiarSeccionPrincipal(sec) {
                     answer.textContent = UrbinFX.plain(rawText);
                 }
                 bubble.appendChild(answer);
-                // Tarjetas visuales de las páginas enlazadas en la respuesta de URBIN.
                 const urlsConsultadas = [...answer.querySelectorAll('a[href]')]
                     .map(a => a.href)
                     .filter((url, i, all) => /^https?:\/\//i.test(url) && all.indexOf(url) === i);
@@ -2383,7 +2349,6 @@ function cambiarSeccionPrincipal(sec) {
                         thumb.loading = 'lazy';
                         thumb.referrerPolicy = 'no-referrer';
                         thumb.src = 'https://s.wordpress.com/mshots/v1/' + encodeURIComponent(url) + '?w=900';
-                        // Si falla la captura, usar el favicon del dominio como miniatura de respaldo.
                         thumb.addEventListener('error', () => {
                             if (thumb.dataset.fallback) { thumb.hidden = true; return; }
                             thumb.dataset.fallback = '1';
@@ -2455,7 +2420,6 @@ function cambiarSeccionPrincipal(sec) {
                     bubble.appendChild(actions);
                 }
                 if (content) div.dataset.respuesta = '1';
-                // Permite preguntar a URBIN sobre un fragmento seleccionado de su respuesta.
                 const mostrarAccionSeleccion = () => {
                     const selection = window.getSelection();
                     const fragmento = selection ? selection.toString().trim() : '';
@@ -2492,7 +2456,6 @@ function cambiarSeccionPrincipal(sec) {
             chatHistoryOlmos.scrollTo({ top: chatHistoryOlmos.scrollHeight, behavior: 'smooth' });
             if (role !== 'user' && !opts.restaurar) {
                 const textoIA = bubble.firstElementChild;
-                // Se sigue la respuesta hacia abajo solo mientras la persona no mueva el scroll: si sube a leer, se respeta.
                 let siguiendo = true;
                 const detener = () => { siguiendo = false; };
                 const eventos = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
@@ -2523,16 +2486,6 @@ function cambiarSeccionPrincipal(sec) {
             }
         }
 
-/* ===== detector-web.js ===== */
-/* Detector de movilidad en el navegador (YOLOv8n + onnxruntime-web, WebAssembly).
-   No requiere servidor de IA ni 127.0.0.1: el modelo (yolov8n.onnx) y el motor (vendor/ort) se sirven
-   desde el propio sitio y la imagen nunca sale del equipo del usuario.
-
-   Mejoras de detección:
-   - Imágenes: pasada completa + 4 mosaicos con traslape (objetos lejanos o pequeños) y fusión por NMS.
-   - Conductores: una persona sobre bicicleta o motocicleta cuenta como ciclista/motociclista, no como peatón.
-   - Muchos elementos de la misma clase: solo cajas de color y un glosario (tipo + cantidad), sin texto encima.
-   - Video: muestreo repartido en toda la duración, máximo y promedio por clase. */
 (function (root) {
   'use strict';
   var BASE = new URL('vendor/ort/', document.baseURI).href;
@@ -2570,7 +2523,7 @@ function cambiarSeccionPrincipal(sec) {
     if (!sesionP) {
       sesionP = cargarOrt().then(function (ort) {
         ort.env.wasm.wasmPaths = BASE;
-        ort.env.wasm.numThreads = 1;   // sin hilos: el sitio no usa aislamiento de origen cruzado
+        ort.env.wasm.numThreads = 1;
         ort.env.wasm.proxy = false;
         ort.env.logLevel = 'error';
         var crear = function () { return ort.InferenceSession.create(MODELO, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }); };
@@ -2580,9 +2533,6 @@ function cambiarSeccionPrincipal(sec) {
     return sesionP;
   }
 
-  /* La sesión de onnxruntime-web NO admite dos run() a la vez: si la cámara en vivo está procesando un cuadro
-     y la persona sube una imagen o un video, la segunda llamada fallaba ("Session already started"). Todas las
-     inferencias pasan ahora por una cola, y se reintenta una vez ante un fallo pasajero. */
   var cola = Promise.resolve();
   function enCola(fn) { var p = cola.then(fn, fn); cola = p.catch(function () {}); return p; }
   function pausa(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -2594,7 +2544,6 @@ function cambiarSeccionPrincipal(sec) {
 
   function nuevoCanvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 
-  /** Recorta (sx,sy,sw,sh) de la fuente, la ajusta a 640x640 con bordes grises y devuelve el tensor CHW. */
   function prepararTensor(src, sx, sy, sw, sh) {
     if (!lienzoLB) lienzoLB = nuevoCanvas(TAM, TAM);
     var ctx = lienzoLB.getContext('2d', { willReadFrequently: true });
@@ -2624,7 +2573,6 @@ function cambiarSeccionPrincipal(sec) {
     return keep;
   }
 
-  /** Una inferencia sobre una región de la fuente. Devuelve cajas en coordenadas de la fuente. */
   async function inferir(src, sx, sy, sw, sh, confBase) {
     var s = await sesion(), ort = root.ort;
     var p = prepararTensor(src, sx, sy, sw, sh);
@@ -2644,7 +2592,6 @@ function cambiarSeccionPrincipal(sec) {
     return nms(dets, 0.45);
   }
 
-  /** modo 'mosaicos' (imágenes) o 'rapido' (cámara en vivo). */
   async function detectar(src, W, H, modo) {
     var dets = await inferir(src, 0, 0, W, H, 0);
     if (modo === 'mosaicos' && Math.max(W, H) >= 360) {
@@ -2653,7 +2600,6 @@ function cambiarSeccionPrincipal(sec) {
         var x0 = tx * (W - tw), y0 = ty * (H - th);
         var td = await inferir(src, x0, y0, tw, th, 0.30), m = 0.03 * Math.min(tw, th);
         td.forEach(function (d) {
-          // se descartan las cajas cortadas por el borde interno del mosaico (aparecen completas en otro)
           var corta = (tx === 0 && d.x2 > x0 + tw - m) || (tx === 1 && d.x1 < x0 + m) ||
             (ty === 0 && d.y2 > y0 + th - m) || (ty === 1 && d.y1 < y0 + m);
           if (!corta) extra.push(d);
@@ -2668,7 +2614,6 @@ function cambiarSeccionPrincipal(sec) {
     return dets.filter(function (d) { return (d.x2 - d.x1) >= minLado && (d.y2 - d.y1) >= minLado; });
   }
 
-  /** Persona sobre bicicleta/motocicleta: cuenta como ciclista/motociclista y no como peatón. */
   function asignarConductores(dets) {
     var vehiculos = dets.filter(function (d) { return d.cls === 1 || d.cls === 3; });
     dets.forEach(function (p) {
@@ -2690,7 +2635,6 @@ function cambiarSeccionPrincipal(sec) {
     return c;
   }
 
-  // ------------------------------------------------------------------ dibujo
   function anotar(canvas, dets, o) {
     o = o || {};
     var ctx = canvas.getContext('2d'), W = canvas.width;
@@ -2705,7 +2649,7 @@ function cambiarSeccionPrincipal(sec) {
       var info = CLASES[d.cls];
       ctx.strokeStyle = info.c; ctx.lineWidth = lw;
       ctx.strokeRect(d.x1, d.y1, d.x2 - d.x1, d.y2 - d.y1);
-      if (porClase[d.cls] >= UMBRAL_GLOSARIO) return;   // muchos iguales: sin texto, va al glosario
+      if (porClase[d.cls] >= UMBRAL_GLOSARIO) return;
       var txt = info.n + (o.confianza === false ? '' : ' ' + Math.round(d.conf * 100) + '%');
       var tw = ctx.measureText(txt).width + 8, th = fpx + 6, ty = Math.max(0, d.y1 - th);
       ctx.fillStyle = info.c; ctx.fillRect(d.x1, ty, tw, th);
@@ -2746,7 +2690,6 @@ function cambiarSeccionPrincipal(sec) {
     return c.toDataURL('image/png');
   }
 
-  // --------------------------------------------------------- entradas de alto nivel
   function escalar(w, h, maxLado) { var r = Math.min(1, maxLado / Math.max(w, h)); return [Math.round(w * r), Math.round(h * r)]; }
 
   async function analizarImagen(archivo, progreso) {
@@ -2786,7 +2729,6 @@ function cambiarSeccionPrincipal(sec) {
     });
   }
 
-  /** Mueve el video a t segundos. Si ya está ahí no habrá evento "seeked": no se espera. Devuelve false si no respondió. */
   async function ir(v, t) {
     if (Math.abs(v.currentTime - t) < 0.05) { await pausa(40); return v.readyState >= 2; }
     var listo = esperar('seeked', v, 10000).then(function () { return true; }, function () { return false; });
@@ -2801,7 +2743,7 @@ function cambiarSeccionPrincipal(sec) {
     var url = URL.createObjectURL(archivo); v.src = url;
     try {
       if (v.readyState < 2) {
-        v.play().then(function () { v.pause(); }).catch(function () {}); // algunos móviles no cargan el video sin intentar reproducirlo
+        v.play().then(function () { v.pause(); }).catch(function () {});
         await esperar('loadeddata', v, 20000);
       }
       var dur = isFinite(v.duration) && v.duration > 0 ? v.duration : 1;
@@ -2813,7 +2755,7 @@ function cambiarSeccionPrincipal(sec) {
       for (var i = 0; i < muestras; i++) {
         progreso && progreso('Procesando video con visión artificial: fotograma ' + (i + 1) + ' de ' + muestras + '...');
         var t = muestras === 1 ? 0 : (dur * 0.98) * (i / (muestras - 1));
-        if (!(await ir(v, t))) continue;   // un fotograma ilegible se omite; el análisis sigue con los demás
+        if (!(await ir(v, t))) continue;
         leidas++;
         ctx.drawImage(v, 0, 0, wh[0], wh[1]);
         var dets = asignarConductores(await detectar(lienzo, wh[0], wh[1], 'mosaicos')), c = contar(dets), tot = sumar(c);
@@ -2828,7 +2770,6 @@ function cambiarSeccionPrincipal(sec) {
     } finally { URL.revokeObjectURL(url); }
   }
 
-  /** Cámara en vivo: cajas sin texto sobre la escena y, debajo, una franja de altura fija con color y cantidad. */
   var CORTOS = { 0: 'Peatones', 1: 'Ciclistas', 2: 'Autos', 3: 'Motos', 5: 'T. público', 7: 'Carga' };
   async function procesarCuadro(canvas) {
     var W = canvas.width, H = canvas.height;
@@ -2854,7 +2795,6 @@ function cambiarSeccionPrincipal(sec) {
     _prueba: { detectar: detectar, asignarConductores: asignarConductores, contar: contar, anotar: anotar, nms: nms } };
 })(window);
 
-/* ===== app4.js ===== */
 async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
             if (isApiBusy) return;
             detenerEscritura();
@@ -2888,7 +2828,6 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
             pintarDetener();
             try {
                 let url, options, local = null;
-                // Video e imágenes: con CUDA directo los procesa el motor; si no, ONNX Runtime en el navegador.
                 const enNavegador = !!(archivoAEnviar && esMedia && !esDoc) && !(await cudaDirecto());
                 if (controller.signal.aborted) return;
                 if (enNavegador) {
@@ -2991,7 +2930,6 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
                     : `No se pudo procesar la solicitud: ${err.message || 'Error de conexion.'}\n\nIntenta de nuevo en unos segundos.`;
                 appendMessage('assistant', message, null, null, { noGuardar: true });
             } finally {
-                // Si se detuvo y ya salió otra consulta, esta no debe tocar el estado de la nueva.
                 if (envioActual === controller) {
                     envioActual = null;
                     isApiBusy = false;
@@ -3036,10 +2974,9 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
         let isProcessingFrame = false;
         let previousBlobUrl = null;
         let isApiBusy = false;
-        let envioActual = null;       // AbortController de la consulta en curso
-        let escrituraActiva = false;  // la respuesta se está escribiendo en pantalla
+        let envioActual = null;
+        let escrituraActiva = false;
         let pararEscritura = false;
-        /** Solo cuenta el motor conectado directamente: el sitio servido por el motor local con GPU NVIDIA. */
         async function cudaDirecto() {
             try {
                 const r = await fetch(`${API_BASE}/ub-health`, { cache: 'no-store' });
@@ -3055,7 +2992,6 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
             if (enviar) enviar.classList.toggle('hidden', activo);
         }
         function detenerEscritura() { if (escrituraActiva) pararEscritura = true; }
-        /** Detiene la consulta o la escritura en curso sin añadir ninguna respuesta. */
         function detenerRespuesta() {
             if (envioActual) {
                 envioActual.detenidoPorUsuario = true;
@@ -3086,7 +3022,6 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
             b.addEventListener('click', (e) => { e.stopPropagation(); alPulsar(b.firstElementChild, b); });
             return b;
         }
-        /** Una sola barra de iconos, al final del chat: copiar lo último y corregir la última pregunta. */
         function ponerAcciones() {
             if (!chatHistoryOlmos) return;
             chatHistoryOlmos.querySelectorAll('.ub-accs').forEach(n => n.remove());
@@ -3107,7 +3042,6 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
             const burbuja = ultima.lastElementChild, sugerencias = burbuja.querySelector('.ub-sugs');
             burbuja.insertBefore(barra, sugerencias);
         }
-        /** Detiene la respuesta, quita ese mensaje y lo posterior y devuelve el texto a la caja para corregirlo. No envía nada. */
         function editarMensaje(fila, texto) {
             detenerRespuesta();
             const despues = [];
@@ -3169,7 +3103,7 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
                             imageBlob = await r.blob();
                         } else {
                             if (!window.URBIN_DET) throw new Error('sin motor');
-                            const cuadro = await URBIN_DET.procesarCuadro(canvas);   // ONNX Runtime en el navegador
+                            const cuadro = await URBIN_DET.procesarCuadro(canvas);
                             imageBlob = await new Promise(r => cuadro.canvas.toBlob(r, 'image/jpeg', 0.7));
                         }
                         if (streamActivo && !isApiBusy && imageBlob && imageBlob.size > 100) {
@@ -3363,8 +3297,6 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
             document.body.appendChild(s);
         })();
 
-/* ===== hik-map.js ===== */
-/* UrbanBuild · mapa del modal URBIN: barra de herramientas, barra de ubicación y limpieza. */
 (function () {
   'use strict';
   var lastName = '';
@@ -3387,7 +3319,6 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
     if (!Number.isFinite(selectedLat) || !Number.isFinite(selectedLng)) return;
     consultarUbicacionDirecta(selectedLat, selectedLng, lastName || 'el predio seleccionado');
   };
-  /* Limpia mediciones (A-B, polígono, radio) sin quitar el pin ni la ubicación. */
   window.ubLimpiarMapa = function () {
     try { limpiarMedicionAB(); } catch (e) {}
     try { limpiarMedicionPoligono(); } catch (e) {}
@@ -3405,7 +3336,6 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
-/* ===== qr-competencias.js (de ub-qr-competencias.js) ===== */
 (function () {
   'use strict';
 
@@ -3472,7 +3402,6 @@ async function ejecutarEnvioConsulta(texto, lat = null, lon = null) {
     if (document.getElementById('ub-qr-overlay')) return;
 
     
-    // El QR se dibuja como SVG sin fondo (hereda el color del texto). El PNG solo es respaldo.
     var img = el('img', {
       className: 'ub-qr-img',
       src: IMG_QR,

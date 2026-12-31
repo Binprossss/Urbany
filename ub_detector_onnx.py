@@ -14,7 +14,7 @@ from typing import List, Optional, Tuple
 import numpy as np
 from PIL import Image
 
-try:  # mismo reescalado que Ultralytics si OpenCV está disponible
+try:
     import cv2
 except Exception:
     cv2 = None
@@ -57,7 +57,7 @@ class DetectorONNX:
         so.log_severity_level = 3
         if intra_threads:
             so.intra_op_num_threads = intra_threads
-        if "DmlExecutionProvider" in orden:  # requisitos de DirectML
+        if "DmlExecutionProvider" in orden:
             so.enable_mem_pattern = False
             so.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
         self.dml_id: Optional[int] = None
@@ -67,7 +67,7 @@ class DetectorONNX:
                 self.sesion = self._elegir_dml(ort, ruta, so)
             else:
                 self.sesion = ort.InferenceSession(str(ruta), so, providers=orden)
-        except Exception as e:  # p. ej. no hay adaptador DirectML: se cae a CPU
+        except Exception as e:
             logger.warning(f"No se pudo iniciar con {orden[0]} ({e}); usando CPU.")
             orden = ["CPUExecutionProvider"]
             self.sesion = ort.InferenceSession(str(ruta), so, providers=orden)
@@ -93,13 +93,13 @@ class DetectorONNX:
                     str(ruta), so, providers=["DmlExecutionProvider", "CPUExecutionProvider"],
                     provider_options=[{"device_id": i}, {}])
                 dummy = np.zeros((1, 3, entrada[1], entrada[2]), dtype=np.float32)
-                ses.run(None, {entrada[0]: dummy})  # calentamiento
+                ses.run(None, {entrada[0]: dummy})
                 t = time.perf_counter()
                 for _ in range(5):
                     ses.run(None, {entrada[0]: dummy})
                 ms = (time.perf_counter() - t) / 5 * 1000
             except Exception:
-                break  # ya no hay más adaptadores
+                break
             logger.info(f"Adaptador DirectML #{i}: {ms:.1f} ms por inferencia")
             if mejor is None or ms < mejor[0]:
                 mejor = (ms, i, ses)
@@ -142,7 +142,7 @@ class DetectorONNX:
         w, h = img.size
         x, r, px, py = self._preparar(img)
         salida = self.sesion.run(None, {self.nombre_entrada: x})[0]
-        pred = salida[0].T  # (N, 4 + clases)
+        pred = salida[0].T
         cajas, puntajes = pred[:, :4], pred[:, 4:]
         cls = puntajes.argmax(axis=1)
         cnf = puntajes.max(axis=1)
@@ -157,7 +157,7 @@ class DetectorONNX:
         xyxy[:, 3] = cajas[:, 1] + cajas[:, 3] / 2
         xyxy[:, [0, 2]] = ((xyxy[:, [0, 2]] - px) / r).clip(0, w)
         xyxy[:, [1, 3]] = ((xyxy[:, [1, 3]] - py) / r).clip(0, h)
-        keep = _nms(xyxy + cls[:, None] * 8192.0, cnf, iou)  # NMS por clase
+        keep = _nms(xyxy + cls[:, None] * 8192.0, cnf, iou)
         return [
             (int(cls[i]), float(cnf[i]), int(xyxy[i, 0]), int(xyxy[i, 1]), int(xyxy[i, 2]), int(xyxy[i, 3]))
             for i in keep

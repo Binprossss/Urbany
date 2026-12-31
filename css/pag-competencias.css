@@ -1,4 +1,3 @@
-/* Antes en <style> de competencias.html */
         :root {
             --primary-red: #D7150E;
             --text-main: #111111;
@@ -127,6 +126,5 @@
         }
         footer > p { color: #c9ccd1; }
 
-/* Antes en style= de competencias.html */
 html:root body header div:first-of-type{text-align: left;margin-bottom: 15px;}
 html:root body header a{display: inline-flex;align-items: center;gap: 6px;font-size: 13px;font-weight: bold;color: var(--primary-red);text-decoration: none;}

@@ -7,9 +7,6 @@ import tempfile
 from pathlib import Path
 from urllib.parse import urlsplit
 
-# ================= ARRANQUE AUTOMÁTICO DE DEPENDENCIAS =================
-# Si faltan paquetes Python, instala los declarados por el proyecto y reinicia
-# este mismo proceso antes de importar FastAPI, NumPy, ONNX Runtime, etc.
 def _preparar_dependencias_python():
     if os.environ.get("URBIN_SKIP_AUTO_INSTALL") == "1" or os.environ.get("URBIN_BOOTSTRAP_DONE") == "1":
         return
@@ -31,8 +28,6 @@ def _preparar_dependencias_python():
         raise SystemExit("No se pudieron instalar las dependencias. Revisa Python/pip y vuelve a ejecutar.")
     entorno = os.environ.copy()
     entorno["URBIN_BOOTSTRAP_DONE"] = "1"
-    # En Windows os.execve no reemplaza el proceso (la consola se libera y Ctrl+C deja de funcionar):
-    # se relanza como proceso hijo en primer plano y se propaga su código de salida.
     try:
         salida = subprocess.run([sys.executable, str(Path(__file__).resolve()), *sys.argv[1:]], env=entorno).returncode
     except KeyboardInterrupt:
@@ -42,7 +37,6 @@ def _preparar_dependencias_python():
 if __name__ == "__main__":
     _preparar_dependencias_python()
 
-# Configurar directorio temporal para Matplotlib
 os.environ["MPLCONFIGDIR"] = tempfile.gettempdir()
 
 import io
@@ -56,18 +50,15 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-# Configuración de registro
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("cuda_ia")
 
-# Aceleración: ONNX Runtime con DirectML (CPU como respaldo). No se usa PyTorch.
-CUDA_AVAILABLE = False      # True si la inferencia corre en GPU (nombre heredado; la web lee esta clave)
+CUDA_AVAILABLE = False
 DEVICE_NAME = "CPU"
 CUDA_DEVICE = "cpu"
 PROVEEDOR = "CPU"
 VRAM_TOTAL_MB = 0
 
-# Dependencias opcionales
 try:
     import matplotlib
     matplotlib.use("Agg")
@@ -92,9 +83,6 @@ from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="UrbanBuild DirectML Neural Engine", version="2.0.0")
 
-# ================= ORÍGENES PERMITIDOS =================
-# Solo el sitio de UrbanBuild y las páginas locales pueden usar el motor desde un
-# navegador. Para agregar otro: URBIN_ORIGINS=https://uno.example,https://dos.example
 ORIGEN_REGEX = (r"https://(www\.)?sectaaldiosdeloscamastros\.com"
                 r"|http://(localhost|127\.0\.0\.1)(:\d+)?")
 ORIGENES_EXTRA = [o.strip().rstrip("/") for o in os.environ.get("URBIN_ORIGINS", "").split(",") if o.strip()]
@@ -102,10 +90,8 @@ ORIGENES_EXTRA = [o.strip().rstrip("/") for o in os.environ.get("URBIN_ORIGINS",
 def origen_permitido(origen: str, host: str) -> bool:
     if re.fullmatch(ORIGEN_REGEX, origen) or origen in ORIGENES_EXTRA:
         return True
-    return urlsplit(origen).netloc == host  # la propia página servida por este motor
+    return urlsplit(origen).netloc == host
 
-# ================= LÍMITE DE TAMAÑO =================
-# Tamaño máximo de cada petición. Se cambia con URBIN_MAX_MB.
 MAX_MB = int(os.environ.get("URBIN_MAX_MB", "50"))
 
 class LimiteTamano:
@@ -137,7 +123,7 @@ class LimiteTamano:
             return mensajes.pop(0) if mensajes else await receive()
         return await self.app(scope, repetir, send)
 
-app.add_middleware(LimiteTamano, maximo=MAX_MB * 1024 * 1024)  # va antes de CORS para que el 413 sea legible
+app.add_middleware(LimiteTamano, maximo=MAX_MB * 1024 * 1024)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ORIGENES_EXTRA,
@@ -148,10 +134,6 @@ app.add_middleware(
 
 BASE_DIR = Path(__file__).resolve().parent
 
-# ================= PROTECCIÓN PARA EL TÚNEL DE CLOUDFLARE =================
-# Las peticiones que llegan por el túnel traen encabezados de Cloudflare. Por el
-# túnel solo se expone /api/*, y si hay clave (PIMUS_API_KEY o el archivo
-# .urbin_key) se exige en X-API-Key. Las peticiones locales no necesitan clave.
 KEY_FILE = BASE_DIR / ".urbin_key"
 
 def clave_api() -> str:
@@ -165,7 +147,6 @@ def clave_api() -> str:
 
 @app.middleware("http")
 async def proteger_tunel(request: Request, call_next):
-    # CORS no impide que un sitio ajeno envíe un POST simple: se rechaza aquí.
     origen = request.headers.get("origin")
     if origen and not origen_permitido(origen, request.headers.get("host", "")):
         return JSONResponse(status_code=403, content={"detail": "Origen no permitido."})
@@ -174,7 +155,6 @@ async def proteger_tunel(request: Request, call_next):
         if not request.url.path.startswith("/api/"):
             return JSONResponse(status_code=404, content={"detail": "No disponible por el túnel."})
         clave = clave_api()
-        # Fallo cerrado: nunca exponer el servicio por Cloudflare Tunnel sin una clave.
         if not clave:
             return JSONResponse(status_code=503, content={
                 "detail": "Túnel deshabilitado: configura PIMUS_API_KEY o el archivo .urbin_key en el motor local."})
@@ -187,7 +167,6 @@ async def proteger_tunel(request: Request, call_next):
 RAG_INDEX_PATH = BASE_DIR / "rag" / "index.json"
 PDF_DIR = BASE_DIR / "pdf"
 
-# Carga de base de conocimientos RAG local (normativas urbanas)
 rag_chunks: List[Dict[str, Any]] = []
 rag_docs: List[Dict[str, Any]] = []
 
@@ -208,7 +187,6 @@ def cargar_rag_index():
 cargar_rag_index()
 corpus = respuestas.Corpus(rag_docs, rag_chunks)
 
-# Inicialización del modelo de visión (YOLOv8n en formato ONNX)
 MODELO_PATH = BASE_DIR / "yolov8n.onnx"
 yolo_model = None
 
@@ -240,14 +218,13 @@ def get_yolo_model():
     return yolo_model
 
 
-# Mapeo de categorías COCO a movilidad urbana
 CLASES_MOVILIDAD = {
-    0: ("peatones", "Peatón / Persona", "#10b981"),      # Verde esmeralda
-    1: ("ciclistas", "Ciclista / Bicicleta", "#06b6d4"), # Cian
-    2: ("vehiculos", "Vehículo Particular", "#3b82f6"),  # Azul
-    3: ("motocicletas", "Motocicleta", "#f59e0b"),      # Ámbar
-    5: ("transporte_publico", "Transporte Público", "#8b5cf6"),  # Púrpura
-    7: ("camiones", "Transporte de Carga", "#ef4444"),  # Rojo
+    0: ("peatones", "Peatón / Persona", "#10b981"),
+    1: ("ciclistas", "Ciclista / Bicicleta", "#06b6d4"),
+    2: ("vehiculos", "Vehículo Particular", "#3b82f6"),
+    3: ("motocicletas", "Motocicleta", "#f59e0b"),
+    5: ("transporte_publico", "Transporte Público", "#8b5cf6"),
+    7: ("camiones", "Transporte de Carga", "#ef4444"),
 }
 
 def cargar_fuente(tam: int):
@@ -266,13 +243,11 @@ def cargar_fuente(tam: int):
 FUENTE_ETIQUETA = cargar_fuente(13)
 FUENTE_CAMARA = cargar_fuente(11)
 
-# Estado de sesiones para seguimiento y conteo en vivo
 live_sessions: Dict[str, Dict[str, Any]] = {}
 MAX_LIVE_SESSIONS = 200
 SESSION_IDLE_SECONDS = max(60, int(os.environ.get("URBIN_SESSION_IDLE_SECONDS", "1800")))
 
-# Identificador de esta ejecución del motor (cambia en cada arranque; se muestra en consola y en /api/ub-health).
-TUNEL_URL = {"url": None}  # lo rellena _flujo_tunel cuando cloudflared entrega la dirección
+TUNEL_URL = {"url": None}
 ENGINE_SESSION_ID = "urbin_" + __import__("secrets").token_hex(4)
 
 
@@ -338,7 +313,7 @@ def generar_grafico_conteo_base64(conteo: Dict[str, int]) -> Optional[str]:
         fig.patch.set_facecolor('#0f172a')
         ax.set_facecolor('#1e293b')
         
-        colors = [colores.get(k, "#94a3b8") for k in claves]  # los mismos de las cajas
+        colors = [colores.get(k, "#94a3b8") for k in claves]
         bars = ax.bar(labels, values, color=colors, edgecolor='#334155', width=0.6)
         
         for bar in bars:
@@ -350,8 +325,8 @@ def generar_grafico_conteo_base64(conteo: Dict[str, int]) -> Optional[str]:
                         ha='center', va='bottom', color='#f8fafc', fontweight='bold', fontsize=9)
             
         ax.tick_params(colors='#94a3b8', labelsize=8)
-        ax.yaxis.set_major_locator(MaxNLocator(integer=True))  # no existen 3.5 personas
-        ax.set_ylim(0, max(values) * 1.15)  # espacio para la cifra sobre la barra
+        ax.yaxis.set_major_locator(MaxNLocator(integer=True))
+        ax.set_ylim(0, max(values) * 1.15)
         ax.spines['top'].set_visible(False)
         ax.spines['right'].set_visible(False)
         ax.spines['bottom'].set_color('#334155')
@@ -369,8 +344,6 @@ def generar_grafico_conteo_base64(conteo: Dict[str, int]) -> Optional[str]:
         logger.error(f"Error generando gráfico: {e}")
         return None
 
-# Cuando hay muchos elementos de la misma clase, se omite el texto sobre cada caja
-# y se muestra un glosario (color + tipo + cantidad) para no saturar la imagen.
 UMBRAL_GLOSARIO = 4
 
 def dibujar_detecciones(img: Image.Image, detecciones, ancho_caja: int = 3,
@@ -415,7 +388,6 @@ def dibujar_detecciones(img: Image.Image, detecciones, ancho_caja: int = 3,
             draw.text((x0 + pad + caja + 6, ty + 1), t, fill="#f8fafc", font=fuente)
     return conteo
 
-# Nombres cortos para la franja de la cámara (los fotogramas son pequeños)
 NOMBRES_CORTOS = {0: "Peatones", 1: "Ciclistas", 2: "Autos", 3: "Motos", 5: "T. público", 7: "Carga"}
 
 def anotar_fotograma(img: Image.Image, detecciones, encabezado: str) -> Image.Image:
@@ -454,7 +426,6 @@ def procesar_imagen_cuda(img: Image.Image) -> Dict[str, Any]:
     }
     
     if model is None:
-        # Fallback sin YOLO
         buf = io.BytesIO()
         img.save(buf, format="JPEG")
         return {
@@ -463,7 +434,6 @@ def procesar_imagen_cuda(img: Image.Image) -> Dict[str, Any]:
             "total": 0
         }
 
-    # Inferencia en GPU (ONNX Runtime)
     detecciones = model.detectar(img, conf=0.25)
     for k, v in dibujar_detecciones(img, detecciones, ancho_caja=3).items():
         conteo[k] = conteo.get(k, 0) + v
@@ -489,7 +459,7 @@ def procesar_video_cuda(video_bytes: bytes) -> Dict[str, Any]:
         cap = cv2.VideoCapture(tmp_path)
         frame_count = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) or 1
         fps = cap.get(cv2.CAP_PROP_FPS) or 25
-        step = max(1, int(fps / 2)) # Muestrear 2 fotogramas por segundo para máxima velocidad
+        step = max(1, int(fps / 2))
         
         best_frame = None
         max_detections = -1
@@ -535,7 +505,6 @@ def procesar_video_cuda(video_bytes: bytes) -> Dict[str, Any]:
             except Exception:
                 pass
 
-# ================= RUTAS DE LA API =================
 
 @app.get("/conexion")
 async def conexion_local(request: Request):
@@ -560,7 +529,6 @@ async def health_check():
         "status": "online",
         "backend": "UrbanBuild Local Engine",
         "device": DEVICE_NAME,
-        # Compatibilidad: cuda_available es el estado del detector ONNX, no de Qwen (ese va en gpu/gpu_pct de /api/llm).
         "cuda_available": CUDA_AVAILABLE,
         "vision_gpu_available": CUDA_AVAILABLE,
         "vision_device": DEVICE_NAME,
@@ -609,7 +577,7 @@ async def chat_endpoint(request: Request):
             gis = await loop.run_in_executor(None, respuestas.consultar_gis, lat, lon)
         base = respuestas.responder_chat(corpus, pregunta, lat, lon, session_id, gis)
         if not modo_tecnico:
-            return base  # modo simple: solo RAG
+            return base
         loop = asyncio.get_running_loop()
         texto_llm = await loop.run_in_executor(None, redactar_tecnico, pregunta, base.get("respuesta_texto", ""))
         if not texto_llm:
@@ -619,10 +587,7 @@ async def chat_endpoint(request: Request):
         logger.error(f"Error generando respuesta de chat: {e}")
         raise HTTPException(status_code=500, detail="No se pudo generar la respuesta de la consulta.")
 
-# ---- Modelo de lenguaje local (Ollama + Qwen3.5). Solo redacta; la evidencia la pone el RAG.
 LLM_URL = os.environ.get("URBIN_LLM_URL_LOCAL", "http://127.0.0.1:11434").rstrip("/")
-# Perfil equilibrado para laptop RTX 5050 (8 GB VRAM) y 16 GB RAM.
-# Se puede cambiar sin editar el código con URBIN_LLM_MODEL.
 LLM_MODEL = os.environ.get("URBIN_LLM_MODEL", "qwen3.5:9b-q4_K_M").strip()
 LLM_NUM_CTX = max(2048, min(int(os.environ.get("URBIN_LLM_NUM_CTX", "4096")), 8192))
 LLM_TEMPERATURE = float(os.environ.get("URBIN_LLM_TEMPERATURE", "0.2"))
@@ -635,14 +600,13 @@ def _llm_chat_sync(messages, max_tokens):
         "model": LLM_MODEL,
         "messages": messages,
         "stream": False,
-        "think": False,          # prioriza respuestas directas y menor latencia
-        "keep_alive": LLM_KEEP_ALIVE,  # conserva el modelo residente sin mantenerlo indefinidamente
+        "think": False,
+        "keep_alive": LLM_KEEP_ALIVE,
         "options": {"temperature": LLM_TEMPERATURE, "num_ctx": LLM_NUM_CTX, "num_predict": max_tokens},
     }).encode("utf-8")
     req = urllib.request.Request(f"{LLM_URL}/api/chat", data=cuerpo, headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=90) as r:
         resp = json.loads(r.read().decode("utf-8"))
-    # Ollama cae a CPU sin avisar si no ve la GPU o no cabe el modelo: se mide cuánto está realmente en VRAM.
     resp["_gpu_pct"] = 0
     try:
         with urllib.request.urlopen(f"{LLM_URL}/api/ps", timeout=5) as p:
@@ -656,7 +620,6 @@ def _llm_chat_sync(messages, max_tokens):
         logger.warning(f"No se pudo consultar /api/ps de Ollama: {e}")
     return resp
 
-# Mismas instrucciones que lib/ub-servidor.js (SISTEMA).
 SISTEMA_URBIN = "\n".join([
     "Eres URBIN, asistente de urbanismo y movilidad de la Zona Metropolitana de Guadalajara.",
     "Reescribe la RESPUESTA BASE como una respuesta clara y amable en español, para alguien sin conocimientos técnicos.",
@@ -737,11 +700,9 @@ async def analizar_endpoint(
     filename = upload.filename or "archivo.bin"
     contents = await upload.read()
     
-    # Caso 1: Documento de texto o PDF
     if filename.lower().endswith((".pdf", ".txt", ".doc", ".docx")):
         return respuestas.texto_documento(corpus, filename, contents, consulta)
 
-    # Caso 2: Video vial
     es_video = filename.lower().endswith((".mp4", ".avi", ".mov", ".webm", ".mkv")) or (upload.content_type and "video" in upload.content_type)
     if es_video:
         resultado_video = procesar_video_cuda(contents)
@@ -763,14 +724,12 @@ async def analizar_endpoint(
             "datos_normativos": {"status": "video_procesado", "total_aforo": total}
         }
 
-    # Caso 3: Imagen estática
     try:
         pil_img = Image.open(io.BytesIO(contents)).convert("RGB")
     except Exception as e:
         logger.error(f"Error abriendo imagen: {e}")
         raise HTTPException(status_code=400, detail="Formato de archivo no válido.")
 
-    # Ejecución de la red neuronal
     resultado_vision = procesar_imagen_cuda(pil_img)
     conteo = resultado_vision["conteo"]
     total = resultado_vision["total"]
@@ -807,7 +766,6 @@ async def live_frame_endpoint(request: Request):
     model = get_yolo_model()
     if model is not None:
         try:
-            # Inferencia a alta velocidad en GPU
             detecciones = model.detectar(img, conf=0.30)
             img = anotar_fotograma(img, detecciones, f"{PROVEEDOR}: {DEVICE_NAME[:18]}")
         except Exception as e:
@@ -827,7 +785,6 @@ async def live_reset_endpoint(request: Request, session_id: Optional[str] = None
         except Exception:
             session_id = None
     sid = resolver_session_id(request, session_id)
-    # Elimina el estado anterior; el siguiente fotograma crea una sesión limpia.
     live_sessions.pop(sid, None)
     return {"status": "reset_completado", "session_id": sid, "invalidada": True}
 
@@ -847,7 +804,6 @@ async def exportar_excel_endpoint(request: Request):
     ws = wb.active
     ws.title = "Aforo URBIN"
     
-    # Estilos
     header_fill = PatternFill(start_color="1e293b", end_color="1e293b", fill_type="solid")
     header_font = Font(name="Calibri", size=11, bold=True, color="ffffff")
     title_font = Font(name="Calibri", size=14, bold=True, color="0f172a")
@@ -897,12 +853,9 @@ async def exportar_excel_endpoint(request: Request):
         headers={"Content-Disposition": "attachment; filename=URBIN_Reporte_Estadistico.xlsx"}
     )
 
-# ================= SERVIDOR DE ARCHIVOS ESTÁTICOS Y FRONTEND =================
 
-# ---- Página de arranque: un acceso a cada parte del sitio ----
-WEB_LOCAL = {"base": ""}  # la web de Node (localhost:3000) si arrancó; vacío = todo desde el motor
+WEB_LOCAL = {"base": ""}
 
-# (nombre, qué hace, ruta, se sirve desde el motor con GPU)
 ACCESOS = (
     ("Inicio", "Portada del sitio", "/index.html", False),
     ("Chat URBIN", "Preguntas sobre COS, CUS, SARE y el mapa", "/index.html?urbin=1", False),
@@ -957,14 +910,12 @@ async def serve_static_or_html(full_path: str):
     except Exception:
         raise HTTPException(status_code=403, detail="Acceso denegado")
 
-    # Manejo de rutas sin extensión (ej: /normatividad -> normatividad.html)
     if not target.exists() and not target.suffix:
         html_candidate = target.with_suffix(".html")
         if html_candidate.exists():
             target = html_candidate
 
     if target.exists() and target.is_file():
-        # Evitar servir código fuente, configuración y binarios internos
         rel_parts = {p.lower() for p in target.relative_to(BASE_DIR).parts}
         blocked_dirs = {"__pycache__", "lib", "functions", "tests", "node_modules", "dev", "api", "herramientas"}
         blocked_names = {
@@ -973,7 +924,6 @@ async def serve_static_or_html(full_path: str):
             "requirements.txt", "README.md", "GUIA_CUDA_Y_VERCEL.md", "_headers",
             "yolov8n.pt", "cloudflared.exe",
         }
-        # En Windows los nombres no distinguen mayúsculas: se compara en minúsculas
         nombres = {n.lower() for n in blocked_names}
         extensiones = (".bat", ".cmd", ".ps1", ".py", ".pt", ".onnx", ".exe")
         if target.name.startswith(".") or target.name.lower() in nombres or (target.suffix.lower() in extensiones and target.name != "yolov8n.onnx") or rel_parts & blocked_dirs:
@@ -982,9 +932,8 @@ async def serve_static_or_html(full_path: str):
 
     raise HTTPException(status_code=404, detail="Archivo no encontrado")
 
-get_yolo_model()  # carga el modelo al iniciar para mostrar el dispositivo
+get_yolo_model()
 
-# ================= ARRANQUE ÚNICO: OLLAMA + QWEN3 + WEB =================
 _PROCESOS_GESTIONADOS = []
 
 
@@ -1014,7 +963,7 @@ def _asegurar_herramientas_sistema():
                             "--accept-package-agreements", "--accept-source-agreements"], timeout=1800)
         except Exception as e:
             logger.warning(f"winget no pudo instalar {exe}: {e}")
-        for c in carpetas:  # el PATH de este proceso no se actualiza solo tras instalar
+        for c in carpetas:
             c = os.path.expandvars(c)
             if os.path.isdir(c):
                 os.environ["PATH"] = c + os.pathsep + os.environ.get("PATH", "")
@@ -1090,7 +1039,6 @@ def _iniciar_ollama_y_qwen():
                 logger.error(f"No se pudo descargar {LLM_MODEL}.")
                 return False
 
-        # Calienta el modelo y solicita que permanezca residente (30 minutos).
         logger.info(f"Precargando {LLM_MODEL} (contexto={LLM_NUM_CTX}, keep_alive={LLM_KEEP_ALIVE})...")
         _http_json(f"{LLM_URL}/api/generate", {
             "model": LLM_MODEL, "prompt": "Responde únicamente: listo", "stream": False,
@@ -1147,7 +1095,6 @@ def _iniciar_web_local():
 
     entorno = os.environ.copy()
     entorno["PORT"] = str(port)
-    # La API local de Node debe enviar las solicitudes LLM a este mismo motor Python.
     motor_local = f"http://127.0.0.1:{int(os.environ.get('CUDA_PORT', '8000'))}/api/v1"
     entorno["URBIN_API_BASE_URL"] = motor_local
     entorno["URBIN_LLM_URL"] = motor_local
@@ -1183,9 +1130,6 @@ def _detener_procesos_gestionados():
                     pass
 
 
-# ================= TÚNEL CLOUDFLARE (automático) =================
-# URBIN_TUNNEL: "auto" (defecto) abre el túnel si encuentra cloudflared; "1" lo exige y avisa si falta; "0" lo apaga.
-# El motor no toca Vercel: el sitio publicado se conecta desde panel-admin.html con el código de /conexion.
 def _modo_tunel():
     m = os.environ.get("URBIN_TUNNEL", "auto").strip().lower()
     if m in ("0", "false", "no", "off"):
@@ -1243,8 +1187,6 @@ def _asegurar_clave():
     return clave
 
 
-# ---- Variables del panel de administración (URBIN_ADMIN_CLAVE y MONGODB_URI) ----
-# Se guardan en .urbin_env (formato NOMBRE=valor; no se sirve ni se sube a Vercel). Lo que ya esté en el entorno manda.
 ENV_FILE = BASE_DIR / ".urbin_env"
 VARIABLES_PANEL = ("URBIN_ADMIN_CLAVE", "MONGODB_URI")
 
@@ -1280,7 +1222,7 @@ def _normalizar_mongo(texto, pedir_clave=None):
         return None
     uri = m.group(0)
     u = re.search(r"(?:--username|-u)[ =]+[\"']?([^\s\"']+)", texto)
-    if "@" not in uri.split("//", 1)[1].split("/", 1)[0]:  # sin credenciales en la cadena
+    if "@" not in uri.split("//", 1)[1].split("/", 1)[0]:
         usuario = u.group(1) if u else None
         clave = pedir_clave(usuario) if (usuario and pedir_clave) else None
         if not (usuario and clave):
@@ -1365,7 +1307,7 @@ def _flujo_tunel(port):
                 "el sitio publicado en Vercel no podrá usar tu GPU; el chat local sí.")
             return
         clave = _asegurar_clave()
-        for _ in range(120):  # espera a que el motor local ya responda
+        for _ in range(120):
             try:
                 _peticion(f"http://127.0.0.1:{port}/api/ub-health", timeout=3)
                 break
@@ -1383,7 +1325,7 @@ def _flujo_tunel(port):
         hallada = {"url": None}
         lista = threading.Event()
 
-        def _leer():  # sigue leyendo para que la tubería no se llene
+        def _leer():
             for linea in proc.stdout:
                 m = re.search(r"https://[a-z0-9-]+\.trycloudflare\.com", linea)
                 if m and not hallada["url"]:
@@ -1427,13 +1369,12 @@ def _flujo_tunel(port):
 if __name__ == "__main__":
     import uvicorn
     port = int(os.environ.get("CUDA_PORT", 8000))
-    # Por defecto solo este equipo. URBIN_HOST=0.0.0.0 lo abre a la red local.
     host = os.environ.get("URBIN_HOST", "").strip() or "127.0.0.1"
     print("\n=======================================================", flush=True)
     print(" URBANBUILD + URBIN | ARRANQUE AUTOMÁTICO", flush=True)
     print(f" Modelo LLM: {LLM_MODEL} | Contexto: {LLM_NUM_CTX} | Temperatura: {LLM_TEMPERATURE}", flush=True)
     print("=======================================================", flush=True)
-    _preparar_variables_panel()  # antes de iniciar Node: el panel local usa URBIN_ADMIN_CLAVE y MONGODB_URI
+    _preparar_variables_panel()
     _asegurar_herramientas_sistema()
     _iniciar_ollama_y_qwen()
     web_lista = _iniciar_web_local()
@@ -1452,9 +1393,8 @@ if __name__ == "__main__":
         print("AVISO: sin PIMUS_API_KEY ni .urbin_key; las peticiones por túnel se rechazarán.", flush=True)
     print("Deja esta ventana abierta mientras uses UrbanBuild. Ctrl+C detiene los servicios iniciados por este proceso.", flush=True)
     import threading
-    threading.Thread(target=_flujo_tunel, args=(port,), daemon=True).start()  # túnel, en segundo plano
+    threading.Thread(target=_flujo_tunel, args=(port,), daemon=True).start()
     print(f"Menú:      http://127.0.0.1:{port}/inicio", flush=True)
-    # El navegador se abre cuando el motor ya responde; si no, la página local saldría con error.
     threading.Timer(2.0, _abrir_navegador, args=(f"http://127.0.0.1:{port}/inicio",)).start()
     try:
         uvicorn.run(app, host=host, port=port)

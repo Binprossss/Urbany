@@ -1,6 +1,4 @@
-// Página de Estadísticas: pide los datos a /api/ub-estadisticas y los dibuja.
 
-// ----- Ayudas -----
 
 function elemento(id) {
   return document.getElementById(id);
@@ -10,20 +8,17 @@ function escribir(id, texto) {
   elemento(id).textContent = texto;
 }
 
-// 1234567 se muestra como 1,234,567. Si no es un número, se muestra una raya.
 function numero(valor) {
   if (!Number.isFinite(Number(valor))) return '—';
   return new Intl.NumberFormat('es-MX').format(Number(valor));
 }
 
-// Evita que un texto de las fuentes se interprete como HTML.
 function escapar(texto) {
   return String(texto).replace(/[&<>"']/g, function (letra) {
     return '&#' + letra.charCodeAt(0) + ';';
   });
 }
 
-// Recibe una fecha como 2026-12-27 y la escribe en español.
 function fecha(texto, formato) {
   return new Date(texto + 'T12:00:00').toLocaleDateString('es-MX', formato);
 }
@@ -34,21 +29,18 @@ function periodo(fuente) {
   return fecha(fuente.desde, formato) + ' al ' + fecha(fuente.hasta, formato);
 }
 
-// De mayor a menor total.
 function porTotal(a, b) {
   return b.total - a.total;
 }
 
-// Por nombre, respetando los números (08:00 antes que 10:00).
 function porNombre(a, b) {
   return a.nombre.localeCompare(b.nombre, 'es', { numeric: true });
 }
 
-// ----- Últimos 7 días -----
 
 function bloqueDiario(titulo, columna, fuente, hoy) {
   let dias = [];
-  if (fuente && fuente.disponible) dias = fuente.porFecha.slice().reverse(); // el más reciente primero
+  if (fuente && fuente.disponible) dias = fuente.porFecha.slice().reverse();
 
   let maximo = 1;
   for (const dia of dias) {
@@ -90,9 +82,7 @@ function dibujarDiario(datos) {
     '</div>';
 }
 
-// ----- Resumen -----
 
-// El renglón más alto de una lista, sin contar los "Desconocido" ni "Sin datos".
 function lineaPrincipal(etiqueta, filas) {
   const conocidas = (filas || []).filter(function (fila) {
     return !/^(desconocido|sin datos)$/i.test(fila.nombre);
@@ -178,7 +168,6 @@ function dibujarResumen(datos) {
     tarjetaAire(d.aire);
 }
 
-// ----- Todas las tablas -----
 
 function tablaConteo(titulo, fuente, filas, orden, conFallecidas) {
   if (!filas || filas.length === 0) return '';
@@ -232,7 +221,6 @@ function dibujarTablas(datos) {
     tablaConteo('Viajes MiBici por hora', m, m.porHora, porNombre);
 }
 
-// ----- Carga -----
 
 function dibujarTodo(datos) {
   dibujarDiario(datos);
@@ -275,7 +263,6 @@ async function cargarEstadisticas() {
   boton.innerHTML = '<i class="fas fa-rotate-right"></i>Actualizar';
 }
 
-// El botón del menú en celular lo llama por su nombre (data-click en el HTML).
 window.toggleMobileMenu = function () {
   const oculto = elemento('mobile-nav-menu').classList.toggle('hidden');
   elemento('mobile-nav-btn').setAttribute('aria-expanded', oculto ? 'false' : 'true');

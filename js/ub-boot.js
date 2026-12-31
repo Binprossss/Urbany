@@ -1,4 +1,3 @@
-/* ===== UTM de atribución para la entrada a la página principal ===== */
 (function () {
   'use strict';
   try {
@@ -11,7 +10,6 @@
   } catch (_) {}
 })();
 
-/* ===== dark.js ===== */
 (function () {
   'use strict';
   var KEY = 'urbanbuild_prefs';
@@ -156,7 +154,6 @@
   else addButton();
 })();
 
-/* ===== devtools-protect.js ===== */
 (function () {
   'use strict';
   document.addEventListener('contextmenu', function (e) {

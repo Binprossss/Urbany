@@ -1,7 +1,6 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-// Vista local: usa las mismas funciones de api/ que Vercel (sin motor externo ni 127.0.0.1:8000).
 const api = require('./api/[ruta]');
 
 const root = __dirname;
@@ -67,7 +66,6 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
-// Solo este equipo, igual que el motor. URBIN_HOST=0.0.0.0 lo abre a la red local.
 server.listen(port, process.env.URBIN_HOST || '127.0.0.1', () => {
   console.log(`UrbanBuild frontend disponible en http://localhost:${port}`);
   console.log('Chat, análisis y Excel se resuelven en api/ (igual que en Vercel); la detección corre en el navegador.');

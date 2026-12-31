@@ -1,11 +1,8 @@
-/* ===== fx.js (de ub-fx.js) ===== */
 (function (root) {
   'use strict';
 
   var EMOJI = /[ \t]*(?:(?![©®™])[\p{Extended_Pictographic}\p{Emoji_Presentation}\u{1F1E6}-\u{1F1FF}\u{E0020}-\u{E007F}︎️‍⃣])+/gu;
 
-  // Texto de IA sin asteriscos ni emojis. Las viñetas "* item" pasan a "- item".
-  // Solo se permiten letras, numeros, espacios, puntuacion basica de la frase, guion y guion bajo.
   function plain(text) {
     var t = String(text == null ? '' : text)
       .replace(/[\u2010-\u2015\u2212]/g, '-')
@@ -17,7 +14,6 @@
     catch (_) { t = t.replace(/[*#>|`~^\\{}\[\]<>=+@\u2022\u00B7\u25CF\u2192\u2190\u2713\u2714]/g, ''); }
     return t.replace(/[ \t]{2,}/g, ' ');
   }
-  // Aplica plain() a los textos de un nodo ya renderizado (no toca atributos como href).
   function plainDom(node) {
     var w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, null), n, list = [];
     while ((n = w.nextNode())) list.push(n);
@@ -25,7 +21,6 @@
     return node;
   }
 
-  // Con keepMd=true se conservan las **negritas** (para respuestas que se muestran como Markdown).
   function clean(text, keepMd) {
     var t = String(text == null ? '' : text);
     try { t = t.replace(EMOJI, ''); } catch (_) { t = t.replace(/[☀-➿️‍]|[\uD83C-\uD83E][\uDC00-\uDFFF]/g, ''); }
@@ -45,7 +40,6 @@
     return n;
   }
 
-  // Indicador "pensando": un horizonte urbano que se construye y se derrumba en bucle.
   function thinkingNode(label) {
     var box = el('div', 'ub-think');
     box.setAttribute('role', 'status');
@@ -81,7 +75,6 @@
     return words;
   }
 
-  // Revela el contenido ya renderizado palabra por palabra con un cursor luminoso.
   function reveal(rootNode, opts) {
     opts = opts || {};
     var done = function () { if (opts.onDone) opts.onDone(); };
@@ -112,7 +105,6 @@
     root.requestAnimationFrame(step);
   }
 
-  // Muestra una respuesta de IA como texto plano limpio con animacion.
   function say(target, text, opts) {
     target.textContent = clean(text);
     reveal(target, opts);
@@ -122,17 +114,8 @@
 })(window);
 
 
-/* ===== memoria.js (de ub-memoria.js) ===== */
 (function (root) {
   'use strict';
-  /* Memoria de la conversación con URBIN.
-     El servidor no guarda nada: cada respuesta devuelve una "memoria" (tipo de proyecto, municipio, temas ya vistos)
-     y el navegador la reenvía en la siguiente pregunta. Vive en la pestaña (sessionStorage) y se borra al cerrar
-     la sesión, al eliminar el chat o cuando la persona escribe "olvida todo".
-
-     Cada modo (simple / técnico) tiene su propia memoria y su propio historial de conversación, guardados
-     en este navegador (localStorage, clave 'urbin_modos'). Al cambiar de modo el chat se limpia y se muestra
-     solo lo guardado de ese modo; lo del otro modo queda intacto hasta que se elimine la sesión. */
   var KEY = 'urbin_memoria';
   var mem = null;
 
@@ -156,7 +139,6 @@
     try { root.localStorage.removeItem(KEY_MODOS); } catch (_) {}
     borrarNube();
   }
-  /* Inicia una conversación limpia al recargar la página, conservando el modo elegido. */
   function nuevaSesion() {
     var n = nivelElegido();
     borrarNube();
@@ -172,7 +154,6 @@
     return n;
   }
 
-  /* Almacén por modo: { casual: { mem, msgs: [{r:'user'|'assistant', t:'texto'}] }, tecnico: {...} } */
   var KEY_MODOS = 'urbin_modos', MAX_MSGS = 40, MAX_TXT = 6000;
   function almacen() {
     try {
@@ -182,7 +163,6 @@
   }
   function guardarAlmacen(a) { try { root.localStorage.setItem(KEY_MODOS, JSON.stringify(a)); } catch (_) {} }
   function memVacia(n) { return { v: 1, turnos: 0, temas: [], glos: [], aviso: false, nivel: n }; }
-  /** Guarda un mensaje de texto en el historial del modo actual. */
   function registrar(rol, texto, modo) {
     var n = modo || nivelElegido(); texto = String(texto == null ? '' : texto).trim();
     if (!n || !texto) return;
@@ -191,7 +171,6 @@
     if (s.msgs.length > MAX_MSGS) s.msgs = s.msgs.slice(-MAX_MSGS);
     guardarAlmacen(a);
   }
-  /** Borra del historial un mensaje de la persona y todo lo posterior (para corregirlo). `saltar`: repetidos más nuevos. */
   function recortar(texto, saltar) {
     var n = nivelElegido(); if (!n) return;
     var a = almacen(), s = a[n]; if (!s || !s.msgs) return;
@@ -202,16 +181,12 @@
       s.msgs = s.msgs.slice(0, i); guardarAlmacen(a); programarSubida(n); return;
     }
   }
-  /** Sustituye la última respuesta guardada por lo que alcanzó a verse antes de detenerla. */
   function reemplazarUltima(texto) {
     var n = nivelElegido(); if (!n) return;
     var a = almacen(), s = a[n], u = s && s.msgs && s.msgs[s.msgs.length - 1];
     if (!u || u.r !== 'assistant') return;
     u.t = String(texto).trim().slice(0, MAX_TXT) || 'Respuesta detenida.'; guardarAlmacen(a); programarSubida(n);
   }
-  /* ---- Respaldo en la nube (MongoDB Atlas) ----
-     Opcional: si /api/ub-memoria dice que no está configurada, todo sigue solo en este navegador.
-     El visitante se identifica con un id aleatorio guardado aquí; no hay cuentas ni datos personales. */
   var KEY_UID = 'urbin_uid', nubeOk = null, pend = {}, timer = null;
   function uid() {
     try {
@@ -243,7 +218,6 @@
     clearTimeout(timer);
     timer = setTimeout(function () { Object.keys(pend).forEach(subir); pend = {}; }, 800);
   }
-  /** Trae de la nube el historial del modo si allí hay más que en este navegador. Devuelve una promesa con true si cambió. */
   function traer(n) {
     n = n || nivelElegido();
     return nubeDisponible().then(function (ok) {
@@ -264,20 +238,17 @@
     });
   }
 
-  /** Mensajes guardados del modo actual (o del indicado). */
   function mensajes(n) {
     n = n || nivelElegido();
     var s = n && almacen()[n];
     return (s && Array.isArray(s.msgs)) ? s.msgs.slice() : [];
   }
 
-  /* Modo de respuesta elegido al empezar: 'casual' (simple) o 'tecnico'. Sin elegirlo no se abre el chat. */
   var KEY_NIVEL = 'urbin_nivel_elegido';
   function nivelElegido() { try { return root.sessionStorage.getItem(KEY_NIVEL) || ''; } catch (_) { return ''; } }
   function elegirNivel(n) {
     n = n === 'tecnico' ? 'tecnico' : 'casual';
     var a = almacen(), previo = nivelElegido();
-    // Guarda la memoria del modo que se deja y carga la del modo nuevo (o una limpia).
     if (previo && previo !== n && mem) { (a[previo] = a[previo] || { mem: null, msgs: [] }).mem = mem; }
     var destino = a[n] = a[n] || { mem: null, msgs: [] };
     var m = (destino.mem && typeof destino.mem === 'object') ? destino.mem : memVacia(n);
@@ -289,7 +260,6 @@
     return n;
   }
 
-  /** Fila de botones de respuesta rápida. onPick(texto) puede devolver false si no puede enviar ahora. */
   function chips(lista, onPick) {
     var fila = document.createElement('div');
     fila.className = 'ub-sugs';
@@ -309,7 +279,6 @@
     return fila;
   }
 
-  /** Muestra los botones justo después de un elemento (páginas de consulta), sustituyendo los anteriores. */
   function mostrarChips(despuesDe, lista, onPick) {
     var viejo = despuesDe.nextElementSibling;
     if (viejo && viejo.classList.contains('ub-sugs')) viejo.remove();
@@ -319,7 +288,6 @@
     return fila;
   }
 
-  /** Línea de fuentes en lenguaje llano (en vez de contadores técnicos del API). */
   function fuentes(data) {
     var n = (data && data.datos_normativos) || {}; var docs = [];
     (n.referencias || []).forEach(function (r) { if (r && r.documento && docs.indexOf(r.documento) < 0) docs.push(r.documento); });
@@ -331,7 +299,6 @@
     return p.join('\n');
   }
 
-  /** Cada pregunta hecha a URBIN (en cualquier modo) junto con su respuesta, de la más reciente a la más antigua. */
   function recomendaciones() {
     var a = almacen(), lista = [];
     ['casual', 'tecnico'].forEach(function (n) {
@@ -347,9 +314,6 @@
 })(window);
 
 
-/* ===== evidencia.js (de ub-evidencia.js) ===== */
-/* ===== site.js (de ub-site.js) ===== */
-/* ===== a11y-fixes.js ===== */
 (function () {
   'use strict';
   function tieneEtiqueta(el) {
@@ -435,8 +399,6 @@
   else iniciar();
 })();
 
-/* ===== hik-extras.js ===== */
-/* UrbanBuild · extras estilo Hikvision: barra superior, mega-menú, secciones con imágenes y pie ampliado. */
 (function () {
   'use strict';
   var U = 'https://images.unsplash.com/';
@@ -454,7 +416,6 @@
   function el(tag, attrs, html) { var e = document.createElement(tag); for (var k in (attrs || {})) e.setAttribute(k, attrs[k]); if (html) e.innerHTML = html; return e; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-  /* 1. Barra superior */
   function topbar(nav) {
     if (document.getElementById('hik-topbar')) return;
     var links = RES.map(function (r) { return '<a href="' + r[1] + '">' + esc(r[0]) + '</a>'; }).join('');
@@ -463,7 +424,6 @@
     nav.parentNode.insertBefore(bar, nav);
   }
 
-  /* 2. Mega-menú bajo el nav */
   function megamenu(nav) {
     if (document.getElementById('hik-mega')) return;
     var desktop = nav.querySelector('.md\\:flex, .menu-escritorio');
@@ -482,7 +442,6 @@
     mega.addEventListener('mouseenter', open); mega.addEventListener('mouseleave', close);
     mega.addEventListener('focusin', open); mega.addEventListener('focusout', close);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { mega.hidden = true; nav.classList.remove('hik-open'); } });
-    /* Recursos ▾ */
     var wrap = el('div', { class: 'hik-dd' });
     wrap.innerHTML = '<button type="button" class="text-sm font-semibold text-gray-600 hover:text-hikred transition-colors py-2" aria-haspopup="true" aria-expanded="false">Recursos <i class="fa-solid fa-chevron-down ub-flecha-menu" aria-hidden="true"></i></button><div class="hik-dd-panel" hidden>' + RES.map(function (r) { return '<a href="' + r[1] + '">' + esc(r[0]) + '</a>'; }).join('') + '</div>';
     desktop.appendChild(wrap);
@@ -493,7 +452,6 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setDD(false); });
   }
 
-  /* 3. Secciones con imágenes (solo inicio) */
   function sections() {
     if (!/(^|\/)(index\.html)?$/.test(location.pathname)) return;
     var faq = document.getElementById('faq');
@@ -520,7 +478,6 @@
     return true;
   }
 
-  /* 4. Pie ampliado (se antepone al contenido existente) */
   function footer() {
     var f = document.querySelector('footer');
     if (!f || f.querySelector('.hik-foot-cols')) return;
@@ -543,12 +500,6 @@
 })();
 
 
-/* ===== parallax.js ===== */
-/* UrbanBuild · parallax de la portada.
-   Atributos: data-parallax="velocidad" (negativa = sube más rápido que el scroll),
-   data-parallax-origin="top" (parte de 0 al cargar), data-parallax-fade (desvanece al salir),
-   data-parallax-mouse="px" (desplazamiento con el cursor), data-parallax-min="ancho" (solo desde ese ancho).
-   Usa la propiedad CSS "translate" para no chocar con los transform del hover. */
 (function (root) {
   'use strict';
 
@@ -573,7 +524,7 @@
   if (!document.querySelector(SELECTOR)) return;
 
   var objetivo = { x: 0, y: 0 }, actual = { x: 0, y: 0 };
-  var suave = new WeakMap(); // posición ya dibujada de cada capa, para seguir el scroll con suavidad
+  var suave = new WeakMap();
   var programado = false;
 
   function limpiar(el) {
@@ -592,12 +543,10 @@
   function aplicar() {
     programado = false;
     var vw = root.innerWidth, vh = root.innerHeight;
-    // Se consultan en cada cuadro: algunas capas se crean después de cargar la página.
     var items = [].slice.call(document.querySelectorAll(SELECTOR));
 
     if (mqReducido.matches) { items.forEach(limpiar); return; }
 
-    // Suaviza el seguimiento del cursor.
     actual.x += (objetivo.x - actual.x) * 0.08;
     actual.y += (objetivo.y - actual.y) * 0.08;
     var moviendo = Math.abs(objetivo.x - actual.x) > 0.001 || Math.abs(objetivo.y - actual.y) > 0.001;
@@ -615,11 +564,10 @@
 
       var meta = desplazamiento(rel, num(el, 'data-parallax') || num(el, 'data-parallax-img'));
       var previa = suave.has(el) ? suave.get(el) : meta;
-      var paso = previa + (meta - previa) * (root.innerWidth < 768 ? 1 : 0.14); // sin retraso en teléfono
+      var paso = previa + (meta - previa) * (root.innerWidth < 768 ? 1 : 0.14);
       if (Math.abs(meta - paso) < 0.3) paso = meta; else moviendo = true;
       suave.set(el, paso);
 
-      // Imagen de fondo que se desliza dentro de su tarjeta (sin dejar huecos).
       if (el.hasAttribute('data-parallax-img')) {
         el.style.backgroundSize = 'auto 135%';
         el.style.backgroundPosition = 'center ' + Math.max(0, Math.min(100, 50 + paso)) + '%';
@@ -666,7 +614,6 @@
   pedir();
 })(typeof window !== 'undefined' ? window : globalThis);
 
-/* Menú superior: se esconde al bajar y vuelve al subir. */
 (function () {
   if (typeof document === 'undefined') return;
   var antes = 0;
@@ -674,7 +621,7 @@
     var nav = document.querySelector('nav[aria-label="Principal"]');
     if (!nav) return;
     var y = Math.max(0, window.scrollY), d = y - antes;
-    if (Math.abs(d) < 6 && y > 0) return; // evita parpadeo con movimientos mínimos
+    if (Math.abs(d) < 6 && y > 0) return;
     antes = y;
     var menuMovil = document.getElementById('mobile-menu');
     var enUso = nav.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
@@ -687,7 +634,6 @@
   });
 })();
 
-/* Portada estilo "página de producto": secciones fijas que avanzan con el desplazamiento. */
 (function () {
   if (typeof document === 'undefined' || !window.matchMedia) return;
   var frase = document.querySelector('.apl-frase');
@@ -704,7 +650,6 @@
   var pasos = [].slice.call(historia.querySelectorAll('.apl-paso'));
   var total = pasos.length;
 
-  // Índice de fases: muestra el avance y permite saltar a cada una.
   var indice = historia.querySelector('.apl-barra');
   indice.removeAttribute('aria-hidden');
   indice.innerHTML = pasos.map(function (paso, k) {
@@ -729,7 +674,6 @@
     var r = sec.getBoundingClientRect();
     return tramo(-r.top / Math.max(1, r.height - window.innerHeight));
   }
-  // Se acerca poco a poco al valor real: da la inercia del movimiento.
   function seguir(clave, meta) {
     var v = suave[clave] === null || movil.matches ? meta : suave[clave] + (meta - suave[clave]) * 0.14;
     if (Math.abs(meta - v) < 0.0005) v = meta; else pedir();
@@ -753,29 +697,24 @@
     raiz.classList.toggle('apl-dentro', vivo && (cubre(frase) || cubre(historia)));
     if (!vivo) { limpiar(); return; }
 
-    // 1. El carrusel se encoge y se redondea al salir.
-    // En teléfono no se anima el redondeo: repinta toda la pantalla en cada cuadro.
     var chico = movil.matches;
     if (hero) {
       var h = tramo(window.scrollY / (hero.offsetHeight || 1));
       hero.style.scale = String(1 - 0.1 * h);
       hero.style.borderRadius = chico ? '' : Math.round(36 * h) + 'px';
     }
-    // 2. La frase se enciende palabra por palabra, crece un poco y se despide.
-    // En teléfono empieza a encenderse al asomar y termina al llegar arriba.
     var alto = window.innerHeight * 0.75;
     var f = chico ? tramo((alto - frase.getBoundingClientRect().top) / alto) : seguir('frase', avance(frase));
     var encendido = f * (chico ? 1.1 : 1.35) * palabras.length;
     for (var i = 0; i < palabras.length; i++) {
       var luz = tramo(encendido - i);
-      var base = palabras[i].className === 'apl-clave' ? 0.65 : 0.48; // contraste mínimo WCAG sobre negro
+      var base = palabras[i].className === 'apl-clave' ? 0.65 : 0.48;
       palabras[i].style.opacity = String(base + (1 - base) * luz);
       palabras[i].style.translate = '0 ' + Math.round(16 * (1 - curva(luz))) + 'px';
     }
     texto.style.scale = String(0.94 + 0.1 * f);
     texto.style.opacity = chico ? '' : String(1 - tramo((f - 0.86) / 0.14));
 
-    // 3. Cada fase sube y cubre a la anterior, que se aleja.
     var t = seguir('historia', avance(historia)) * total;
     pasos.forEach(function (paso, k) {
       var entra = k === 0 ? 1 : curva((t - k + 0.4) / 0.4);
@@ -789,7 +728,6 @@
 
       var abrir = k === 0 ? curva(t / 0.45) : 1;
       foto.style.clipPath = movil.matches ? '' : 'inset(' + (14 * (1 - abrir)) + '% ' + (18 * (1 - abrir)) + '% round ' + (32 * (1 - abrir)) + 'px)';
-      // Profundidad: la foto se desliza más lento que su tarjeta y el texto se adelanta al salir.
       foto.style.scale = String(1.26 - 0.12 * curva((t - k + 0.4) / 1.4));
       foto.style.translate = '0 ' + (-5 * Math.max(-1, Math.min(1, t - k - 0.5))).toFixed(2) + '%';
       var bloque = paso.querySelector('.apl-texto');
@@ -814,7 +752,6 @@
   pintar();
 })();
 
-/* Cifras de la portada: entran brincando cada vez que aparecen en pantalla. */
 (function () {
   if (typeof document === 'undefined') return;
   function revisar() {
@@ -828,7 +765,6 @@
   window.addEventListener('load', revisar);
 })();
 
-/* Las páginas secundarias no llaman al API: mandan la consulta a URBIN, en la portada. */
 (function () {
   if (typeof document === 'undefined') return;
   var FORMS = { 'norm-form': ['norm-question', 'norm'], 'decision-form': ['decision-question', 'decision'] };
@@ -855,7 +791,6 @@
   });
 })();
 
-/* Lupa: barra de desplazamiento siempre visible (los teléfonos esconden la del navegador). */
 (function () {
   if (typeof document === 'undefined' || !window.MutationObserver) return;
   var zona = document.getElementById('search-results');
@@ -882,7 +817,6 @@
     .observe(document.getElementById('search-modal'), { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
 })();
 
-/* Casos de uso: cada foto se desliza dentro de su marco al pasar por la pantalla. */
 (function () {
   if (typeof document === 'undefined' || !window.matchMedia) return;
   var reducido = window.matchMedia('(prefers-reduced-motion: reduce)');

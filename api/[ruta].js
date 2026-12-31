@@ -1,4 +1,3 @@
-// Todas las rutas /api/ub-* en una sola función (Vercel la resuelve por el nombre [ruta]).
 const crypto = require('node:crypto');
 const bloqueo = require('../js/ub-bloqueo');
 const { http, atlas, llm } = require('../lib/ub-servidor');
@@ -8,24 +7,18 @@ const { mejorarRespuesta } = llm;
 const openaiWeb = require('../lib/ub-openai');
 const rutas = Object.create(null);
 
-// ===================== /api/ub-health =====================
 {
-// Respuesta mínima a propósito: no se publica nada de la configuración del servidor.
 rutas['ub-health'] = (req, res) => json(res, 200, { status: 'online' });
 }
 
-// ===================== /api/ub-mapa =====================
 {
-// Token público de Mapbox (pk.) para dibujar el mapa. Se guarda en Vercel y no en el repositorio; nunca se entrega uno secreto.
 rutas['ub-mapa'] = (req, res) => {
   const token = String(process.env.MAPBOX_TOKEN || '').trim();
   return json(res, 200, { token: token.startsWith('pk.') ? token : null });
 };
 }
 
-// ===================== /api/ub-buscar =====================
 {
-// Buscador de la lupa. El índice (rag/) no se publica: se consulta aquí.
 rutas['ub-buscar'] = (req, res) => {
   if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return json(res, 405, { detail: 'Método no permitido.' }); }
   if (bloquear(req, res, 'buscar', 60)) return;
@@ -45,13 +38,6 @@ rutas['ub-buscar'] = (req, res) => {
 };
 }
 
-// ===================== /api/ub-sesion =====================
-// Acceso administrativo y conexión a TU motor CUDA. La conexión vive solo en una cookie cifrada de este navegador:
-// al cerrar sesión se borra y el CUDA deja de contestar. No se guarda nada en el servidor ni hace falta base de datos.
-//   GET  /api/ub-sesion                                  -> { activa, motor }
-//   POST /api/ub-sesion { accion:'entrar', usuario, clave }
-//   POST /api/ub-sesion { accion:'conectar', codigo }    codigo: el que muestra http://127.0.0.1:8000/conexion
-//   POST /api/ub-sesion { accion:'salir' }
 const COOKIE = 'ub_sesion', DURACION_MS = 2 * 60 * 60 * 1000;
 const claveAdmin = () => (process.env.URBIN_ADMIN_CLAVE || '').trim();
 function leerSesion(req) {
@@ -112,7 +98,6 @@ function leerSesion(req) {
   };
 }
 
-// ===================== /api/ub-chat =====================
 {
 rutas['ub-chat'] = async (req, res) => {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return json(res, 405, { detail: 'Método no permitido.' }); }
@@ -130,9 +115,7 @@ rutas['ub-chat'] = async (req, res) => {
     if (bloqueo.peligroso(pregunta) || bloqueo.peligroso(previa)) return json(res, 400, { detail: 'Tu mensaje contiene código no permitido. Escríbelo sin etiquetas HTML ni scripts.' });
     let lat = numeroOpcional(d.lat), lon = numeroOpcional(d.lon);
     if (!coordsValidas(lat, lon)) { lat = null; lon = null; }
-    // La memoria de la conversación la guarda el navegador y viaja en cada consulta (el servidor no guarda nada).
     const memoria = d.memoria && typeof d.memoria === 'object' && JSON.stringify(d.memoria).length < 4000 ? d.memoria : null;
-    // Dictamen Territorial y Zonificación PPDU son exclusivas del modo técnico.
     const textoControl = pregunta.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const consultaTerritorialRestringida = /\b(dictamen(es)?|zonificacion|ppdu|plan(es)? parcial(es)?)\b/.test(textoControl);
     const modoTecnico = !!memoria && memoria.nivel === 'tecnico';
@@ -140,13 +123,10 @@ rutas['ub-chat'] = async (req, res) => {
       return json(res, 200, { respuesta_texto: 'Esta consulta está disponible exclusivamente en modo técnico.', memoria, solo_tecnico: true, bloqueado: true });
     }
     const base = await responderChat(cargarCorpus(), { pregunta, lat, lon, previa, memoria });
-    // Dictamen, PPDU y el análisis de un punto del mapa exigen CUDA: sin él no se contestan.
     const texto = pregunta.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const esDictamen = /\b(dictamen|ppdu|plan(es)? parcial(es)?)\b/.test(texto) && !/\b(que (es|son|significa\w*)|cuesta|costo)\b/.test(texto);
     const esMapa = esDictamen || (lat !== null && lon !== null && preguntaDePredio(pregunta));
-    // Modo simple: contesta el RAG, sin modelo. Modo técnico: solo se contesta redactado con CUDA.
     const tecnico = !!memoria && memoria.nivel === 'tecnico';
-    // Los planes parciales solo se consultan en modo técnico.
     if (!tecnico && preguntaDeParcial(pregunta)) {
       return json(res, 200, { respuesta_texto: 'Los planes parciales solo se consultan en modo técnico. Cámbialo con el botón "Modo" que está sobre el cuadro de texto.', memoria, solo_tecnico: true });
     }
@@ -164,8 +144,6 @@ rutas['ub-chat'] = async (req, res) => {
       }
     }
 
-    // Respaldo externo solo para consultas informativas sin fundamento documental.
-    // No se usa para dictámenes ni análisis de predios: esos requieren evidencia GIS/normativa específica.
     const estadoRag = base.datos_normativos && base.datos_normativos.status;
     const sinEvidencia = estadoRag === 'sin_fundamento' || /^No tengo eso cargado/i.test(String(base.respuesta_texto || ''));
     const esPreguntaInformativa = /[?¿]|\b(que|qué|como|cómo|cuando|cuándo|donde|dónde|cuanto|cuánto|cuantos|cuántos|cual|cuál|explica|define|vigente|actualizacion|actualización|actual)\b/i.test(pregunta);
@@ -185,14 +163,7 @@ rutas['ub-chat'] = async (req, res) => {
 };
 }
 
-// ===================== /api/ub-memoria =====================
 {
-// Memoria de URBIN por modo (simple / técnico) guardada en MongoDB Atlas.
-// El visitante se identifica con un id aleatorio que genera su navegador (no hay cuentas).
-//   GET  /api/ub-memoria                -> { disponible }
-//   GET  /api/ub-memoria?uid=..&modo=.. -> { mem, msgs }
-//   POST /api/ub-memoria  { uid, modo, mem, msgs }        guarda
-//   POST /api/ub-memoria  { uid, borrar: true }           borra los dos modos
 const UID = /^[A-Za-z0-9_-]{16,64}$/;
 const MODOS = ['casual', 'tecnico'];
 const MAX_MSGS = 40, MAX_TXT = 6000;
@@ -229,7 +200,7 @@ rutas['ub-memoria'] = async (req, res) => {
     }
     if (req.method === 'POST') {
       const b = await readJson(req);
-      b.uid = String(b.uid || ''); // siempre texto antes de llegar a la base de datos
+      b.uid = String(b.uid || '');
       if (!UID.test(String(b.uid || ''))) return json(res, 400, { detail: 'Datos no válidos.' });
       if (b.borrar === true) { const r = await col.deleteMany({ uid: b.uid }); return json(res, 200, { borrados: r.deletedCount }); }
       if (!MODOS.includes(b.modo)) return json(res, 400, { detail: 'Datos no válidos.' });
@@ -245,15 +216,7 @@ rutas['ub-memoria'] = async (req, res) => {
 };
 }
 
-// ===================== /api/ub-motor =====================
 {
-// Conexión del motor CUDA (Ollama + Qwen en tu computadora) desde el panel de administración, sin tocar variables de Vercel.
-//   POST /api/ub-motor   Cabecera X-Admin-Key: <URBIN_ADMIN_CLAVE>
-//     { accion: 'estado' }
-//     { accion: 'probar',  origen, clave? }          prueba sin guardar
-//     { accion: 'guardar', origen, clave?, modo? }   prueba y, si el motor responde, guarda (la clave queda cifrada en Atlas)
-//     { accion: 'desconectar' }                      borra lo guardado (vuelven las variables de entorno, si existen)
-// Requiere URBIN_ADMIN_CLAVE (una sola vez, en Vercel) y MONGODB_URI para guardar. Sin URBIN_ADMIN_CLAVE el endpoint queda apagado.
 const CLAVE_MINIMA = 16;
 const MODOS = ['critico', 'estricto', 'opcional', 'off'];
 const hash = (t) => crypto.createHash('sha256').update(String(t || '')).digest();
@@ -296,7 +259,7 @@ rutas['ub-motor'] = async (req, res) => {
     if (accion === 'probar' || accion === 'guardar') {
       const origen = await llm.normalizarOrigen(d.origen);
       let clave = String(d.clave || '').trim();
-      if (!clave) { // sin clave nueva se reutiliza la ya guardada (o la de las variables)
+      if (!clave) {
         const actual = await llm.motorActual();
         clave = actual.clave || '';
       }
@@ -322,10 +285,7 @@ rutas['ub-motor'] = async (req, res) => {
 };
 }
 
-// ===================== /api/ub-analizar =====================
 {
-// Imagen y video se detectan en el navegador (onnxruntime-web); aquí llega el conteo en JSON
-// para redactar el análisis. Los documentos (pdf, docx, txt) llegan como multipart.
 function contenidoValido(nombre, datos) {
   if (/\.pdf$/i.test(nombre)) return datos.subarray(0, 5).toString() === '%PDF-';
   if (/\.docx$/i.test(nombre)) return datos.subarray(0, 4).toString('hex') === '504b0304';
@@ -367,7 +327,6 @@ rutas['ub-analizar'] = async (req, res) => {
 };
 }
 
-// ===================== /api/ub-exportar_excel =====================
 {
 rutas['ub-exportar_excel'] = async (req, res) => {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return json(res, 405, { detail: 'Método no permitido.' }); }
@@ -406,9 +365,6 @@ rutas['ub-exportar_excel'] = async (req, res) => {
 }
 
 
-// ===================== /api/ub-estadisticas =====================
-// Última semana publicada: IIEG (siniestros), MiBici (viajes) y CAMS/Open-Meteo (aire).
-// No se generan cifras sintéticas. Si una fuente falla, se informa como no disponible.
 {
 let cacheEstadisticas = null;
 let cacheEstadisticasHasta = 0;
@@ -421,7 +377,6 @@ async function descargar(url, ms = 12000) {
   if (!r.ok) throw new Error('Fuente respondió ' + r.status);
   return Buffer.from(await r.arrayBuffer());
 }
-// El CSV puede venir en UTF-8 o en Latin-1.
 function decodificar(buf) {
   try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); }
   catch (_) { return buf.toString('latin1'); }
@@ -441,7 +396,6 @@ function* filasCsv(texto) {
   }
   if (campo !== '' || fila.length) { fila.push(campo); yield fila; }
 }
-// Días como número entero, para recortar semanas. Acepta aaaa-mm-dd y dd/mm/aaaa.
 function numeroDia(texto) {
   const t = String(texto || '').trim();
   let m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
@@ -456,12 +410,9 @@ function contar(mapa, nombre, muertes = 0) {
   x.total++; x.fallecidos += muertes;
   mapa.set(nombre, x);
 }
-// Cada fila es una persona involucrada; el siniestro se identifica con la columna `id`.
-// Solo se cuentan los últimos 7 días que trae el archivo.
 function resumirSiniestros(texto) {
   const filas = filasCsv(texto.replace(/^\uFEFF/, ''));
   const cab = (filas.next().value || []).map(c => c.trim().toLowerCase());
-  // Nombres del CSV publicado; el diccionario del IIEG usa los segundos.
   const col = {};
   for (const [n, nombres] of Object.entries({ id: ['id'], fecha: ['fecha'], mun: ['mun', 'mun_xyint'], les: ['dherido', 'lesionado'], mue: ['dmuerto', 'muerto'] })) {
     col[n] = nombres.map(x => cab.indexOf(x)).find(x => x >= 0);
@@ -476,7 +427,6 @@ function resumirSiniestros(texto) {
     if (dia >= hasta - 13) recientes.push([dia, f]);
   }
   if (hasta === null) return { disponible: false, url: IIEG_PAGINA };
-  // Desgloses opcionales: si el archivo no trae la columna, ese desglose se omite.
   const porSiniestro = { porMunicipio: col.mun, porHora: cab.indexOf('rango_hora'), porTipo: cab.indexOf('tipo_siniestro') };
   const porPersona = { porUsuario: cab.indexOf('tipo_usuario'), porEdad: cab.indexOf('rango_edad'), porSexo: cab.indexOf('sexo') };
   const grupos = {};
@@ -508,7 +458,6 @@ function resumirSiniestros(texto) {
   };
 }
 const MIBICI = 'https://mibici.net';
-// Viajes de los últimos 7 días del archivo mensual más reciente.
 function resumirViajes(texto, estaciones) {
   const lineas = texto.replace(/^\uFEFF/, '').split(/\r?\n/);
   const cab = lineas[0].split(',').map(c => c.replace(/"/g, '').trim().toLowerCase());
@@ -562,13 +511,10 @@ async function consultarMibici() {
   }
   return resumirViajes(decodificar(await descargar(MIBICI + viajes, 40000)), estaciones);
 }
-// Calidad del aire: estimación de modelo (CAMS vía Open-Meteo), no estaciones de medición.
 const AIRE = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=20.6736&longitude=-103.344&hourly=pm2_5,pm10,ozone,nitrogen_dioxide&past_days=6&forecast_days=1&timezone=America%2FMexico_City';
-// Fecha y hora de Guadalajara, como 'aaaa-mm-dd hh:mm'.
 const ahoraLocal = () => new Date().toLocaleString('sv-SE', { timeZone: 'America/Mexico_City' });
 function resumirAire(datos) {
   const h = datos.hourly, claves = ['pm2_5', 'pm10', 'ozone', 'nitrogen_dioxide'];
-  // Hoy y los 6 días anteriores. Las horas que aún no llegan son pronóstico y no se cuentan.
   const limite = ahoraLocal().slice(0, 13).replace(' ', 'T');
   const pasadas = h.time.map(t => t.slice(0, 13) <= limite);
   const dias = [...new Set(h.time.filter((t, i) => pasadas[i]).map(t => t.slice(0, 10)))].slice(-7);
@@ -583,8 +529,6 @@ function resumirAire(datos) {
     porFecha: dias.map(fecha => ({ fecha, total: media('pm2_5', d => d === fecha) }))
   };
 }
-// Camiones troncales, alimentadores y tren: INEGI publica cifras mensuales en boletín PDF.
-// Se copian aquí a mano; al salir un boletín nuevo hay que actualizar mes y valores.
 const TRANSPORTE = {
   disponible: true,
   mes: 'octubre 2026', mesAnterior: 'octubre 2025', publicado: '21 de diciembre de 2026',
@@ -616,7 +560,6 @@ rutas['ub-estadisticas'] = async (req, res) => {
     if (r.status === 'fulfilled') salida[nombre] = r.value;
     else { console.warn('estadisticas ' + nombre + ':', r.reason.message); salida[nombre] = { disponible: false }; }
   });
-  // Solo se guarda una respuesta completa, para reintentar pronto si una fuente falló.
   if (Object.keys(fuentes).every(n => salida[n].disponible)) {
     cacheEstadisticas = salida;
     cacheEstadisticasHasta = Date.now() + 60 * 60 * 1000;
@@ -625,13 +568,11 @@ rutas['ub-estadisticas'] = async (req, res) => {
 };
 }
 
-// ===================== /api/ub-live_reset =====================
 {
-// La cámara en vivo se procesa en el navegador; no hay sesión en el servidor que reiniciar.
 rutas['ub-live_reset'] = (req, res) => json(res, 200, { status: 'reset_completado' });
 }
 
-rutas['ub-analyze'] = rutas['ub-analizar']; // alias en inglés
+rutas['ub-analyze'] = rutas['ub-analizar'];
 
 module.exports = (req, res) => {
   const ruta = (req.query && req.query.ruta) || new URL(req.url, 'http://x').pathname.split('/').pop();

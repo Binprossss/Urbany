@@ -2,94 +2,49 @@
 Reinicio base de estilos. Partes derivadas de Tailwind CSS, licencia MIT, (c) Tailwind Labs, Inc.
 */
 
-/*
-1. Prevent padding and border from affecting element width. (https://github.com/mozdevs/cssremedy/issues/4)
-2. Allow adding a border to an element by just adding a border-width.
-*/
 
 *,
 ::before,
 ::after {
   box-sizing: border-box;
-  /* 1 */
   border-width: 0;
-  /* 2 */
   border-style: solid;
-  /* 2 */
   border-color: #e5e7eb;
-  /* 2 */
 }
 
-/*
-1. Use a consistent sensible line-height in all browsers.
-2. Prevent adjustments of font size after orientation changes in iOS.
-3. Use a more readable tab size.
-4. Use the user's configured `sans` font-family by default.
-5. Use the user's configured `sans` font-feature-settings by default.
-6. Use the user's configured `sans` font-variation-settings by default.
-7. Disable tap highlights on iOS
-*/
 
 html,
 :host {
   line-height: 1.5;
-  /* 1 */
   -webkit-text-size-adjust: 100%;
-  /* 2 */
   -moz-tab-size: 4;
-  /* 3 */
   -o-tab-size: 4;
      tab-size: 4;
-  /* 3 */
   font-family: "Open Sans", sans-serif;
-  /* 4 */
   font-feature-settings: normal;
-  /* 5 */
   font-variation-settings: normal;
-  /* 6 */
   -webkit-tap-highlight-color: transparent;
-  /* 7 */
 }
 
-/*
-1. Remove the margin in all browsers.
-2. Inherit line-height from `html` so users can set them as a class directly on the `html` element.
-*/
 
 body {
   margin: 0;
-  /* 1 */
   line-height: inherit;
-  /* 2 */
 }
 
-/*
-1. Add the correct height in Firefox.
-2. Correct the inheritance of border color in Firefox. (https://bugzilla.mozilla.org/show_bug.cgi?id=190655)
-3. Ensure horizontal rules are visible by default.
-*/
 
 hr {
   height: 0;
-  /* 1 */
   color: inherit;
-  /* 2 */
   border-top-width: 1px;
-  /* 3 */
 }
 
-/*
-Add the correct text decoration in Chrome, Edge, and Safari.
-*/
 
 abbr:where([title]) {
   -webkit-text-decoration: underline dotted;
           text-decoration: underline dotted;
 }
 
-/*
-Remove the default font size and weight for headings.
-*/
 
 h1,
 h2,
@@ -101,56 +56,34 @@ h6 {
   font-weight: inherit;
 }
 
-/*
-Reset links to optimize for opt-in styling instead of opt-out.
-*/
 
 a {
   color: inherit;
   text-decoration: inherit;
 }
 
-/*
-Add the correct font weight in Edge and Safari.
-*/
 
 b,
 strong {
   font-weight: bolder;
 }
 
-/*
-1. Use the user's configured `mono` font-family by default.
-2. Use the user's configured `mono` font-feature-settings by default.
-3. Use the user's configured `mono` font-variation-settings by default.
-4. Correct the odd `em` font sizing in all browsers.
-*/
 
 code,
 kbd,
 samp,
 pre {
   font-family: "Open Sans", sans-serif;
-  /* 1 */
   font-feature-settings: normal;
-  /* 2 */
   font-variation-settings: normal;
-  /* 3 */
   font-size: 1em;
-  /* 4 */
 }
 
-/*
-Add the correct font size in all browsers.
-*/
 
 small {
   font-size: 80%;
 }
 
-/*
-Prevent `sub` and `sup` elements from affecting the line height in all browsers.
-*/
 
 sub,
 sup {
@@ -168,26 +101,13 @@ sup {
   top: -0.5em;
 }
 
-/*
-1. Remove text indentation from table contents in Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=999088, https://bugs.webkit.org/show_bug.cgi?id=201297)
-2. Correct table border color inheritance in all Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=935729, https://bugs.webkit.org/show_bug.cgi?id=195016)
-3. Remove gaps between table borders by default.
-*/
 
 table {
   text-indent: 0;
-  /* 1 */
   border-color: inherit;
-  /* 2 */
   border-collapse: collapse;
-  /* 3 */
 }
 
-/*
-1. Change the font styles in all browsers.
-2. Remove the margin in Firefox and Safari.
-3. Remove default padding in all browsers.
-*/
 
 button,
 input,
@@ -195,129 +115,76 @@ optgroup,
 select,
 textarea {
   font-family: inherit;
-  /* 1 */
   font-feature-settings: inherit;
-  /* 1 */
   font-variation-settings: inherit;
-  /* 1 */
   font-size: 100%;
-  /* 1 */
   font-weight: inherit;
-  /* 1 */
   line-height: inherit;
-  /* 1 */
   letter-spacing: inherit;
-  /* 1 */
   color: inherit;
-  /* 1 */
   margin: 0;
-  /* 2 */
   padding: 0;
-  /* 3 */
 }
 
-/*
-Remove the inheritance of text transform in Edge and Firefox.
-*/
 
 button,
 select {
   text-transform: none;
 }
 
-/*
-1. Correct the inability to style clickable types in iOS and Safari.
-2. Remove default button styles.
-*/
 
 button,
 input:where([type='button']),
 input:where([type='reset']),
 input:where([type='submit']) {
   -webkit-appearance: button;
-  /* 1 */
   background-color: transparent;
-  /* 2 */
   background-image: none;
-  /* 2 */
 }
 
-/*
-Use the modern Firefox focus style for all focusable elements.
-*/
 
 :-moz-focusring {
   outline: auto;
 }
 
-/*
-Remove the additional `:invalid` styles in Firefox. (https://github.com/mozilla/gecko-dev/blob/2f9eacd9d3d995c937b4251a5557d95d494c9be1/layout/style/res/forms.css#L728-L737)
-*/
 
 :-moz-ui-invalid {
   box-shadow: none;
 }
 
-/*
-Add the correct vertical alignment in Chrome and Firefox.
-*/
 
 progress {
   vertical-align: baseline;
 }
 
-/*
-Correct the cursor style of increment and decrement buttons in Safari.
-*/
 
 ::-webkit-inner-spin-button,
 ::-webkit-outer-spin-button {
   height: auto;
 }
 
-/*
-1. Correct the odd appearance in Chrome and Safari.
-2. Correct the outline style in Safari.
-*/
 
 [type='search'] {
   -webkit-appearance: textfield;
-  /* 1 */
   outline-offset: -2px;
-  /* 2 */
 }
 
-/*
-Remove the inner padding in Chrome and Safari on macOS.
-*/
 
 ::-webkit-search-decoration {
   -webkit-appearance: none;
 }
 
-/*
-1. Correct the inability to style clickable types in iOS and Safari.
-2. Change font properties to `inherit` in Safari.
-*/
 
 ::-webkit-file-upload-button {
   -webkit-appearance: button;
-  /* 1 */
   font: inherit;
-  /* 2 */
 }
 
-/*
-Add the correct display in Chrome and Safari.
-*/
 
 summary {
   display: list-item;
 }
 
-/*
-Removes the default spacing and border for appropriate elements.
-*/
 
 blockquote,
 dl,
@@ -352,64 +219,39 @@ menu {
   padding: 0;
 }
 
-/*
-Reset default styling for dialogs.
-*/
 
 dialog {
   padding: 0;
 }
 
-/*
-Prevent resizing textareas horizontally by default.
-*/
 
 textarea {
   resize: vertical;
 }
 
-/*
-1. Reset the default placeholder opacity in Firefox.
-2. Set the default placeholder color to the user's configured gray 400 color.
-*/
 
 input::-moz-placeholder, textarea::-moz-placeholder {
   opacity: 1;
-  /* 1 */
   color: #9ca3af;
-  /* 2 */
 }
 
 input::placeholder,
 textarea::placeholder {
   opacity: 1;
-  /* 1 */
   color: #9ca3af;
-  /* 2 */
 }
 
-/*
-Set the default cursor for buttons.
-*/
 
 button,
 [role="button"] {
   cursor: pointer;
 }
 
-/*
-Make sure disabled buttons don't get the pointer cursor.
-*/
 
 :disabled {
   cursor: default;
 }
 
-/*
-1. Make replaced elements `display: block` by default. (https://github.com/mozdevs/cssremedy/issues/14)
-2. Add `vertical-align: middle` to align replaced elements more sensibly by default. (https://github.com/jensimmons/cssremedy/issues/14#issuecomment-634934210)
-   This can trigger a poorly considered lint error in some tools but is included by design.
-*/
 
 img,
 svg,
@@ -420,14 +262,9 @@ iframe,
 embed,
 object {
   display: block;
-  /* 1 */
   vertical-align: middle;
-  /* 2 */
 }
 
-/*
-Constrain images and videos to the parent width and preserve their intrinsic aspect ratio. (https://github.com/mozdevs/cssremedy/issues/14)
-*/
 
 img,
 video {
@@ -435,7 +272,6 @@ video {
   height: auto;
 }
 
-/* Make elements with the HTML hidden attribute stay hidden by default */
 
 [hidden]:where(:not([hidden="until-found"])) {
   display: none;
@@ -3517,7 +3353,6 @@ h5 {
   }
 }
 
-/* Antes en style= de index.html */
 html:root body .apl-foto-1{background-image:url('https://images.unsplash.com/photo-1644354821516-fea26e2bda92?q=80&w=1600&auto=format&fit=crop');}
 html:root body .apl-foto-2{background-image:url('https://images.unsplash.com/photo-1499669404910-ba8b35824a3c?q=80&w=1600&auto=format&fit=crop');}
 html:root body .apl-foto-3{background-image:url('https://images.unsplash.com/photo-1765273558882-2f281ab58454?q=80&w=1600&auto=format&fit=crop');}
@@ -3529,7 +3364,6 @@ html:root body #urbin-fab i{font-size: 24px;color: #D7150E;}
 html:root body button > div > span{position: absolute;top: 12px;right: 12px;width: 10px;height: 10px;background-color: #22c55e;border-radius: 50%;border: 2px solid #ffffff;}
 html:root body #urbin-fab > button > span{white-space: nowrap;font-size: 11px;text-transform: uppercase;letter-spacing: 0.8px;padding-right: 16px;font-weight: 700;}
 
-/* Antes en <style> creados por JavaScript en el inicio */
 #sec-nav{display:flex!important;transition:opacity .35s ease,visibility .35s ease}#sec-nav:not(.sec-show){opacity:0!important;visibility:hidden!important;pointer-events:none!important}#sec-nav{gap:18px!important}#sec-nav a:after{opacity:1!important;background:rgba(17,17,17,.85);letter-spacing:.02em;font-size:9px!important;font-weight:600!important;padding:2px 6px!important;line-height:1.3}#sec-nav a.is-on:after{background:#D7150E}@media(max-width:1099px){#sec-nav{right:8px;gap:clamp(8px,calc((100vh - 340px)/8),24px)!important}#sec-nav a{width:20px;height:20px}#sec-nav a:after{right:28px;font-size:10px!important;padding:3px 7px!important}#sec-nav:not(.sec-open){opacity:0!important;visibility:hidden!important;pointer-events:none!important}#sec-nav.sec-open{opacity:1!important;visibility:visible!important;pointer-events:auto!important}#sec-more{display:flex!important}}#sec-more{display:none;position:fixed;right:8px;bottom:210px;z-index:9990;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:0;border-radius:999px;background:rgba(17,17,17,.88);color:#fff;font-size:11px;font-weight:600;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer}#sec-more i{font-size:16px}#sec-more[aria-expanded="true"]{display:none!important}html.mas-dark #sec-more{background:#6b1822}
 #hero-sub{font-size:clamp(15px,1.7vw,20px);font-weight:700;line-height:1.3;color:#fff;margin:0 0 10px;padding-left:10px;border-left:3px solid #D7150E}
 html,body{max-width:100%;overflow-x:clip}#olmosModalContainer,#olmosModalContainer>div{max-width:100vw;overflow-x:hidden}#olmosModalContainer img,#olmosModalContainer canvas,#olmosModalContainer video,#olmosModalContainer table{max-width:100%}#olmosModalContainer .map-tools-bar{flex-wrap:wrap}
@@ -3558,7 +3392,6 @@ body.ub-qr-lock{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.ub-qr-overlay.is-open{animation:none}}
 @media print{.ub-qr-overlay,#ub-qr-btn{display:none!important}}
 
-/* Portada: barra, pie y buscador */
 html { scroll-behavior: smooth; }
 body { display: flex; }
 nav[aria-label="Principal"] { background: #fff; box-shadow: 0 1px 2px 0 rgb(0 0 0 / .05); }
@@ -3600,7 +3433,6 @@ footer > p span { color: #4b5563; }
 footer > p:first-of-type { line-height: 1rem; }
 
 
-/* URBIN: tipografía unificada en Open Sans para bienvenida y respuestas. */
 #panel-chat,
 #panel-chat #chat-history,
 #panel-chat #chat-history > div > div:nth-of-type(2),
@@ -3631,7 +3463,6 @@ footer > p:first-of-type { line-height: 1rem; }
   font-weight: 700 !important;
 }
 
-/* URBIN: las respuestas generadas deben conservar exactamente la lectura de la bienvenida. */
 #panel-chat #chat-history .markdown-body,
 #panel-chat #chat-history .markdown-body :not(i):not(svg):not(path):not(.fa):not(.fas):not(.far):not(.fab),
 #panel-chat #chat-history > div:first-child > div:nth-of-type(2),
@@ -3659,7 +3490,6 @@ footer > p:first-of-type { line-height: 1rem; }
   line-height: 1.6 !important;
 }
 
-/* URBIN completo: una sola presentación tipográfica, igual a la bienvenida, en todo el panel. */
 #panel-chat,
 #panel-chat :not(i):not(svg):not(path):not(.fa):not(.fas):not(.far):not(.fab):not(.material-icons):not(.material-symbols-outlined),
 #panel-chat input,
@@ -3707,7 +3537,6 @@ footer > p:first-of-type { line-height: 1rem; }
 #panel-chat label {
   font-weight: 700 !important;
 }
-/* Los iconos mantienen su fuente y tamaño propios; no se convierten en texto Open Sans. */
 #panel-chat .fa,
 #panel-chat .fas,
 #panel-chat .fa-solid { font-family: "Font Awesome 6 Free" !important; font-weight: 900 !important; }
@@ -3717,7 +3546,6 @@ footer > p:first-of-type { line-height: 1rem; }
 #panel-chat .fa-brands { font-family: "Font Awesome 6 Brands" !important; font-weight: 400 !important; }
 
 
-/* URBIN: hipervínculos claramente identificables en azul. */
 #panel-chat a[href] {
   color: #2563eb !important;
   text-decoration: underline !important;

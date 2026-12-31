@@ -1,13 +1,5 @@
 @font-face{font-family:"Open Sans";font-style:normal;font-weight:300 800;font-display:swap;src:url("../fonts/open-sans-latin-wght-normal.woff2") format("woff2")}
-/* Fuentes de GitHub (licencia OFL, ver fonts/OFL.txt). */
-/* ===== site.css ===== */
-/* ===== dark.css ===== */
-/* Modo oscuro global de UrbanBuild.
-   Invierte toda la página (nada queda fuera, venga de la hoja que venga) y
-   devuelve a su aspecto original solo el contenido que no debe invertirse
-   (fotos, video, mapas, QR). Se activa con la clase "mas-dark" en <html>. */
 html.mas-dark{filter:invert(1) hue-rotate(180deg);background:#e8e8e8}
-/* Para deshacer la inversión de <html> el orden de las funciones debe ser el inverso: hue-rotate primero, invert después. */
 html.mas-dark body{background-color:#e8e8e8}
 
 html.mas-dark img,
@@ -92,7 +84,6 @@ html.mas-dark .ub-qr-modal .ub-qr-dl{background-color:rgb(253,33,27)!important;b
 html.mas-dark .ub-qr-modal .ub-qr-sec{color:rgb(253,33,27)!important;border-color:rgb(253,33,27)!important}
 @media print{html.mas-dark .ub-qr-modal{filter:none!important}}
 
-/* ===== urbin-fx.css ===== */
 
 .ub-think{display:flex;align-items:center;gap:14px;padding:4px 2px;color:#475569;font-size:13px;font-weight:600}
 .ub-sky{position:relative;display:inline-flex;align-items:flex-end;gap:3px;width:44px;height:30px;padding-bottom:3px;flex:none}
@@ -120,7 +111,6 @@ html.mas-dark .ub-qr-modal .ub-qr-sec{color:rgb(253,33,27)!important;border-colo
   .ub-w{opacity:1;transform:none;filter:none;transition:none}
 }
 
-/* ===== Extras estilo Hikvision (js/hik-extras.js) ===== */
 .hik-wrap{max-width:80rem;margin:0 auto;padding:0 1rem}
 @media(min-width:640px){.hik-wrap{padding:0 1.5rem}}@media(min-width:1024px){.hik-wrap{padding:0 2rem}}
 #hik-topbar{background:#1a1a1a;color:#c9ccd1;font-size:12px}
@@ -172,7 +162,6 @@ button.hik-case{width:100%;border:0;padding:0;margin:0;font:inherit;text-align:l
 @media(max-width:767px){.hik-mega-grid{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.hik-case,.hik-mega-img{transition:none}}
 
-/* ===== Mapa del modal URBIN: herramientas, popup y barra de ubicación ===== */
 .ub-maptools{position:absolute;top:10px;left:58px;right:64px;z-index:1000;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;background:rgba(255,255,255,.97);border:1px solid #e5e7eb;border-radius:12px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.14)}
 .ub-tool{display:inline-flex;align-items:center;gap:6px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-weight:700;font-size:12px;line-height:1;border-radius:8px;padding:7px 12px;cursor:pointer;transition:background .15s,border-color .15s}
 .ub-tool:hover{background:#f1f5f9}
@@ -208,7 +197,6 @@ button.hik-case{width:100%;border:0;padding:0;margin:0;font:inherit;text-align:l
 .ub-loc-btn:hover:not(:disabled){background:var(--hik-red-hover)}
 .ub-loc-btn:disabled{opacity:.45;cursor:not-allowed}
 
-/* Botones de sugerencia de URBIN */
 .ub-sugs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid #f1f5f9}
 .ub-sug{background:#fff;border:1px solid #fecaca;color:#b91c1c;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;line-height:1.25;text-align:left;cursor:pointer;transition:background .15s,transform .15s}
 .ub-sug:hover{background:#fef2f2}
@@ -216,7 +204,6 @@ button.hik-case{width:100%;border:0;padding:0;margin:0;font:inherit;text-align:l
 .ub-sug:focus-visible{outline:2px solid #D7150E;outline-offset:2px}
 .ub-sug[disabled]{opacity:.5;cursor:default}
 
-/* ===== parallax de la portada (js/ub-parallax.js) ===== */
 #hero-bg[data-parallax]{inset:-45% -32px -32px -32px!important;width:auto!important;height:auto!important;will-change:translate}
 #hero-section>[data-parallax-fade][data-parallax]{will-change:translate,opacity}
 #arquitectura{position:relative;overflow:hidden}
@@ -226,28 +213,18 @@ button.hik-case{width:100%;border:0;padding:0;margin:0;font:inherit;text-align:l
 .ub-px-deco--halos{background:radial-gradient(circle at 12% 28%,rgba(215,21,14,.10) 0,transparent 22%),radial-gradient(circle at 86% 70%,rgba(49,87,161,.10) 0,transparent 26%)}
 @media (prefers-reduced-motion:reduce){#hero-bg[data-parallax],#hero-section>[data-parallax-fade][data-parallax],.ub-px-deco,.card-architecture[data-parallax]{translate:none!important;opacity:1!important}}
 
-/* ===== hikvision.css ===== */
-/* UrbanBuild · hikvision.css
-   Sistema de diseño único (ver DESIGN.md). Se carga DESPUÉS de site.css en todas las páginas. Aquí viven los tokens y los
-   componentes compartidos: botones, tarjetas, campos, enlaces, tablas y tipografía. */
 :root{
-  /* Color de marca */
   --hik-red:#D7150E; --hik-red-hover:#B01009; --hik-red-soft:#FDECEA;
   --hik-blue:#3157A1; --hik-blue-dark:#26457F; --hik-blue-bright:#007BFF; --hik-cyan:#00A7E2;
-  /* Neutros */
   --hik-ink:#1a1a1a; --hik-body:#4a4f57; --hik-muted:#6b7280; --hik-line:#e5e7eb;
   --hik-bg:#fff; --hik-bg-soft:#f5f7fa; --hik-dark:#0b1329;
-  /* Estado */
   --hik-ok:#16a34a; --hik-warn:#d97706;
-  /* Forma */
   --hik-radius:8px; --hik-pill:100px;
   --hik-shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.04);
   --hik-shadow-lg:0 8px 24px rgba(16,24,40,.12);
-  /* Tipografía */
   --hik-font:"Open Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --hik-titulo:var(--hik-font);
   --hik-mono:var(--hik-font);
-  /* Compatibilidad con estilos previos */
   --primary-red:var(--hik-red);
 }
 html{-webkit-text-size-adjust:100%}
@@ -258,16 +235,13 @@ p,li{line-height:1.65}
 a{text-underline-offset:3px}
 ::selection{background:var(--hik-red-soft);color:var(--hik-red-hover)}
 button,input,select,textarea{font-family:inherit}
-/* Botones principales: píldora roja */
 .bg-hikred,a.bg-hikred,button.bg-hikred,.calc-res button,.faq .faq-body button,#chat-form button[type=submit]{border-radius:100px!important}
 .bg-hikred{background-color:var(--hik-red)}
 .bg-hikred:hover,.hover\:bg-hikred:hover{background-color:var(--hik-red-hover)!important}
-/* Botones secundarios / chips: contorno, píldora */
 .sol-chips button,#search-chips button,.ub-btn{border-radius:100px;border:1px solid var(--hik-blue);color:var(--hik-blue);background:#fff}
 .sol-chips button:hover,#search-chips button:hover,.ub-btn:hover{background:var(--hik-blue);color:#fff;border-color:var(--hik-blue)}
 .sol-chips button[aria-pressed="true"]{background:var(--hik-red);border-color:var(--hik-red);color:#fff}
 
-/* Enlaces y acentos informativos en azul Hikvision */
 .text-blue-600,
 .text-blue-700,
 [id="banco-chip-btn"],
@@ -285,7 +259,6 @@ button,input,select,textarea{font-family:inherit}
 .text-sky-400,.text-cyan-500{color:var(--hik-cyan)!important}
 .doc-ico{background:var(--hik-red-soft);color:var(--hik-red)}
 
-/* Tarjetas e inputs: radio 8px, línea gris, foco rojo */
 .card-architecture,.sol-card,.doc-card,.calc-box{border-radius:8px}
 .card-architecture:hover,.sol-card:hover,.doc-card:hover{border-color:var(--hik-red)}
 input:focus,select:focus,textarea:focus{border-color:var(--hik-red)!important;box-shadow:0 0 0 3px rgba(215,21,14,.15);outline:none}
@@ -297,48 +270,38 @@ input:focus,select:focus,textarea:focus{border-color:var(--hik-red)!important;bo
 th{background:var(--hik-bg-soft)}
 
 
-/* Botones sin clase propia: mismo aspecto que el principal */
 .btn-hik{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.6rem 1.4rem;border-radius:var(--hik-pill);background:var(--hik-red);color:#fff;font-weight:600;border:1px solid var(--hik-red);cursor:pointer;transition:background .15s,box-shadow .15s}
 .btn-hik:hover{background:var(--hik-red-hover);border-color:var(--hik-red-hover);box-shadow:var(--hik-shadow)}
 .btn-hik.is-outline{background:#fff;color:var(--hik-blue);border-color:var(--hik-blue)}
 .btn-hik.is-outline:hover{background:var(--hik-blue);color:#fff}
 button:disabled,.btn-hik:disabled{opacity:.55;cursor:not-allowed}
 
-/* Tarjetas: una sola sombra y un solo radio */
 .card-architecture,.sol-card,.doc-card,.calc-box{border:1px solid var(--hik-line);box-shadow:var(--hik-shadow);background:#fff}
 .card-architecture:hover,.sol-card:hover,.doc-card:hover{box-shadow:var(--hik-shadow-lg)}
 
-/* Campos */
 input,select,textarea{border-radius:var(--hik-radius)}
 input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--hik-red)}
 
-/* Azules fuera de paleta que quedaban en páginas sueltas */
 a:not([class]){color:var(--hik-blue)}
 a:not([class]):hover{color:var(--hik-red)}
 .text-indigo-600,.text-indigo-700{color:var(--hik-blue)!important}
 .bg-blue-700{background-color:var(--hik-blue)!important}
 
-/* Tablas */
 table{border-collapse:collapse}
 th{font-weight:600;color:var(--hik-ink);text-align:left}
 td,th{border-color:var(--hik-line)}
 
-/* Movimiento reducido */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:0s!important;animation-iteration-count:1!important}}
-/* Enlaces sobre el pie oscuro: gris claro, no el azul de las páginas claras */
 footer a:not([class]){color:#c9ccd1}
 footer a:not([class]):hover{color:#fff}
-/* Menú superior oculto al desplazarse hacia abajo */
 nav[aria-label="Principal"]{transition:transform .25s ease}
 nav[aria-label="Principal"].nav-oculto{transform:translateY(-100%)}
 @media (prefers-reduced-motion:reduce){nav[aria-label="Principal"]{transition:none}}
-/* Capas de profundidad del parallax */
 .hik-cta{position:relative;overflow:hidden}
 .hik-cta .hik-cta-in{position:relative}
 .hik-cta-luz{position:absolute;left:0;right:0;top:-60%;bottom:-60%;pointer-events:none;background:radial-gradient(circle at 18% 40%,rgba(215,21,14,.28) 0,transparent 22%),radial-gradient(circle at 74% 62%,rgba(120,170,255,.30) 0,transparent 24%)}
 @media (prefers-reduced-motion:reduce){.hik-cta-luz,#hero-info{translate:none!important}#hero-bg{scale:none!important}}
 
-/* ===== Portada estilo "página de producto" ===== */
 .apl-frase,.apl-historia{background:#000;color:#f5f5f7}
 .apl-frase .apl-fijo{display:flex;align-items:center;justify-content:center;padding:96px 24px}
 .apl-frase p{max-width:62rem;margin:0;font-size:clamp(2rem,5.2vw,4.25rem);font-weight:800;line-height:1.15;letter-spacing:-.025em;text-align:center}
@@ -366,14 +329,12 @@ nav[aria-label="Principal"].nav-oculto{transform:translateY(-100%)}
 .apl-vivo #hero-section{transform-origin:50% 100%}
 .apl-dentro #sec-nav,.apl-dentro #sec-more,.apl-dentro #back-to-top{opacity:0!important;visibility:hidden}
 @media (max-width:767px){.apl-texto{padding-bottom:170px}.apl-barra span{display:none}.apl-vivo .apl-barra{width:calc(100% - 176px);gap:6px}}
-/* Cifras que brincan */
 #kpi-strip.brinca .kpi{animation:kpiBrinco .9s both}
 #kpi-strip.brinca .kpi:nth-child(2){animation-delay:.1s}
 #kpi-strip.brinca .kpi:nth-child(3){animation-delay:.2s}
 #kpi-strip.brinca .kpi:nth-child(4){animation-delay:.3s}
 @keyframes kpiBrinco{0%{translate:0 50px;opacity:0}35%{translate:0 -24px;opacity:1}55%{translate:0 8px}72%{translate:0 -10px}86%{translate:0 2px}100%{translate:0 0;opacity:1}}
 @media (prefers-reduced-motion:reduce){#kpi-strip.brinca .kpi{animation:none}}
-/* Teléfono: recorridos más cortos y animaciones más rápidas */
 @media (max-width:767px){
   .apl-vivo .apl-frase{height:115vh}
   .apl-vivo .apl-historia{height:230vh}
@@ -382,16 +343,12 @@ nav[aria-label="Principal"].nav-oculto{transform:translateY(-100%)}
   #kpi-strip.brinca .kpi{animation-duration:.55s}
 }
 
-/* Portadas de color de los documentos normativos */
 .doc-portada{flex:0 0 3.5rem;height:4.5rem;border-radius:4px 10px 4px 4px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .doc-portada b{font-size:1.15rem;font-weight:800;letter-spacing:.02em}
 .doc-portada small{font-size:.6rem;font-weight:700;letter-spacing:.14em}
-/* El botón de URBIN no tapa las secciones inmersivas */
 .apl-dentro #urbin-fab{opacity:0;visibility:hidden}
-/* En la portada el botón de secciones no estorba al carrusel */
 #sec-nav:not(.sec-show)~#sec-more{display:none!important}
 
-/* Casos de uso: miniatura y texto. Teléfono 2x2 (los cuatro a la vista), computadora en una fila. */
 .caso-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .caso-card{display:flex;flex-direction:column;gap:6px;text-align:left;background:#fff;color:#1a1a1a;border:1px solid #e5e7eb;border-radius:10px;padding:8px 8px 10px;cursor:pointer;font:inherit}
 .caso-card:hover,.caso-card:focus-visible{box-shadow:0 10px 24px rgba(0,0,0,.12)}
@@ -403,7 +360,6 @@ nav[aria-label="Principal"].nav-oculto{transform:translateY(-100%)}
 html.mas-dark .caso-card{background:#1f2226;color:#f5f5f7;border-color:#3a3f46}
 html.mas-dark .caso-card em{color:#ffb3af}
 
-/* Esqueletos de carga (lupa y Biblioteca) */
 .ub-skel{display:block;height:10px;border-radius:4px;margin-top:8px;background:linear-gradient(90deg,rgba(148,163,184,.22) 25%,rgba(148,163,184,.42) 50%,rgba(148,163,184,.22) 75%);background-size:200% 100%;animation:ubSkel 1.3s linear infinite}
 .ub-skel:first-child{margin-top:0}
 .ub-skel-card{list-style:none;padding:12px 0;border-bottom:1px solid rgba(148,163,184,.3)}
@@ -411,7 +367,6 @@ html.mas-dark .caso-card em{color:#ffb3af}
 @keyframes ubSkel{from{background-position:200% 0}to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.ub-skel{animation:none}}
 
-/* Lupa: el campo queda arriba y todos los resultados se desplazan juntos, con barra visible. */
 #search-modal{z-index:10000}
 #search-modal>div{display:flex;flex-direction:column;max-height:calc(100vh - 7rem);max-height:calc(100dvh - 7rem)}
 #search-modal>div>*{flex-shrink:0}
@@ -425,14 +380,12 @@ html.mas-dark .caso-card em{color:#ffb3af}
   #search-modal{padding-top:12px}
   #search-modal>div{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:16px}
 }
-/* Acciones de los mensajes del chat */
 .ub-accs{display:flex;justify-content:flex-end;gap:4px;margin-top:8px}
 .ub-acc{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:#dc2626;font-size:14px;cursor:pointer}
 .ub-acc:hover,.ub-acc:focus-visible{background:#fee2e2}
 .ub-pregunta .ub-acc{background:#fff}
 .ub-pregunta{cursor:pointer}
 
-/* Tipografía del v10: Open Sans. */
 .leaflet-container,.mapboxgl-map,.mapboxgl-popup-content{font-family:var(--hik-font)!important}
 code,
 kbd,
@@ -447,7 +400,6 @@ samp,
 [id="rep-coords"] {font-family:var(--hik-font)!important}
 
 
-/* Tipografía del v10 en el mapa y el banco de indicadores */
 [id="side-tab-gis"],
 [id="side-tab-yolo"],
 [id="side-tab-coscus"],
@@ -468,7 +420,6 @@ samp,
   font-family: var(--hik-font) !important;
 }
 
-/* Antes escritos desde JavaScript */
 html:root body .ub-mapa-sin-carga{display:flex;align-items:center;justify-content:center;height:100%;padding:16px;text-align:center;font-size:12px;color:#475569;background:#f1f5f9;}
 html:root body .ub-popup{font-family:var(--hik-font);min-width:220px;color:#0f172a;}
 html:root body .ub-popup-titulo-tramo{font-weight:800;font-size:12px;color:#ea580c;display:flex;align-items:center;gap:5px;margin-bottom:4px;}
@@ -530,7 +481,6 @@ footer a.ub-en-linea{color:#c9ccd1}
 footer a.ub-en-linea:hover{color:#fff}
 
 
-/* URBIN: vistas previas compactas con miniaturas y tipografía Open Sans. */
 .ub-link-previews{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #e5e7eb;font-family:"Open Sans",sans-serif}
 .ub-link-previews-title{grid-column:1/-1;font-size:12px;font-weight:700;color:#475569;font-family:"Open Sans",sans-serif}
 .ub-link-preview{display:flex;flex-direction:row;align-items:center;gap:9px;overflow:hidden;min-width:0;min-height:66px;padding:6px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;color:#334155;text-decoration:none!important;font-family:"Open Sans",sans-serif;transition:border-color .18s,box-shadow .18s}
@@ -542,12 +492,10 @@ footer a.ub-en-linea:hover{color:#fff}
 .ub-link-preview-meta small{overflow:hidden;color:#64748b;font-size:10px;text-overflow:ellipsis;white-space:nowrap;font-family:"Open Sans",sans-serif}
 .ub-link-preview-no-image .ub-link-preview-meta{padding:8px}
 
-/* Acción contextual al seleccionar texto de una respuesta de URBIN. */
 .ub-selection-ask{position:fixed;z-index:99999;display:block;padding:8px 12px;border:1px solid #b91c1c;border-radius:9px;background:#b91c1c;color:#fff;font-family:"Open Sans",sans-serif;font-size:12px;font-weight:700;line-height:1.3;box-shadow:0 4px 14px rgba(15,23,42,.2);cursor:pointer}
 .ub-selection-ask[hidden]{display:none}
 .ub-selection-ask:hover{background:#991b1b;border-color:#991b1b}
 
-/* Open Sans in every element of URBIN answers, overriding inherited theme styles. */
 #chat-history .markdown-body,
 #chat-history .markdown-body *,
 #chat-history .markdown-body a,
@@ -560,14 +508,12 @@ footer a.ub-en-linea:hover{color:#fff}
 #chat-history .markdown-body h2,
 #chat-history .markdown-body h3,
 #chat-history .markdown-body blockquote{font-family:"Open Sans",sans-serif!important}
-/* Miniaturas sin repetir el dominio ni la ruta, que ya aparecen en el texto. */
 .ub-link-preview{display:flex;align-items:center;justify-content:center;width:76px;min-width:76px;height:52px;min-height:52px;padding:0;border:0;background:transparent;box-shadow:none}
 .ub-link-preview-image{width:76px;height:52px;flex:0 0 76px;object-fit:cover;border:1px solid #e2e8f0;border-radius:7px}
 .ub-link-preview-favicon{object-fit:contain;padding:10px;background:#f8fafc}
 .ub-link-preview-no-image{display:none}
 
 
-/* REGLA BASE TIPOGRÁFICA GLOBAL: Open Sans es la única fuente de texto de Urbany/URBIN. */
 html body,
 html body :not(i):not(svg):not(path):not([class*="fa-"]):not(.material-icons):not(.material-symbols-outlined) {
   font-family: "Open Sans", sans-serif !important;
@@ -577,7 +523,6 @@ input, textarea, select, button, option {
 }
 
 
-/* URBIN: tipografía e iconos del chat con prioridad sobre estilos heredados. */
 #panel-chat,
 #panel-chat #chat-history,
 #panel-chat #chat-history .markdown-body,
@@ -623,7 +568,6 @@ input, textarea, select, button, option {
 }
 
 
-/* URBIN: enlaces visibles en azul, incluso dentro del Markdown y sus listas. */
 #panel-chat #chat-history .markdown-body a[href],
 #panel-chat #chat-history .markdown-body a[href]:visited {
   color: #2563eb !important;
@@ -645,7 +589,6 @@ input, textarea, select, button, option {
   outline-offset: 2px;
 }
 
-/* Páginas consultadas: tarjetas más grandes y juntas, con miniaturas amplias. */
 #panel-chat #chat-history .ub-link-previews {
   display: grid !important;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)) !important;
@@ -695,7 +638,6 @@ input, textarea, select, button, option {
   }
 }
 
-/* Lista para elegir un plan parcial */
 #ub-planes{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-top:12px}
 #ub-planes h3{font-size:14px;font-weight:700;color:#0f172a;margin:0}
 #ub-planes details{margin-top:8px}
@@ -707,5 +649,4 @@ input, textarea, select, button, option {
 #ub-planes button{display:block;width:100%;text-align:left;border:1px solid #e2e8f0;border-radius:8px;background:#fff;color:#1e293b;font-size:12px;font-weight:600;padding:8px 12px;margin-top:4px;cursor:pointer}
 #ub-planes button:hover{border-color:#b91c1c;color:#b91c1c}
 
-/* Planes parciales: solo en modo técnico */
 body:not([data-urbin-nivel="tecnico"]) button[data-args*="parciales"]{display:none!important}

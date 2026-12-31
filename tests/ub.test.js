@@ -1,4 +1,3 @@
-// ===== ub-engine.test.js =====
 {
 const test = require('node:test');
 const assert = require('node:assert');
@@ -8,14 +7,14 @@ test('catálogo de claves del Reglamento (Art. 23-25)', () => {
   const c = E.cargarCorpus();
   assert.strictEqual(c.buscarClave('CV').nombre, 'Comercio vecinal');
   assert.ok(c.buscarClave('H3-U'));
-  assert.strictEqual(c.buscarClave('CS'), null); // clave municipal: no está en el catálogo estatal
+  assert.strictEqual(c.buscarClave('CS'), null);
 });
 
 test('chat de predio lee la zonificación y no inventa la clave', async () => {
   const gis = { 'Guadalajara E3 Zonificación primaria': { status: 'consultado', features: [{ properties: { OBJECTID: 1, Nombre_Dis: 'D-1 Centro Metropolitano', area: 16459509.17, uso: 'CS', zoni_prim: 'CS' } }] } };
   const r = await E.responderChat(E.cargarCorpus(), { pregunta: 'zonificación y uso de suelo de este predio', lat: 20.67, lon: -103.34, gis });
   assert.match(r.respuesta_texto, /La clave de zona CS no figura en el catálogo estatal/);
-  assert.doesNotMatch(r.respuesta_texto, /1,645\.95 ha/); // el dato crudo del mapa solo sale con "más detalle"
+  assert.doesNotMatch(r.respuesta_texto, /1,645\.95 ha/);
   const d = await E.responderChat(E.cargarCorpus(), { pregunta: 'zonificación y uso de suelo de este predio', lat: 20.67, lon: -103.34, gis, memoria: { nivel: 'tecnico' } });
   assert.match(d.respuesta_texto, /1,645\.95 ha/);
   assert.doesNotMatch(d.respuesta_texto, /OBJECTID/);
@@ -33,7 +32,6 @@ test('texto de aforo con muchos vehículos', () => {
   assert.ok(r.sugerencias.length > 0);
 });
 
-// ------------------------------------------------------------------ conversación
 
 const hablar = async (preguntas, extra = {}) => {
   const c = E.cargarCorpus(); let memoria = null; const out = [];
@@ -46,7 +44,7 @@ test('la primera respuesta es corta, sin encabezados en mayúsculas y con pregun
   assert.match(r.respuesta_texto, /En pocas palabras:/);
   assert.ok(r.respuesta_texto.length < 1400, `muy larga: ${r.respuesta_texto.length}`);
   assert.doesNotMatch(r.respuesta_texto, /^[A-ZÁÉÍÓÚÑ ]{8,}$/m);
-  assert.match(r.respuesta_texto, /\?\s*$/); // termina preguntando si falta algo
+  assert.match(r.respuesta_texto, /\?\s*$/);
   assert.ok(r.sugerencias.length >= 2 && r.sugerencias.length <= 4);
   assert.strictEqual(r.memoria.ultimo.tema, 'peatonal');
 });
@@ -65,7 +63,7 @@ test('recuerda lo que la persona cuenta y lo usa en la respuesta', async () => {
   assert.strictEqual(r[1].memoria.m2, 120);
   assert.match(r[1].respuesta_texto, /Listo, lo anoto/);
   assert.match(r[2].respuesta_texto, /Para tu proyecto \(casa o vivienda, unos 120 m2 en Zapopan\)/);
-  assert.doesNotMatch(r[2].respuesta_texto, /metros cuadrados tiene/); // ya lo dijo: no se vuelve a preguntar
+  assert.doesNotMatch(r[2].respuesta_texto, /metros cuadrados tiene/);
 });
 
 test('una pregunta sin signos no se toma como un dato para anotar', async () => {
@@ -98,7 +96,7 @@ test('contesta completo sin pedir datos que haya que investigar', async () => {
   assert.match(a.respuesta_texto, /4 cajones en densidad mínima \(H1\)/);
   assert.doesNotMatch(a.respuesta_texto, /Para afinar|Qué quieres hacer|metros cuadrados tiene/);
   assert.strictEqual(b.memoria.tipo, 'local comercial');
-  assert.match(b.respuesta_texto, /Tu local de 80 m2: si es restaurante, unos 11 cajones; si es ferretería, unos 2/); // contesta de nuevo con sus datos
+  assert.match(b.respuesta_texto, /Tu local de 80 m2: si es restaurante, unos 11 cajones; si es ferretería, unos 2/);
 });
 
 test('sin ubicación, "qué puedo construir" da los valores por tipo de zona en vez de pedir el mapa', async () => {
@@ -117,7 +115,7 @@ test('"¿qué es el COS?" se contesta con la definición y las siglas no se repi
   const [a, b] = await hablar(['¿Qué es el COS y el CUS?', '¿Qué puedo construir en mi terreno?']);
   assert.match(a.respuesta_texto, /COS \(Coeficiente de Ocupación del Suelo\)/);
   assert.ok(a.memoria.glos.includes('COS') && a.memoria.glos.includes('CUS'));
-  assert.doesNotMatch(b.respuesta_texto, /Plan Parcial \(PPDU \(/); // sin paréntesis anidados
+  assert.doesNotMatch(b.respuesta_texto, /Plan Parcial \(PPDU \(/);
 });
 
 test('saludo, gracias y olvidar', async () => {
@@ -177,7 +175,6 @@ test('"analiza esto" sobre una imagen no se toma como pregunta normativa', () =>
 });
 }
 
-// ===== ub-llm.test.js =====
 {
 'use strict';
 const test = require('node:test');
@@ -303,7 +300,6 @@ test('opcional: sin CUDA conserva la respuesta original sin aviso; off no llama'
   assert.equal(llamado, false);
 });
 
-// ---- límite de uso ----
 const BASE_LIM = 'Qué dice la norma:\n- Reglamento de Zonificación, Art. 42 (pág. 12): "El COS máximo es 0.70 y el CUS 2.10 para MC-3." Cajones: 4.';
 const OUT_LIM = () => ({ respuesta_texto: BASE_LIM, datos_normativos: { status: 'con_fundamento' }, contexto_gis: { sources: {} } });
 const BUENA_LIM = 'En tu zona el COS máximo es 0.70 y el CUS 2.10 (Reglamento de Zonificación, Art. 42, pág. 12). ¿Cuánto mide tu predio?';
@@ -361,7 +357,6 @@ test('modo estricto: al agotar el cupo responde 503 en lugar de usar el motor de
   }
 });
 
-// ---- validación de cifras con unidad ----
 const RAMPAS = 'Qué dice la norma:\n- Art. 248: las rampas de acceso a edificios tendrán una pendiente máxima de 6 %.\n- Art. 249: las rampas de esquina en banquetas tendrán una pendiente máxima de 10 %. La banqueta mide 1.50 m de ancho.';
 
 test('parejas reconoce cifra y unidad, incluso con palabras y m²', () => {
@@ -392,7 +387,6 @@ test('cifras sin unidad no se evalúan aquí y la pregunta también respalda', (
 });
 
 
-// ---- conexión del motor desde el panel ----
 const atlasMod = require('../lib/ub-servidor').atlas;
 const motorApi = (req, res) => require('../api/[ruta]')(Object.assign(req, { url: '/api/ub-motor' }), res);
 const { reiniciarLimites: reiniciarLim } = require('../lib/ub-servidor').http;
@@ -483,7 +477,6 @@ test('el motor guardado en el panel manda sobre las variables (URL, clave y modo
 }));
 }
 
-// ===== ub-hero-carousel.test.js =====
 {
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -492,7 +485,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const fuente = fs.existsSync(path.join(root, 'js', 'ub-app1.js')) ? 'ub-app1.js' : 'ub-app.js'; // el sitio puede venir partido (app1..app4) o en un solo app.js
+const fuente = fs.existsSync(path.join(root, 'js', 'ub-app1.js')) ? 'ub-app1.js' : 'ub-app.js';
 const carousel = fs.readFileSync(path.join(root, 'js', fuente), 'utf8');
 
 test('el carrusel ofrece un control accesible para pausar y reanudar', () => {
@@ -507,15 +500,14 @@ test('el carrusel respeta la preferencia de movimiento reducido', () => {
   assert.match(carousel, /clearInterval\(timer\)/);
 });
 
-// ===== parallax de la portada (sección parallax.js dentro de js/ub-comun.js) =====
 const vm = require('node:vm');
 const sitioJs = fs.readFileSync(path.join(root, 'js', 'ub-comun.js'), 'utf8');
-const marca = '/* ===== parallax.js ===== */';
-const bloqueParallax = sitioJs.slice(sitioJs.indexOf(marca));
+const inicioParallax = sitioJs.lastIndexOf('(function (root)', sitioJs.indexOf('function desplazamiento'));
+const bloqueParallax = sitioJs.slice(inicioParallax);
 const cssSitio = fs.readFileSync(path.join(root, 'css', 'ub.css'), 'utf8');
 
 test('la portada marca las capas con parallax y ub-comun.js trae la sección', () => {
-  assert.ok(sitioJs.includes(marca), 'falta la sección parallax.js en ub-comun.js');
+  assert.ok(inicioParallax >= 0, 'falta la sección del parallax en ub-comun.js');
   assert.match(html, /<script[^>]+src="js\/ub-comun\.js"/);
   assert.doesNotMatch(html, /ub-parallax\.js/);
   assert.match(html, /id="hero-bg"[^>]*data-parallax="/);
@@ -553,7 +545,6 @@ test('el parallax respeta movimiento reducido y usa translate (no choca con el h
 });
 }
 
-// ===== seguridad del API =====
 {
 const test = require('node:test');
 const assert = require('node:assert');
@@ -670,7 +661,6 @@ test('ub-health no publica la configuración del servidor', () => {
   });
 }
 
-// ===== buscador de la lupa =====
 {
 const test = require('node:test');
 const assert = require('node:assert');
@@ -691,7 +681,6 @@ test('/api/ub-buscar devuelve pasajes con documento, página y archivo PDF', asy
 });
 }
 
-// ===== CSS fijo, sin Tailwind =====
 {
 const test = require('node:test');
 const assert = require('node:assert');
@@ -781,7 +770,6 @@ test('las páginas usan hojas CSS propias y ninguna carga Tailwind', () => {
   });
 }
 
-// ===== estadísticas =====
 {
 const test = require('node:test');
 const assert = require('node:assert');
@@ -792,7 +780,6 @@ test('estadísticas: última semana de cada fuente y aire hasta hoy', async () =
   const iieg = 'consecutivo,Id,fecha,mun,dherido,dmuerto\n1,V,01/12/2025,Zapopan,1,0\n2,P,20/12/2025,Zapopan,1,0\n3,A,31/12/2025,Zapopan,1,0\n4,A,31/12/2025,Zapopan,0,1\n5,B,25/12/2025,Tonalá,1,0\n';
   const bici = 'Viaje_Id,Usuario_Id,Genero,Anio,Inicio_del_viaje,Fin_del_viaje,Origen_Id,Destino_Id\n1,1,M,1990,2026-10-01 08:00:00,x,5,6\n2,1,M,1990,2026-10-20 08:00:00,x,5,6\n3,1,M,1990,2026-10-31 09:00:00,x,5,6\n';
   const horas = [], pm = [];
-  // Seis días atrás, hoy a las 00:00 y un día futuro que es pronóstico y no debe contarse.
   const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Mexico_City' });
   const relativo = (n) => new Date(Date.parse(hoy) + n * 864e5).toISOString().slice(0, 10);
   for (let n = -6; n <= 1; n++) { horas.push(relativo(n) + 'T00:00'); pm.push(n > 0 ? 999 : 10); }

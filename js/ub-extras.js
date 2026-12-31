@@ -1,4 +1,3 @@
-/* ===== extras-orig.js ===== */
 (function () {
     'use strict';
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -64,7 +63,7 @@
         var tdd = el('a', { href: 'toma-de-decisiones.html', role: 'menuitem' }, '<i class="fas fa-users-cog"></i><span>Toma de Decisiones</span>');
         if (!desk.some(function (a) { return a.getAttribute('href') === 'toma-de-decisiones.html'; })) panel.appendChild(tdd);
         var btn = el('button', { id: 'menu-toggle', type: 'button', 'aria-label': 'Abrir menú', 'aria-expanded': 'false', 'aria-controls': 'mobile-menu' }, '<i class="fas fa-bars"></i>');
-        icons.appendChild(btn); // junto a la lupa, al final de la barra
+        icons.appendChild(btn);
         nav.appendChild(panel);
         function close() { panel.classList.remove('is-open'); btn.setAttribute('aria-expanded', 'false'); btn.innerHTML = '<i class="fas fa-bars"></i>'; }
         btn.addEventListener('click', function (e) {
@@ -432,7 +431,6 @@
     else init();
 })();
 
-/* ===== archivos.js ===== */
 (function () {
   'use strict';
   var TIPOS = [
@@ -551,7 +549,6 @@
   else init();
 })();
 
-/* ===== rag-engine.js ===== */
 (function (root) {
   'use strict';
   var STOP = ('a al algo ante con contra cual cuando de del desde donde el ella ellos en entre es esa ese eso esta este esto ' +
@@ -657,7 +654,6 @@
     var start = Math.max(0, (pos < 0 ? 0 : pos) - 70), end = Math.min(text.length, start + max);
     var s = (start > 0 ? '… ' : '') + text.slice(start, end) + (end < text.length ? ' …' : '');
     s = s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    // Las entidades (&amp; &lt; &gt;) se respetan para que un término como "amp" no las rompa.
     terms.forEach(function (t) {
       var re = new RegExp('(&[a-z]+;)|(' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\w*)', 'gi');
       s = s.replace(re, function (m, ent, hit) { return ent ? ent : '<mark>' + hit + '</mark>'; });
@@ -668,7 +664,6 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.UrbanRAG = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-/* ===== buscar.js ===== */
 (function () {
   'use strict';
   var BIBLIOTECA = 'biblioteca.html';
@@ -734,7 +729,6 @@
     p.style.display = '';
   }
   function ocultar() { var p = $('rag-box'); if (p) p.style.display = 'none'; }
-  // Mientras llega la respuesta: la silueta de tres resultados, y el texto solo para lectores de pantalla.
   function esqueleto() {
     estado('Buscando en la normatividad…');
     var c = $('rag-results'); if (!c) return;
@@ -751,7 +745,6 @@
     var c = $('rag-results'); c.textContent = '';
     var viejo = $('rag-ask'); if (viejo) viejo.remove();
     if (!res.length) { estado('Sin coincidencias en los PDFs normativos para "' + q + '".'); enlace(q); return; }
-    // Un solo botón para toda la sección: pregunta a URBIN por lo que se buscó.
     if (typeof window.consultarUrbin === 'function') {
       var preguntar = el('button', 'rag-preguntar', 'Preguntar a URBIN sobre "' + q + '"');
       preguntar.type = 'button';
@@ -816,7 +809,6 @@
   };
 })();
 
-/* ===== mas.js (de ub-mas.js): se ejecuta al llamar ubMasIniciar() ===== */
 function ubMasIniciar() {
 (function () {
   'use strict';
@@ -826,7 +818,6 @@ function ubMasIniciar() {
 
   function load() {
     try { var s = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in s) if (k in prefs && k !== 'dark') prefs[k] = s[k]; } catch (e) {}
-    // El modo oscuro no se recuerda entre visitas (siempre inicia en blanco); solo dura la pestana.
     try { prefs.dark = sessionStorage.getItem('urbanbuild_dark') === '1'; } catch (e) { prefs.dark = false; }
   }
   function save() {
@@ -1264,7 +1255,6 @@ function ubMasIniciar() {
           save(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), name + '.xlsx');
         } catch (e) { alert('No se pudo generar el Excel.'); }
       }, function () {
-        // Sin la librería (por ejemplo, sin internet): el .xlsx lo genera el motor; CSV solo si tampoco responde.
         fetch('/api/ub-exportar_excel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ conteo: data, lat: lat, lon: lon }) })
           .then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
           .then(function (blob) { save(blob, name + '.xlsx'); })
@@ -1313,7 +1303,6 @@ function ubMasIniciar() {
   }
 
   function toolsBar() {
-    /* La barra de herramientas queda dentro del mapa (esquina superior izquierda). */
   }
 
   function tabsFix() {

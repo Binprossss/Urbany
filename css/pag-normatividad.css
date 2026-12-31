@@ -1,9 +1,7 @@
-/* Estilos de normatividad.html */
 html { scroll-behavior: smooth; }
 body { background: #fff; color: #1f2937; -webkit-font-smoothing: antialiased; }
 .hidden { display: none; }
 
-/* Barra superior */
 nav[aria-label="Principal"] { position: sticky; top: 0; z-index: 50; background: #fff; box-shadow: 0 4px 6px -1px rgb(0 0 0 / .1), 0 2px 4px -2px rgb(0 0 0 / .1); }
 nav[aria-label="Principal"] > div:first-of-type { display: flex; height: 5rem; align-items: center; justify-content: space-between; width: calc(100% - 2rem); max-width: 78rem; margin: 0 auto; }
 a[aria-label$="inicio"] { font-size: 1.875rem; line-height: 2.25rem; font-weight: 700; letter-spacing: -.05em; color: #000; }
@@ -23,7 +21,6 @@ a[aria-label$="inicio"] span { color: #d7150e; }
 #mobile-nav-menu a:hover { color: #d7150e; }
 #mobile-nav-menu a[aria-current] { font-weight: 700; color: #d7150e; }
 
-/* Contenido */
 main { background: #fff; padding: 5rem 0; }
 main > * { width: calc(100% - 2rem); max-width: 78rem; margin: 0 auto; }
 header { margin-bottom: 2.5rem; text-align: center; }
@@ -31,7 +28,6 @@ h1 { font-size: 1.875rem; line-height: 2.25rem; font-weight: 700; text-transform
 h1::after { content: ""; display: block; width: 4rem; height: .25rem; margin: 1rem auto; border-radius: 100px; background: #d7150e; }
 header p { color: #4b5563; }
 
-/* Documentos */
 #documentos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin-bottom: 3rem; }
 #documentos a { display: flex; align-items: flex-start; gap: 1rem; padding: 1.5rem; background: #fff; border-width: 1px; border-radius: .125rem; box-shadow: 0 1px 2px rgb(0 0 0 / .05); }
 #documentos a:hover { box-shadow: 0 4px 6px -1px rgb(0 0 0 / .1), 0 2px 4px -2px rgb(0 0 0 / .1); }
@@ -51,7 +47,6 @@ html:root body .portada-ad { background: #9a3412; }
 #biblioteca a { font-weight: 600; color: #d7150e; }
 #biblioteca a:hover { text-decoration: underline; }
 
-/* Consulta */
 main > section[aria-labelledby] { max-width: 56rem; padding: 1.5rem; background: #fff; border-width: 4px 1px 1px; border-color: #d7150e #e5e7eb #e5e7eb; border-radius: .25rem; box-shadow: 0 1px 2px rgb(0 0 0 / .05); }
 section[aria-labelledby] > div:first-child { margin-bottom: 1.25rem; padding: 1rem; background: #f9fafb; border-width: 1px; border-radius: .25rem; }
 #norm-titulo { margin-bottom: .5rem; font-size: .75rem; line-height: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: .025em; color: #374151; }
@@ -73,14 +68,12 @@ textarea:focus { border-color: #d7150e; outline: 2px solid transparent; outline-
 #norm-submit:hover { background: var(--hik-red-hover); }
 #norm-result { margin-top: 1.5rem; padding: 1.25rem; background: #f9fafb; border-width: 1px; border-radius: .5rem; font-size: .875rem; line-height: 1.25rem; white-space: pre-wrap; overflow-wrap: break-word; }
 
-/* Final */
 #aviso-legal { margin-top: 1.5rem; text-align: center; font-size: .75rem; line-height: 1rem; color: #4b5563; }
 #regresar { margin-top: 2.5rem; text-align: center; }
 #regresar a { display: inline-flex; align-items: center; font-size: .875rem; line-height: 1.25rem; font-weight: 600; color: #d7150e; }
 #regresar a:hover { text-decoration: underline; }
 #regresar i { margin-right: .5rem; }
 
-/* Pie */
 footer { border-top: 4px solid #d7150e; background: #2d2d2d; color: #9ca3af; padding: 3rem 0; }
 footer > p { padding: 0 1rem; text-align: center; font-size: .75rem; line-height: 1.25rem; }
 

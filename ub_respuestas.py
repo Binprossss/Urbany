@@ -31,7 +31,6 @@ dilo expresamente evidencia fuente respalda respaldan punto dato datos aqui ubic
 normativa normativo gis consulta respuesta
 """.split())
 
-# Conceptos relacionados: la búsqueda expande cada término con sus afines.
 SINONIMOS = {
     "banqueta": ["acera", "peatonal", "peaton"],
     "acera": ["banqueta", "peatonal"],
@@ -54,8 +53,6 @@ SINONIMOS = {
     "predio": ["lote"],
 }
 
-# Temas con criterios de diseño. No llevan cifras: los valores normativos solo
-# se citan de los fragmentos encontrados en los PDF.
 TEMAS = [
     {
         "id": "peatonal", "busqueda": "banqueta peatonal cruce", "titulo": "banquetas y circulación peatonal",
@@ -160,7 +157,6 @@ def limpiar(texto: Any) -> str:
     return re.sub(r"\s+", " ", str(texto or "")).strip()
 
 
-# Búsqueda semántica: vectores de palabras de rag/semantica.json (los genera ub-semantica.js).
 def _rag(nombre: str) -> Optional[Dict[str, Any]]:
     try:
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rag", nombre), encoding="utf-8") as f:
@@ -229,7 +225,7 @@ class Corpus:
             cuerpo = tokens(c.get("t", ""))
             cab = tokens(f"{c.get('h', '')} {c.get('ref', '')}")
             cnt = Counter(cuerpo)
-            for t in cab:  # el encabezado y la referencia pesan el doble
+            for t in cab:
                 cnt[t] += 2
             self.tf.append(cnt)
             self.len.append(max(1, len(cuerpo)))
@@ -305,7 +301,7 @@ class Corpus:
                 if p in self.norm_text[i]:
                     score += 1.5
             if len(limpiar(self.chunks[i].get("t", ""))) < 60:
-                score *= 0.3  # fragmentos casi vacíos ("Artículo 138.…")
+                score *= 0.3
             if self.chunks[i].get("ref") in articulos:
                 score += 20
             cobertura = hits / len(base) if base else 0.0
@@ -318,7 +314,7 @@ class Corpus:
         minimo = max(0.35 * mejor, 1.0)
         elegidos: List[Tuple[float, int, float]] = []
         vistos, por_doc = set(), Counter()
-        for pasada in (2, 99):  # primero máx. 2 por documento, luego se completa
+        for pasada in (2, 99):
             for s, i, cob in puntuados:
                 if len(elegidos) >= top_k:
                     break
@@ -326,8 +322,6 @@ class Corpus:
                 clave = (c.get("d"), c.get("ref"), c.get("p"))
                 if s < minimo or clave in vistos or por_doc[c.get("d")] >= pasada:
                     continue
-                # Consultas de 3 o más palabras: el fragmento debe cubrir al menos dos
-                # (cuenta la palabra o un sinónimo), salvo que se pida ese artículo.
                 propias = set(base)
                 if len(propias) >= 3 and c.get("ref") not in articulos:
                     cubiertas = sum(
@@ -378,7 +372,6 @@ class Corpus:
         return out
 
 
-# ------------------------------------------------------------------ GIS
 
 FUENTES_GIS = [
     ("IMEPLAN Zonificación primaria", "https://geoserver2.imeplan.mx/geoserver/sigmetro/wms", "Zonificación primaria"),
@@ -395,7 +388,7 @@ def pregunta_de_predio(consulta: str) -> bool:
 
 
 def _wms_feature_info(nombre: str, url: str, capa: str, lat: float, lon: float, timeout: float = 8.0) -> Dict[str, Any]:
-    d = 0.0005  # ~55 m alrededor del punto
+    d = 0.0005
     params = {
         "service": "WMS", "version": "1.1.1", "request": "GetFeatureInfo", "layers": capa,
         "query_layers": capa, "styles": "", "srs": "EPSG:4326",
@@ -414,7 +407,7 @@ def _wms_feature_info(nombre: str, url: str, capa: str, lat: float, lon: float, 
                       if v not in (None, "") and isinstance(v, (str, int, float, bool))}
             feats.append({"properties": dict(list(limpio.items())[:12])})
         return {"status": "consultado" if feats else "sin_elementos_en_el_punto", "features": feats}
-    except Exception as e:  # sin red, capa inexistente, respuesta no JSON, etc.
+    except Exception as e:
         return {"status": f"no_disponible ({type(e).__name__})", "features": []}
 
 
@@ -514,7 +507,6 @@ def _recordar(session_id: str, consulta: str) -> str:
     return efectiva
 
 
-# Planes vigentes y tipos de uso de suelo de Guadalajara (mismos textos que lib/ub-normativa.js).
 USOS_SUELO = {"H1": "Habitacional 1", "H2": "Habitacional 2", "H3": "Habitacional 3", "H4": "Habitacional 4", "H5": "Habitacional 5", "CS1": "Comercio y Servicios de Impacto Mínimo", "CS2": "Comercio y Servicios de Impacto Bajo", "CS3": "Comercio y Servicios de Impacto Medio", "CS4": "Comercio y Servicios de Impacto Alto", "CS5": "Comercio y Servicios de Impacto Máximo", "I1": "Industrial de Impacto Mínimo", "I2": "Industrial de Impacto Bajo", "I3": "Industrial de Impacto Medio", "I4": "Industrial de Impacto Alto", "I5": "Industrial de Impacto Máximo", "E1": "Equipamiento de Impacto Mínimo", "E2": "Equipamiento de Impacto Bajo", "E3": "Equipamiento de Impacto Medio", "E4": "Equipamiento de Impacto Alto", "E5": "Equipamiento de Impacto Máximo", "EA": "Espacios Abiertos", "RIE": "Infraestructura de instalaciones especiales", "RIS": "Infraestructura de servicios públicos", "RIT": "Infraestructura de transportes", "ARN": "Aprovechamiento de Recursos Naturales", "ANP": "Área Natural Protegida", "PC": "Conservación", "PRH": "Protección de Recursos Hídricos"}
 LISTA_USOS = "En pocas palabras:\nEl listado municipal de Guadalajara tiene 28 tipos de uso de suelo.\n\nHabitacional:\n- H1: Habitacional 1\n- H2: Habitacional 2\n- H3: Habitacional 3\n- H4: Habitacional 4\n- H5: Habitacional 5\n\nComercio y servicios:\n- CS1: Comercio y Servicios de Impacto Mínimo\n- CS2: Comercio y Servicios de Impacto Bajo\n- CS3: Comercio y Servicios de Impacto Medio\n- CS4: Comercio y Servicios de Impacto Alto\n- CS5: Comercio y Servicios de Impacto Máximo\n\nIndustrial:\n- I1: Industrial de Impacto Mínimo\n- I2: Industrial de Impacto Bajo\n- I3: Industrial de Impacto Medio\n- I4: Industrial de Impacto Alto\n- I5: Industrial de Impacto Máximo\n\nEquipamiento:\n- E1: Equipamiento de Impacto Mínimo\n- E2: Equipamiento de Impacto Bajo\n- E3: Equipamiento de Impacto Medio\n- E4: Equipamiento de Impacto Alto\n- E5: Equipamiento de Impacto Máximo\n\nOtros:\n- EA: Espacios Abiertos\n- RIE: Infraestructura de instalaciones especiales\n- RIS: Infraestructura de servicios públicos\n- RIT: Infraestructura de transportes\n- ARN: Aprovechamiento de Recursos Naturales\n- ANP: Área Natural Protegida\n- PC: Conservación\n- PRH: Protección de Recursos Hídricos\n\nPara ver qué clave tiene un predio, consulta el mapa municipal: visorurbano.com/mapa"
 ESTADO_PLANES = "En pocas palabras:\nEn Guadalajara el Programa Municipal de Desarrollo Urbano se actualizó en 2026 y los planes parciales siguen vigentes sin cambios.\n\nPrograma Municipal de Desarrollo Urbano:\n- Aprobado el 30 de septiembre de 2026 (decreto D 53/18/26).\n- Publicado en la Gaceta Municipal el 20 de octubre de 2026.\n- Integra el Plan de Desarrollo Urbano de Centro de Población.\n\nPlanes parciales:\n- Publicados en la Gaceta Municipal el 5 de enero de 2018.\n- Sin actualizaciones ni modificaciones.\n\nNo tengo cargada la actualización de 2026. Sí tengo el Plan de Centro de Población 2017 y los planes parciales de los 7 distritos urbanos.\n\nFundamento: oficio CGGIC/DOT/1396/2026 del 3 de diciembre de 2026, Dirección de Ordenamiento del Territorio."
@@ -537,7 +529,6 @@ def respuesta_planes(pregunta: str) -> Optional[str]:
     return None
 
 
-# Contenido de los planes municipales (rag/planes.json), igual que respuestaContenidoPlan en lib/ub-normativa.js.
 PMD_ACTUAL = "Plan Municipal de Desarrollo y Gobernanza 2024-2027"
 PMD_ANTERIOR = "Plan Municipal de Desarrollo 2021-2024"
 PDUCP = "Plan de Desarrollo Urbano de Centro de Población 2017-2042"
@@ -604,7 +595,6 @@ def respuesta_plan(pregunta: str) -> Optional[str]:
     return cierre(["Qué dice el plan:\n" + "\n".join(lineas)])
 
 
-# Planes parciales 2018 (rag/parciales.json), igual que respuestaParcial en lib/ub-normativa.js.
 HABITACIONAL = {"H1": "lotes de 800 m2 y más de 20 m de frente", "H2": "lotes de 300 m2 y más de 10 m de frente",
                 "H3": "lotes de 120 m2 y más de 8 m de frente", "H4": "lotes de 90 m2 y más de 6 m de frente",
                 "H5": "vivienda de interés social"}
@@ -626,7 +616,6 @@ def _corpus_parcial(i: int) -> "Corpus":
     return _PARCIALES[i]
 
 
-# Colonias cuyo nombre también es una palabra corriente: solo cuentan si la pregunta menciona el plan parcial.
 NOMBRE_COMUN = ("oriente", "country", "balcones", "artesanos", "atlas", "transito", "independencia", "ferrocarril",
                 "abastos", "fresno", "tecnologico", "zoologico")
 
@@ -725,7 +714,7 @@ def responder_chat(corpus: Corpus, pregunta: str, lat: Any = None, lon: Any = No
     hallazgos = corpus.buscar(efectiva, top_k=4)
     temas = _detectar_temas(efectiva)
     aproximado = False
-    if not hallazgos and temas:  # redacción rara: se busca con las palabras clave del tema
+    if not hallazgos and temas:
         hallazgos = corpus.buscar(temas[0]["busqueda"], top_k=4)
         aproximado = bool(hallazgos)
     pide_predio = any(t.get("requiere_predio") for t in temas)
@@ -825,7 +814,6 @@ def responder_chat(corpus: Corpus, pregunta: str, lat: Any = None, lon: Any = No
     }
 
 
-# ---------------------------------------------------------------- aforo
 
 ETIQUETAS = {
     "peatones": "Peatones",
@@ -925,7 +913,6 @@ def _bloque_rag(corpus: Corpus, consulta: str, n: int, vacio: str = "No encontr�
     return _formatear_hallazgos(h) if h else vacio
 
 
-# ------------------------------------------------------------ documentos
 
 def _extraer_texto(nombre: str, datos: bytes) -> Tuple[str, int]:
     n = nombre.lower()

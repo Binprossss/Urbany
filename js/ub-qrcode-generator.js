@@ -1,14 +1,6 @@
 var qrcode = function() {
 
-  //---------------------------------------------------------------------
-  // qrcode
-  //---------------------------------------------------------------------
 
-  /**
-   * 
-   * @param typeNumber 
-   * @param errorCorrectionLevel 
-   */
   var qrcode = function(typeNumber, errorCorrectionLevel) {
 
     var PAD0 = 0xEC;
@@ -164,7 +156,6 @@ var qrcode = function() {
       var data = (_errorCorrectionLevel << 3) | maskPattern;
       var bits = QRUtil.getBCHTypeInfo(data);
 
-      // vertical
       for (var i = 0; i < 15; i += 1) {
 
         var mod = (!test && ( (bits >> i) & 1) == 1);
@@ -178,7 +169,6 @@ var qrcode = function() {
         }
       }
 
-      // horizontal
       for (var i = 0; i < 15; i += 1) {
 
         var mod = (!test && ( (bits >> i) & 1) == 1);
@@ -192,7 +182,6 @@ var qrcode = function() {
         }
       }
 
-      // fixed module
       _modules[_moduleCount - 8][8] = (!test);
     };
 
@@ -719,10 +708,6 @@ var qrcode = function() {
   qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
 
 
-  /**
-   * @param unicodeData 
-   * @param numChars
-   */
   qrcode.createStringToBytes = function(unicodeData, numChars) {
 
 
@@ -767,10 +752,8 @@ var qrcode = function() {
           var b = unicodeMap[s.charAt(i)];
           if (typeof b == 'number') {
             if ( (b & 0xff) == b) {
-              // 1byte
               bytes.push(b);
             } else {
-              // 2bytes
               bytes.push(b >>> 8);
               bytes.push(b & 0xff);
             }
@@ -925,7 +908,6 @@ var qrcode = function() {
 
       if (1 <= type && type < 10) {
 
-        // 1 - 9
 
         switch(mode) {
         case QRMode.MODE_NUMBER    : return 10;
@@ -1171,7 +1153,6 @@ var qrcode = function() {
         num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
       }
 
-      // recursive call
       return qrPolynomial(num, 0).mod(e);
     };
 
@@ -1438,9 +1419,6 @@ var qrcode = function() {
     return _this;
   }();
 
-  //---------------------------------------------------------------------
-  // qrBitBuffer
-  //---------------------------------------------------------------------
 
   var qrBitBuffer = function() {
 
@@ -1485,9 +1463,6 @@ var qrcode = function() {
     return _this;
   };
 
-  //---------------------------------------------------------------------
-  // qrNumber
-  //---------------------------------------------------------------------
 
   var qrNumber = function(data) {
 
@@ -1542,9 +1517,6 @@ var qrcode = function() {
     return _this;
   };
 
-  //---------------------------------------------------------------------
-  // qrAlphaNum
-  //---------------------------------------------------------------------
 
   var qrAlphaNum = function(data) {
 
@@ -1605,9 +1577,6 @@ var qrcode = function() {
     return _this;
   };
 
-  //---------------------------------------------------------------------
-  // qr8BitByte
-  //---------------------------------------------------------------------
 
   var qr8BitByte = function(data) {
 
@@ -1634,9 +1603,6 @@ var qrcode = function() {
     return _this;
   };
 
-  //---------------------------------------------------------------------
-  // qrKanji
-  //---------------------------------------------------------------------
 
   var qrKanji = function(data) {
 
@@ -1648,7 +1614,6 @@ var qrcode = function() {
       throw 'sjis not supported.';
     }
     !function(c, code) {
-      // self test for sjis support.
       var test = stringToBytes(c);
       if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
         throw 'sjis not supported.';
@@ -1700,13 +1665,7 @@ var qrcode = function() {
     return _this;
   };
 
-  //=====================================================================
-  // GIF Support etc.
-  //
 
-  //---------------------------------------------------------------------
-  // byteArrayOutputStream
-  //---------------------------------------------------------------------
 
   var byteArrayOutputStream = function() {
 
@@ -1757,9 +1716,6 @@ var qrcode = function() {
     return _this;
   };
 
-  //---------------------------------------------------------------------
-  // base64EncodeOutputStream
-  //---------------------------------------------------------------------
 
   var base64EncodeOutputStream = function() {
 
@@ -1776,7 +1732,6 @@ var qrcode = function() {
 
     var encode = function(n) {
       if (n < 0) {
-        // error.
       } else if (n < 26) {
         return 0x41 + n;
       } else if (n < 52) {
@@ -1812,7 +1767,6 @@ var qrcode = function() {
       }
 
       if (_length % 3 != 0) {
-        // padding
         var padlen = 3 - _length % 3;
         for (var i = 0; i < padlen; i += 1) {
           _base64 += '=';
@@ -1827,9 +1781,6 @@ var qrcode = function() {
     return _this;
   };
 
-  //---------------------------------------------------------------------
-  // base64DecodeInputStream
-  //---------------------------------------------------------------------
 
   var base64DecodeInputStream = function(str) {
 
@@ -1858,7 +1809,6 @@ var qrcode = function() {
           _buflen = 0;
           return -1;
         } else if (c.match(/^\s$/) ) {
-          // ignore if whitespace.
           continue;
         }
 
@@ -1890,9 +1840,6 @@ var qrcode = function() {
     return _this;
   };
 
-  //---------------------------------------------------------------------
-  // gifImage (B/W)
-  //---------------------------------------------------------------------
 
   var gifImage = function(width, height) {
 
@@ -1908,36 +1855,26 @@ var qrcode = function() {
 
     _this.write = function(out) {
 
-      //---------------------------------
-      // GIF Signature
 
       out.writeString('GIF87a');
 
-      //---------------------------------
-      // Screen Descriptor
 
       out.writeShort(_width);
       out.writeShort(_height);
 
-      out.writeByte(0x80); // 2bit
+      out.writeByte(0x80);
       out.writeByte(0);
       out.writeByte(0);
 
-      //---------------------------------
-      // Global Color Map
 
-      // black
       out.writeByte(0x00);
       out.writeByte(0x00);
       out.writeByte(0x00);
 
-      // white
       out.writeByte(0xff);
       out.writeByte(0xff);
       out.writeByte(0xff);
 
-      //---------------------------------
-      // Image Descriptor
 
       out.writeString(',');
       out.writeShort(0);
@@ -1946,11 +1883,7 @@ var qrcode = function() {
       out.writeShort(_height);
       out.writeByte(0);
 
-      //---------------------------------
-      // Local Color Map
 
-      //---------------------------------
-      // Raster Data
 
       var lzwMinCodeSize = 2;
       var raster = getLZWRaster(lzwMinCodeSize);
@@ -1969,8 +1902,6 @@ var qrcode = function() {
       out.writeBytes(raster, offset, raster.length - offset);
       out.writeByte(0x00);
 
-      //---------------------------------
-      // GIF Terminator
       out.writeString(';');
     };
 
@@ -2015,7 +1946,6 @@ var qrcode = function() {
       var endCode = (1 << lzwMinCodeSize) + 1;
       var bitLength = lzwMinCodeSize + 1;
 
-      // Setup LZWTable
       var table = lzwTable();
 
       for (var i = 0; i < clearCode; i += 1) {
@@ -2027,7 +1957,6 @@ var qrcode = function() {
       var byteOut = byteArrayOutputStream();
       var bitOut = bitOutputStream(byteOut);
 
-      // clear code
       bitOut.write(clearCode, bitLength);
 
       var dataIndex = 0;
@@ -2063,7 +1992,6 @@ var qrcode = function() {
 
       bitOut.write(table.indexOf(s), bitLength);
 
-      // end code
       bitOut.write(endCode, bitLength);
 
       bitOut.flush();
@@ -2125,17 +2053,13 @@ var qrcode = function() {
     return 'data:image/gif;base64,' + base64;
   };
 
-  //---------------------------------------------------------------------
-  // returns qrcode function.
 
   return qrcode;
 }();
 
-// multibyte support
 !function() {
 
   qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
-    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
     function toUTF8Array(str) {
       var utf8 = [];
       for (var i=0; i < str.length; i++) {
@@ -2150,12 +2074,8 @@ var qrcode = function() {
               0x80 | ((charcode>>6) & 0x3f),
               0x80 | (charcode & 0x3f));
         }
-        // surrogate pair
         else {
           i++;
-          // UTF-16 encodes 0x10000-0x10FFFF by
-          // subtracting 0x10000 and splitting the
-          // 20 bits of 0x0-0xFFFFF into two halves
           charcode = 0x10000 + (((charcode & 0x3ff)<<10)
             | (str.charCodeAt(i) & 0x3ff));
           utf8.push(0xf0 | (charcode >>18),

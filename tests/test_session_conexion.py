@@ -29,7 +29,7 @@ def test_conexion_local_y_bloqueada_por_tunel():
     assert d["tunnel_url"] == "https://demo.trycloudflare.com" and d["session_id"] == m.ENGINE_SESSION_ID
     assert "clave" in d
     assert local.get("/conexion", headers={"cf-ray": "1"}).status_code == 404
-    assert c.get("/conexion").status_code == 404  # cliente que no es este equipo
+    assert c.get("/conexion").status_code == 404
 
 
 def test_sesion_expira_por_inactividad(monkeypatch):
@@ -47,7 +47,7 @@ def test_variables_panel(tmp_path, monkeypatch):
     primera = m.os.environ["URBIN_ADMIN_CLAVE"]
     assert len(primera) >= 24 and primera in m.ENV_FILE.read_text()
     monkeypatch.delenv("URBIN_ADMIN_CLAVE")
-    m._preparar_variables_panel()  # reutiliza la guardada, no genera otra
+    m._preparar_variables_panel()
     assert m.os.environ["URBIN_ADMIN_CLAVE"] == primera
 
 
