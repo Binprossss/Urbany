@@ -1974,11 +1974,28 @@ function cambiarSeccionPrincipal(sec) {
             if (!btnModo) return;
             btnModo.hidden = !n;
             if (n) btnModo.textContent = 'Modo: ' + (n === 'tecnico' ? 'técnico' : 'simple') + ' · cambiar';
+            const esTecnico = n === 'tecnico';
+            document.querySelectorAll('[data-click="ejecutarConsultaRapida"]').forEach((boton) => {
+                let tipo = '';
+                try { tipo = JSON.parse(boton.getAttribute('data-args') || '[]')[0] || ''; } catch (_) {}
+                if (tipo === 'dictamen' || tipo === 'zonificacion') {
+                    boton.hidden = !esTecnico;
+                    boton.style.setProperty('display', esTecnico ? '' : 'none', 'important');
+                    boton.setAttribute('aria-hidden', esTecnico ? 'false' : 'true');
+                    boton.tabIndex = esTecnico ? 0 : -1;
+                }
+            });
+            document.querySelectorAll('[data-solo-tecnico]').forEach((el) => {
+                el.hidden = !esTecnico;
+                el.style.setProperty('display', esTecnico ? '' : 'none', 'important');
+                el.setAttribute('aria-hidden', esTecnico ? 'false' : 'true');
+            });
         }
         // Vuelve a pintar el chat con lo guardado del modo actual (el chat anterior se limpia).
         function restaurarChat(sinNube) {
             if (!chatHistoryOlmos || !window.UrbinMem) return 0;
             chatHistoryOlmos.innerHTML = bienvenidaChatHTML;
+            pintarModo(); // La bienvenida se acaba de reconstruir; reaplicar aquí las restricciones visuales.
             const msgs = UrbinMem.mensajes();
             msgs.forEach((m) => appendMessage(m.r, m.t, null, null, { restaurar: true }));
             chatHistoryOlmos.scrollTop = chatHistoryOlmos.scrollHeight;
