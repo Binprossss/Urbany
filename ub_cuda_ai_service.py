@@ -597,7 +597,7 @@ async def chat_endpoint(request: Request):
         con_punto = lat not in (None, "") and lon not in (None, "")
         es_mapa = con_punto and respuestas.pregunta_de_predio(pregunta)
         texto = respuestas.norm(pregunta)
-        es_dictamen = bool(re.search(r"\b(dictamen(es)?|zonificacion|ppdu|plan(es)? parcial(es)?|uso(s)? de suelo|uso(s)? y destino(s)?)\b", texto))
+        es_dictamen = bool(re.search(r"\b(dictamen(es)?|zonificacion|ppdu|plan(es)? parcial(es)?)\b", texto))
         memoria = data.get("memoria")
         modo_tecnico = isinstance(memoria, dict) and memoria.get("nivel") == "tecnico"
         if es_dictamen and not modo_tecnico:
