@@ -119,7 +119,8 @@ rutas['ub-chat'] = async (req, res) => {
     const textoControl = pregunta.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const consultaTerritorialRestringida = /\b(dictamen(es)?|zonificacion|ppdu|plan(es)? parcial(es)?)\b/.test(textoControl);
     const modoTecnico = !!memoria && memoria.nivel === 'tecnico';
-    if (consultaTerritorialRestringida && !modoTecnico) {
+    const soloDefinicion = /^[\s¿]*que (es|son|significa) ((un|una|el|la|los|unos) )?(plan(es)? parcial(es)?( de desarrollo urbano)?|ppdu|zonificacion|dictamen( de usos y destinos)?)[\s?.!]*$/.test(textoControl);
+    if (consultaTerritorialRestringida && !soloDefinicion && !modoTecnico) {
       return json(res, 200, { respuesta_texto: 'Esta consulta está disponible exclusivamente en modo técnico.', memoria, solo_tecnico: true, bloqueado: true });
     }
     const base = await responderChat(cargarCorpus(), { pregunta, lat, lon, previa, memoria });

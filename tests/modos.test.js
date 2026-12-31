@@ -38,6 +38,10 @@ test('los planes parciales solo funcionan en modo técnico', async () => {
 test('en modo simple se sigue explicando qué es un plan parcial', async () => {
   const r = await chat({ pregunta: '¿Qué es un plan parcial?', memoria: { nivel: 'casual' } });
   assert.ok(!r.solo_tecnico);
+  assert.match(r.respuesta_texto, /plan parcial/i);
+  assert.doesNotMatch(r.respuesta_texto, /modo técnico|^No tengo eso cargado/);
+  const concreto = await chat({ pregunta: '¿Qué es el plan parcial de Colomos?', memoria: { nivel: 'casual' } });
+  assert.equal(concreto.solo_tecnico, true);
 });
 test('el chat tolera faltas de ortografía', async () => {
   const r = await chat({ pregunta: 'estasionamiento para discapasitados', memoria: { nivel: 'casual' } });
