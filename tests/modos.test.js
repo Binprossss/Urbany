@@ -25,11 +25,19 @@ test('modo técnico sin CUDA no contesta con el RAG', async () => {
   assert.equal(r.sin_cuda, true);
   assert.match(r.respuesta_texto, /modo técnico necesita/);
 });
-test('los planes parciales exigen CUDA también en modo simple', async () => {
-  for (const pregunta of ['¿Qué dice el plan parcial de Colomos?', '¿Cuáles son los planes parciales de Minerva?']) {
-    const r = await chat({ pregunta, memoria: { nivel: 'casual' } });
-    assert.equal(r.sin_cuda, true, pregunta);
+test('los planes parciales solo funcionan en modo técnico', async () => {
+  for (const pregunta of ['¿Qué dice el plan parcial de Colomos?', '¿Cuáles son los planes parciales de Minerva?', 'uso de suelo en Santa Teresita', 'zonas de Lomas de Polanco']) {
+    const simple = await chat({ pregunta, memoria: { nivel: 'casual' } });
+    assert.equal(simple.solo_tecnico, true, pregunta);
+    assert.match(simple.respuesta_texto, /modo técnico/, pregunta);
+    assert.doesNotMatch(simple.respuesta_texto, /zonas con clave/, pregunta);
+    const tecnico = await chat({ pregunta, memoria: { nivel: 'tecnico' } });
+    assert.equal(tecnico.sin_cuda, true, pregunta);
   }
+});
+test('en modo simple se sigue explicando qué es un plan parcial', async () => {
+  const r = await chat({ pregunta: '¿Qué es un plan parcial?', memoria: { nivel: 'casual' } });
+  assert.ok(!r.solo_tecnico);
 });
 test('el chat tolera faltas de ortografía', async () => {
   const r = await chat({ pregunta: 'estasionamiento para discapasitados', memoria: { nivel: 'casual' } });

@@ -1969,8 +1969,9 @@ function cambiarSeccionPrincipal(sec) {
         // Botón "Modo" sobre el cuadro de texto: muestra el modo actual y lo cambia con un clic.
         const btnModo = document.getElementById('urbin-modo');
         function pintarModo() {
-            if (!btnModo) return;
             const n = window.UrbinMem && UrbinMem.nivelElegido();
+            document.body.dataset.urbinNivel = n || '';
+            if (!btnModo) return;
             btnModo.hidden = !n;
             if (n) btnModo.textContent = 'Modo: ' + (n === 'tecnico' ? 'técnico' : 'simple') + ' · cambiar';
         }

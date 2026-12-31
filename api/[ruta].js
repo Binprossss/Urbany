@@ -2,7 +2,7 @@
 const crypto = require('node:crypto');
 const bloqueo = require('../js/ub-bloqueo');
 const { http, atlas, llm } = require('../lib/ub-servidor');
-const { cargarCorpus, responderChat, textoAforo, textoDocumento, preguntaDePredio, FUENTES_GIS, ETIQUETAS, CLAVES_CONTEO } = require('../lib/ub-normativa');
+const { cargarCorpus, responderChat, textoAforo, textoDocumento, preguntaDePredio, preguntaDeParcial, FUENTES_GIS, ETIQUETAS, CLAVES_CONTEO } = require('../lib/ub-normativa');
 const { json, readJson, readRaw, parseMultipart, numeroOpcional, coordsValidas, ipDe, permitir, agotado, configLimites, mismoOrigen, bloquear, MAX_BODY } = http;
 const { mejorarRespuesta } = llm;
 const openaiWeb = require('../lib/ub-openai');
@@ -139,6 +139,10 @@ rutas['ub-chat'] = async (req, res) => {
     const esMapa = esDictamen || (lat !== null && lon !== null && preguntaDePredio(pregunta));
     // Modo simple: contesta el RAG, sin modelo. Modo técnico: solo se contesta redactado con CUDA.
     const tecnico = !!memoria && memoria.nivel === 'tecnico';
+    // Los planes parciales solo se consultan en modo técnico.
+    if (!tecnico && preguntaDeParcial(pregunta)) {
+      return json(res, 200, { respuesta_texto: 'Los planes parciales solo se consultan en modo técnico. Cámbialo con el botón "Modo" que está sobre el cuadro de texto.', memoria, solo_tecnico: true });
+    }
     let out = base;
     if (tecnico || esMapa) {
       try {
