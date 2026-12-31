@@ -142,7 +142,7 @@ async function construirParciales() {
     for (const nombre of Object.keys(zip.files).sort()) {
       const texto = await zip.files[nombre].async('string');
       const portada = texto.split('\f').slice(0, 4).join(' ').replace(/\s+/g, ' ');
-      const m = portada.match(/DISTRITO URBANO (\d) ([A-ZÁÉÍÓÚÑ ]+?), SUBDISTRITO URBANO (\d+),? (.{3,60}?) (?:(?:\d+ )?DECRETO QUE APRUEBA|EL INGENIERO|Maestro )/);
+      const m = portada.match(/(?:DISTRITO )?URBANO (\d) ([A-ZÁÉÍÓÚÑ ]+?), SUBDISTRITO URBANO (\d+),? (.{3,60}?) (?:(?:\d+ )?DECRETO QUE APRUEBA|EL INGENIERO|Maestro )/);
       if (!m) throw new Error('No reconozco el subdistrito de ' + nombre);
       const distrito = Number(m[1]); const numero = Number(m[3]);
       if (docs.some((d) => d.distrito === distrito && d.sub === numero)) continue; // archivo repetido

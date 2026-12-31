@@ -39,7 +39,7 @@ test('contenido de los planes municipales', async () => {
 
 test('planes parciales de Minerva y Oblatos', async () => {
   const lista = await responder('¿Qué planes parciales tienes?');
-  assert.strictEqual((lista.match(/^- \d+:/gm) || []).length, 15);
+  assert.strictEqual((lista.match(/^- \d+:/gm) || []).length, 53);
   assert.match(await responder('¿Qué zonas tiene el plan parcial de Chapalita?'), /subdistrito 8\) tiene 75 zonas/);
   assert.match(await responder('uso de suelo en Jardines del Bosque'), /zonas con clave/);
   assert.match(await responder('¿Qué dice el plan parcial de Oblatos sobre cajones de estacionamiento?'), /Pág\. \d+/);
@@ -86,5 +86,23 @@ test('la lista del visor ofrece todos los planes parciales y cada uno responde c
     assert.ok(app.includes(`'${d.nombre}'`), d.nombre);
     const r = await responder(`¿Qué zonas tiene el plan parcial de ${d.nombre}?`);
     assert.ok(r.includes(`(distrito ${d.distrito}, subdistrito ${d.sub}) tiene ${d.zonas.length} zonas`), d.nombre);
+  }
+});
+
+test('planes parciales de los 7 distritos', async () => {
+  const { docs } = require('../rag/parciales.json');
+  const porDistrito = [1, 2, 3, 4, 5, 6, 7].map((n) => docs.filter((d) => d.distrito === n).length);
+  assert.deepStrictEqual(porDistrito, [8, 10, 7, 5, 9, 4, 10]);
+  assert.match(await responder('¿Qué zonas tiene el plan parcial de Miravalle?'), /distrito 7, subdistrito 10/);
+  assert.match(await responder('plan parcial de Tetlán subdistrito 2'), /Presa de Osorio \(distrito 6/);
+  assert.match(await responder('plan parcial de Huentitán subdistrito 2'), /Zoológico \(distrito 3/);
+  assert.match(await responder('plan parcial de Cruz del Sur subdistrito 3'), /Abastos \(distrito 7/);
+  assert.match(await responder('plan parcial del Centro Metropolitano subdistrito 5'), /Centro Histórico \(distrito 1/);
+  assert.match(await responder('¿Qué dice el plan parcial de Olímpica sobre cajones de estacionamiento?'), /distrito 5|Santa María/);
+});
+
+test('una colonia con nombre común no desvía otras preguntas', async () => {
+  for (const q of ['¿Qué dice el atlas de riesgos sobre la zona?', '¿Qué uso tiene una zona de tránsito calmado?', '¿Puedo usar mi terreno junto al ferrocarril?']) {
+    assert.doesNotMatch(await responder(q), /zonas con clave/, q);
   }
 });

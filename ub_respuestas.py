@@ -517,7 +517,7 @@ def _recordar(session_id: str, consulta: str) -> str:
 # Planes vigentes y tipos de uso de suelo de Guadalajara (mismos textos que lib/ub-normativa.js).
 USOS_SUELO = {"H1": "Habitacional 1", "H2": "Habitacional 2", "H3": "Habitacional 3", "H4": "Habitacional 4", "H5": "Habitacional 5", "CS1": "Comercio y Servicios de Impacto Mínimo", "CS2": "Comercio y Servicios de Impacto Bajo", "CS3": "Comercio y Servicios de Impacto Medio", "CS4": "Comercio y Servicios de Impacto Alto", "CS5": "Comercio y Servicios de Impacto Máximo", "I1": "Industrial de Impacto Mínimo", "I2": "Industrial de Impacto Bajo", "I3": "Industrial de Impacto Medio", "I4": "Industrial de Impacto Alto", "I5": "Industrial de Impacto Máximo", "E1": "Equipamiento de Impacto Mínimo", "E2": "Equipamiento de Impacto Bajo", "E3": "Equipamiento de Impacto Medio", "E4": "Equipamiento de Impacto Alto", "E5": "Equipamiento de Impacto Máximo", "EA": "Espacios Abiertos", "RIE": "Infraestructura de instalaciones especiales", "RIS": "Infraestructura de servicios públicos", "RIT": "Infraestructura de transportes", "ARN": "Aprovechamiento de Recursos Naturales", "ANP": "Área Natural Protegida", "PC": "Conservación", "PRH": "Protección de Recursos Hídricos"}
 LISTA_USOS = "En pocas palabras:\nEl listado municipal de Guadalajara tiene 28 tipos de uso de suelo.\n\nHabitacional:\n- H1: Habitacional 1\n- H2: Habitacional 2\n- H3: Habitacional 3\n- H4: Habitacional 4\n- H5: Habitacional 5\n\nComercio y servicios:\n- CS1: Comercio y Servicios de Impacto Mínimo\n- CS2: Comercio y Servicios de Impacto Bajo\n- CS3: Comercio y Servicios de Impacto Medio\n- CS4: Comercio y Servicios de Impacto Alto\n- CS5: Comercio y Servicios de Impacto Máximo\n\nIndustrial:\n- I1: Industrial de Impacto Mínimo\n- I2: Industrial de Impacto Bajo\n- I3: Industrial de Impacto Medio\n- I4: Industrial de Impacto Alto\n- I5: Industrial de Impacto Máximo\n\nEquipamiento:\n- E1: Equipamiento de Impacto Mínimo\n- E2: Equipamiento de Impacto Bajo\n- E3: Equipamiento de Impacto Medio\n- E4: Equipamiento de Impacto Alto\n- E5: Equipamiento de Impacto Máximo\n\nOtros:\n- EA: Espacios Abiertos\n- RIE: Infraestructura de instalaciones especiales\n- RIS: Infraestructura de servicios públicos\n- RIT: Infraestructura de transportes\n- ARN: Aprovechamiento de Recursos Naturales\n- ANP: Área Natural Protegida\n- PC: Conservación\n- PRH: Protección de Recursos Hídricos\n\nPara ver qué clave tiene un predio, consulta el mapa municipal: visorurbano.com/mapa"
-ESTADO_PLANES = "En pocas palabras:\nEn Guadalajara el Programa Municipal de Desarrollo Urbano se actualizó en 2026 y los planes parciales siguen vigentes sin cambios.\n\nPrograma Municipal de Desarrollo Urbano:\n- Aprobado el 30 de septiembre de 2026 (decreto D 53/18/26).\n- Publicado en la Gaceta Municipal el 20 de octubre de 2026.\n- Integra el Plan de Desarrollo Urbano de Centro de Población.\n\nPlanes parciales:\n- Publicados en la Gaceta Municipal el 5 de enero de 2018.\n- Sin actualizaciones ni modificaciones.\n\nNo tengo cargada la actualización de 2026. Sí tengo el Plan de Centro de Población 2017 y los planes parciales de Minerva (subdistritos 1 a 10) y Oblatos (1 a 5).\n\nFundamento: oficio CGGIC/DOT/1396/2026 del 3 de diciembre de 2026, Dirección de Ordenamiento del Territorio."
+ESTADO_PLANES = "En pocas palabras:\nEn Guadalajara el Programa Municipal de Desarrollo Urbano se actualizó en 2026 y los planes parciales siguen vigentes sin cambios.\n\nPrograma Municipal de Desarrollo Urbano:\n- Aprobado el 30 de septiembre de 2026 (decreto D 53/18/26).\n- Publicado en la Gaceta Municipal el 20 de octubre de 2026.\n- Integra el Plan de Desarrollo Urbano de Centro de Población.\n\nPlanes parciales:\n- Publicados en la Gaceta Municipal el 5 de enero de 2018.\n- Sin actualizaciones ni modificaciones.\n\nNo tengo cargada la actualización de 2026. Sí tengo el Plan de Centro de Población 2017 y los planes parciales de los 7 distritos urbanos.\n\nFundamento: oficio CGGIC/DOT/1396/2026 del 3 de diciembre de 2026, Dirección de Ordenamiento del Territorio."
 MAPA_USOS = "Para ver qué clave tiene un predio, consulta el mapa municipal: visorurbano.com/mapa"
 
 
@@ -530,7 +530,7 @@ def respuesta_planes(pregunta: str) -> Optional[str]:
     if re.search(r"\b(tipos?|claves?|clasificacion|listado|lista|categorias?)\b.{0,20}\busos? (de|del) suelo\b|\busos? (de|del) suelo (hay|existen)\b", t):
         return LISTA_USOS
     plan = re.search(r"\b(plan(es)? parcial(es)?|programas? (municipal(es)? )?de desarrollo urbano|plan(es)? de desarrollo urbano|pmdu|ppdu)\b", t)
-    if plan and re.search(r"\b(vigentes?|vigencia|actualiz\w*|aprob\w*|public\w*|fecha|ultim\w*|nuevos?)\b", t):
+    if plan and re.search(r"\b(vigentes?|vigencia|actualiz\w*|aprob\w*|public\w*|fecha|ultim\w*|(?<!panteon )(?<!rancho )nuevos?)\b", t):
         if re.search(r"\b(zapopan|tlaquepaque|tonala|tlajomulco|el salto)\b", t):
             return "Solo tengo cargado el estado de los planes del municipio de Guadalajara. Para otro municipio, consúltalo en su área de ordenamiento territorial."
         return ESTADO_PLANES
@@ -626,6 +626,11 @@ def _corpus_parcial(i: int) -> "Corpus":
     return _PARCIALES[i]
 
 
+# Colonias cuyo nombre también es una palabra corriente: solo cuentan si la pregunta menciona el plan parcial.
+NOMBRE_COMUN = ("oriente", "country", "balcones", "artesanos", "atlas", "transito", "independencia", "ferrocarril",
+                "abastos", "fresno", "tecnologico", "zoologico")
+
+
 def respuesta_parcial(pregunta: str) -> Optional[str]:
     t = norm(pregunta).replace("-", " ")
     if re.search(r"que (es|son|significa) (un |el |los )?plan(es)? parcial(es)?\??$", norm(pregunta)):
@@ -638,26 +643,29 @@ def respuesta_parcial(pregunta: str) -> Optional[str]:
         return None
     docs = datos["docs"]
     plano = lambda d: norm(d["nombre"]).replace("-", " ")
-    nombrado = next((d for d in sorted(docs, key=lambda d: -len(d["nombre"])) if (menciona or plano(d) not in ("oriente", "country", "balcones", "artesanos"))
+    nombrado = next((d for d in sorted(docs, key=lambda d: -len(d["nombre"])) if (menciona or plano(d) not in NOMBRE_COMUN)
                      and re.search(rf"\b{plano(d)}\b", t)), None)
     if not menciona and not nombrado:
         return None
     if re.search(r"\b(zapopan|tlaquepaque|tonala|tlajomulco|el salto)\b", t):
         return "Solo tengo planes parciales del municipio de Guadalajara."
     num = re.search(r"subdistrito (?:urbano )?(\d+)", t)
-    dist = 4 if re.search(r"oblatos|distrito (?:urbano )?4\b", t) else 2 if re.search(r"minerva|distrito (?:urbano )?2\b", t) else 0
+    sin_colonia = t.replace(plano(nombrado), " ") if nombrado else t
+    por_nombre = next((i for i, n in enumerate(DISTRITOS, 1) if re.search(rf"\b{norm(n)}\b", sin_colonia)), 0)
+    por_numero = re.search(r"distrito (?:urbano )?([1-7])\b", t)
+    dist = por_nombre or (int(por_numero.group(1)) if por_numero else 0)
     doc = nombrado or next((d for d in docs if num and d["distrito"] == dist and d["sub"] == int(num.group(1))), None)
 
     def lista(n):
         return "\n".join(f"- {d['sub']}: {d['nombre']}" for d in sorted(docs, key=lambda d: d["sub"]) if d["distrito"] == n)
 
-    asunto = re.sub(r"plan(es)? parcial(es)?( de desarrollo urbano)?|subdistritos?( urbanos?)?( \d+)?|distritos?( urbanos?)?( \d+)?|minerva|oblatos", " ", t)
-    if doc:
-        asunto = asunto.replace(plano(doc), " ")
+    asunto = re.sub(r"plan(es)? parcial(es)?( de desarrollo urbano)?|subdistritos?( urbanos?)?( \d+)?|distritos?( urbanos?)?( \d+)?", " ", sin_colonia)
+    for n in DISTRITOS:
+        asunto = re.sub(rf"\b{norm(n)}\b", " ", asunto)
     asunto = re.sub(r"\b(que|cual|cuales|como|dice|dicen|hay|es|son|tiene|tienes|tengo|cargados?|de|del|en|el|la|los|las|un|una|para|sobre|segun|colonia|mi|me|puedes?|dame|muestra|lista|guadalajara|plan|planes|y|se|por)\b", " ", asunto)
     asunto = " ".join(re.findall(r"[a-z0-9ñ]+", asunto))
     if not doc and num and not dist:
-        return "Dime de qué distrito es ese subdistrito: Minerva (2) u Oblatos (4)."
+        return "Dime de qué distrito es ese subdistrito: " + ", ".join(f"{n} ({i})" for i, n in enumerate(DISTRITOS, 1)) + "."
     if not doc and num:
         return f"No tengo el plan parcial de ese subdistrito. Del distrito {dist} tengo:\n\n{lista(dist)}"
     if doc and (not asunto or re.fullmatch(r"(zonas?|zonificacion|claves?|usos?|suelo|usos suelo|zonas claves)( .{0,10})?", asunto)):
@@ -667,7 +675,7 @@ def respuesta_parcial(pregunta: str) -> Optional[str]:
                 f"Zonas por uso de suelo:\n{filas}\n\nPara saber cuál le toca a un predio y sus medidas (COS, CUS, altura), revisa el plano de zonificación del plan o visorurbano.com/mapa.\n\n{AVISO_PARCIAL}")
     if not asunto:
         return (f"En pocas palabras:\nTengo los planes parciales de {len(docs)} subdistritos de Guadalajara. Dime cuál te interesa.\n\n"
-                f"Distrito 2 Minerva:\n{lista(2)}\n\nDistrito 4 Oblatos:\n{lista(4)}\n\n{AVISO_PARCIAL}")
+                + "\n\n".join(f"Distrito {i} {n}:\n{lista(i)}" for i, n in enumerate(DISTRITOS, 1)) + f"\n\n{AVISO_PARCIAL}")
     citado = doc or next(d for d in docs if d["distrito"] == (dist or 2))
     hallazgos = _corpus_parcial(citado["id"]).buscar(asunto, top_k=3)
     if not hallazgos:

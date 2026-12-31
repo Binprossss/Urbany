@@ -1580,9 +1580,18 @@ function cambiarSeccionPrincipal(sec) {
         }
         // Los planes parciales cargados (los mismos de rag/parciales.json, que no se publica).
         const PLANES_PARCIALES = [
+            ['Distrito 1 · Centro Metropolitano', ['Chapultepec Norte', 'Colinas de La Normal', 'Centro Médico', 'Santa Teresita', 'Centro Histórico',
+                'Analco', 'La Moderna', 'Agua Azul']],
             ['Distrito 2 · Minerva', ['Colomos', 'Colomos Providencia', 'Country', 'Jardines del Country-Atemajac', 'Colinas de San Javier',
                 'Circunvalación-Vallarta', 'Arcos-Ladrón de Guevara', 'Chapalita', 'Jardines del Bosque', 'Bosques de La Victoria']],
-            ['Distrito 4 · Oblatos', ['La Barranca', 'Panteón Nuevo', 'Artesanos', 'Balcones', 'Oriente']]
+            ['Distrito 3 · Huentitán', ['Huentitán El Bajo', 'Zoológico', 'Lomas del Paraíso', 'Rancho Nuevo', 'La Federacha',
+                'Tránsito', 'Independencia']],
+            ['Distrito 4 · Oblatos', ['La Barranca', 'Panteón Nuevo', 'Artesanos', 'Balcones', 'Oriente']],
+            ['Distrito 5 · Olímpica', ['Santa María', 'San Martín', 'San Juan Bosco', 'San Andrés', 'Tecnológico',
+                'Medrano', 'González Gallo', 'Lomas del Paradero', 'Atlas']],
+            ['Distrito 6 · Tetlán', ['Hermosa Provincia', 'Presa de Osorio', 'San Rafael', 'Poblado de Tetlán']],
+            ['Distrito 7 · Cruz del Sur', ['Fresno', 'Ferrocarril', 'Abastos', 'Zona Industrial-El Deán', 'Álamo-La Nogalera',
+                'Sauz-Cruz del Sur', 'Lomas de Polanco', 'Echeverría-5 de Mayo', 'Nueva España-Emiliano Zapata', 'Miravalle']]
         ];
         function mostrarPlanesParciales() {
             document.getElementById('ub-planes')?.remove();
