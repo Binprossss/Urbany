@@ -17,7 +17,7 @@
   function plainDom(node) {
     var w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, null), n, list = [];
     while ((n = w.nextNode())) list.push(n);
-    list.forEach(function (x) { x.nodeValue = plain(x.nodeValue); });
+    list.forEach(function (x) { if (!/^https?:\/\/\S+$/i.test(x.nodeValue)) x.nodeValue = plain(x.nodeValue); });
     return node;
   }
 

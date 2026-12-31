@@ -650,3 +650,5 @@ input, textarea, select, button, option {
 #ub-planes button:hover{border-color:#b91c1c;color:#b91c1c}
 
 body:not([data-urbin-nivel="tecnico"]) button[data-args*="parciales"]{display:none!important}
+.ub-link-previews .ub-link-preview.ub-link-preview-mapa,#panel-chat #chat-history .ub-link-preview.ub-link-preview-mapa{grid-column:1/-1;width:100%!important;height:auto!important;min-height:0!important;padding:4px!important}
+.ub-link-previews .ub-link-preview-mapa .ub-link-preview-image,#panel-chat #chat-history .ub-link-preview-mapa .ub-link-preview-image{width:100%!important;height:auto!important;max-height:320px!important;flex:1 1 auto!important;object-fit:contain!important}

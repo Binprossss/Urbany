@@ -2348,12 +2348,20 @@ function cambiarSeccionPrincipal(sec) {
                         thumb.alt = 'Vista previa de ' + parsed.hostname;
                         thumb.loading = 'lazy';
                         thumb.referrerPolicy = 'no-referrer';
-                        thumb.src = 'https://s.wordpress.com/mshots/v1/' + encodeURIComponent(url) + '?w=900';
+                        const paginaMapa = /GacetaTomoVEjemplar29Octubre20-2026\.pdf#page=(\d+)$/.exec(url);
+                        if (paginaMapa) {
+                            card.classList.add('ub-link-preview-mapa');
+                            thumb.alt = 'Vista previa del mapa, página ' + paginaMapa[1];
+                            thumb.src = 'img/mapas/pag-' + paginaMapa[1] + '.jpg';
+                        } else {
+                            thumb.src = 'https://s.wordpress.com/mshots/v1/' + encodeURIComponent(url) + '?w=900';
+                        }
                         thumb.addEventListener('error', () => {
                             if (thumb.dataset.fallback) { thumb.hidden = true; return; }
                             thumb.dataset.fallback = '1';
                             thumb.src = 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(parsed.hostname) + '&sz=128';
                             thumb.classList.add('ub-link-preview-favicon');
+                            card.classList.remove('ub-link-preview-mapa');
                         });
                         card.appendChild(thumb);
                         previews.appendChild(card);
