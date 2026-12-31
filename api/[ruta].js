@@ -133,8 +133,8 @@ rutas['ub-chat'] = async (req, res) => {
     // La memoria de la conversación la guarda el navegador y viaja en cada consulta (el servidor no guarda nada).
     const memoria = d.memoria && typeof d.memoria === 'object' && JSON.stringify(d.memoria).length < 4000 ? d.memoria : null;
     // Dictamen Territorial y Zonificación PPDU son exclusivas del modo técnico.
-    const textoControl = pregunta.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
-    const consultaTerritorialRestringida = /\\b(dictamen(es)?|zonificacion|ppdu|plan(es)? parcial(es)?|uso(s)? de suelo|uso(s)? y destino(s)?|cos|cus)\\b/.test(textoControl);
+    const textoControl = pregunta.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const consultaTerritorialRestringida = /\b(dictamen(es)?|zonificacion|ppdu|plan(es)? parcial(es)?|uso(s)? de suelo|uso(s)? y destino(s)?|cos|cus)\b/.test(textoControl);
     const modoTecnico = !!memoria && memoria.nivel === 'tecnico';
     if (consultaTerritorialRestringida && !modoTecnico) {
       return json(res, 200, { respuesta_texto: 'Esta consulta está disponible exclusivamente en modo técnico.', memoria, solo_tecnico: true, bloqueado: true });
