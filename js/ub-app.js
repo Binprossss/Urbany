@@ -1600,25 +1600,29 @@ function cambiarSeccionPrincipal(sec) {
             const titulo = document.createElement('h3');
             titulo.textContent = '¿Cuál plan parcial necesitas?';
             lista.appendChild(titulo);
+            // Un botón por distrito; al abrirlo se ven sus subdistritos (van en orden: la posición es su número).
             PLANES_PARCIALES.forEach(([distrito, nombres]) => {
-                const subtitulo = document.createElement('h4');
-                subtitulo.textContent = distrito;
-                lista.appendChild(subtitulo);
-                nombres.forEach((nombre) => {
+                const grupo = document.createElement('details');
+                grupo.name = 'ub-distrito'; // solo uno abierto a la vez
+                const encabezado = document.createElement('summary');
+                encabezado.textContent = distrito;
+                grupo.appendChild(encabezado);
+                nombres.forEach((nombre, i) => {
                     const boton = document.createElement('button');
                     boton.type = 'button';
-                    boton.textContent = nombre;
+                    boton.textContent = `${i + 1} · ${nombre}`;
                     boton.addEventListener('click', () => {
                         if (isApiBusy) return;
                         lista.remove();
                         ejecutarEnvioConsulta(`¿Qué zonas tiene el plan parcial de ${nombre}?`);
                     });
-                    lista.appendChild(boton);
+                    grupo.appendChild(boton);
                 });
+                lista.appendChild(grupo);
             });
             chatHistoryOlmos.appendChild(lista);
             lista.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            lista.querySelector('button').focus({ preventScroll: true });
+            lista.querySelector('summary').focus({ preventScroll: true });
         }
         function ejecutarConsultaRapida(tipo) {
             if (tipo === 'parciales') { mostrarPlanesParciales(); return; }

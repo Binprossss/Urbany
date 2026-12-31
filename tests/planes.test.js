@@ -106,3 +106,13 @@ test('una colonia con nombre común no desvía otras preguntas', async () => {
     assert.doesNotMatch(await responder(q), /zonas con clave/, q);
   }
 });
+
+test('la lista del visor numera cada subdistrito como en su plan', () => {
+  const app = require('node:fs').readFileSync('js/ub-app.js', 'utf8');
+  const lista = new Function(`return ${app.match(/const PLANES_PARCIALES = (\[[\s\S]*?\n {8}\]);/)[1]}`)();
+  const { docs } = require('../rag/parciales.json');
+  lista.forEach(([distrito, nombres], i) => {
+    assert.ok(distrito.startsWith(`Distrito ${i + 1} ·`), distrito);
+    assert.deepStrictEqual(nombres, docs.filter((d) => d.distrito === i + 1).sort((a, b) => a.sub - b.sub).map((d) => d.nombre));
+  });
+});

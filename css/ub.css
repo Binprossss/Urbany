@@ -698,6 +698,11 @@ input, textarea, select, button, option {
 /* Lista para elegir un plan parcial */
 #ub-planes{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-top:12px}
 #ub-planes h3{font-size:14px;font-weight:700;color:#0f172a;margin:0}
-#ub-planes h4{font-size:11px;font-weight:700;text-transform:uppercase;color:#64748b;margin:10px 0 6px}
-#ub-planes button{border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#1e293b;font-size:12px;font-weight:600;padding:7px 10px;margin:0 6px 6px 0;cursor:pointer}
+#ub-planes details{margin-top:8px}
+#ub-planes summary{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#1e293b;font-size:13px;font-weight:700;padding:10px 12px;cursor:pointer;list-style:none}
+#ub-planes summary::-webkit-details-marker{display:none}
+#ub-planes summary::after{content:'▾';color:#64748b}
+#ub-planes details[open] summary::after{content:'▴'}
+#ub-planes summary:hover{border-color:#b91c1c;color:#b91c1c}
+#ub-planes button{display:block;width:100%;text-align:left;border:1px solid #e2e8f0;border-radius:8px;background:#fff;color:#1e293b;font-size:12px;font-weight:600;padding:8px 12px;margin-top:4px;cursor:pointer}
 #ub-planes button:hover{border-color:#b91c1c;color:#b91c1c}
