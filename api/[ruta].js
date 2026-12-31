@@ -132,6 +132,13 @@ rutas['ub-chat'] = async (req, res) => {
     if (!coordsValidas(lat, lon)) { lat = null; lon = null; }
     // La memoria de la conversación la guarda el navegador y viaja en cada consulta (el servidor no guarda nada).
     const memoria = d.memoria && typeof d.memoria === 'object' && JSON.stringify(d.memoria).length < 4000 ? d.memoria : null;
+    // Dictamen Territorial y Zonificación PPDU son exclusivas del modo técnico.
+    const textoControl = pregunta.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+    const consultaTerritorialRestringida = /\\b(dictamen(es)?|zonificacion|ppdu|plan(es)? parcial(es)?|uso(s)? de suelo|uso(s)? y destino(s)?|cos|cus)\\b/.test(textoControl);
+    const modoTecnico = !!memoria && memoria.nivel === 'tecnico';
+    if (consultaTerritorialRestringida && !modoTecnico) {
+      return json(res, 200, { respuesta_texto: 'Esta consulta está disponible exclusivamente en modo técnico.', memoria, solo_tecnico: true, bloqueado: true });
+    }
     const base = await responderChat(cargarCorpus(), { pregunta, lat, lon, previa, memoria });
     // Dictamen, PPDU y el análisis de un punto del mapa exigen CUDA: sin él no se contestan.
     const texto = pregunta.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
