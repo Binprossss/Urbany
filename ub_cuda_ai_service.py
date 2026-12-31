@@ -598,14 +598,17 @@ async def chat_endpoint(request: Request):
         es_mapa = con_punto and respuestas.pregunta_de_predio(pregunta)
         texto = respuestas.norm(pregunta)
         es_dictamen = bool(re.search(r"\b(dictamen|ppdu|plan(es)? parcial(es)?)\b", texto)) and not re.search(r"\b(que (es|son|significa\w*)|cuesta|costo)\b", texto)
+        memoria = data.get("memoria")
+        modo_tecnico = isinstance(memoria, dict) and memoria.get("nivel") == "tecnico"
+        if es_dictamen and not modo_tecnico:
+            return {"respuesta_texto": "Esta consulta está disponible exclusivamente en modo técnico.", "solo_tecnico": True, "bloqueado": True}
         if (es_mapa or es_dictamen) and not CUDA_AVAILABLE:
             return {"respuesta_texto": "CUDA no está conectado, así que no contesto sobre dictámenes, PPDU ni puntos del mapa. Conecta el motor CUDA y vuelve a preguntar.", "sin_cuda": True}
         if es_mapa:
             loop = asyncio.get_running_loop()
             gis = await loop.run_in_executor(None, respuestas.consultar_gis, lat, lon)
         base = respuestas.responder_chat(corpus, pregunta, lat, lon, session_id, gis)
-        memoria = data.get("memoria")
-        if not (isinstance(memoria, dict) and memoria.get("nivel") == "tecnico"):
+        if not modo_tecnico:
             return base  # modo simple: solo RAG
         loop = asyncio.get_running_loop()
         texto_llm = await loop.run_in_executor(None, redactar_tecnico, pregunta, base.get("respuesta_texto", ""))
