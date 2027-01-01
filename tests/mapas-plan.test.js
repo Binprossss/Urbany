@@ -56,3 +56,10 @@ test('en modo técnico el motor base no agrega los mapas pedidos', async () => {
   const r = await preguntar('Muéstrame el mapa 10.2', { nivel: 'tecnico' });
   assert.doesNotMatch(r.respuesta_texto, /Mapas del Programa/);
 });
+
+test('un mapa de otro municipio se aclara en lugar de anotarlo', async () => {
+  for (const memoria of [undefined, { nivel: 'tecnico' }]) {
+    const r = await preguntar('mapa de Zapopan centro', memoria);
+    assert.match(r.respuesta_texto, /Solo tengo mapas y planes del municipio de Guadalajara/);
+  }
+});
