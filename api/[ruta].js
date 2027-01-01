@@ -5,7 +5,7 @@ const { cargarCorpus, responderChat, textoAforo, textoDocumento, preguntaDePredi
 const { json, readJson, readRaw, parseMultipart, numeroOpcional, coordsValidas, ipDe, permitir, agotado, configLimites, mismoOrigen, bloquear, MAX_BODY } = http;
 const { mejorarRespuesta } = llm;
 const openaiWeb = require('../lib/ub-openai');
-const { buscarMapas, pideMapa, bloqueMapas } = require('../lib/ub-mapas');
+const { buscarMapas, buscarPlanes, pideMapa, bloqueMapas, bloquePlanes } = require('../lib/ub-mapas');
 const rutas = Object.create(null);
 
 {
@@ -148,9 +148,9 @@ rutas['ub-chat'] = async (req, res) => {
 
     // Los mapas oficiales solo se adjuntan ante una petición explícita y en modo técnico.
     if (tecnico && pideMapa(pregunta)) {
-      const hallados = buscarMapas(pregunta);
+      const planes = buscarPlanes(pregunta);\n      const hallados = buscarMapas(pregunta);
       const fuenteMapas = 'https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoVEjemplar29Octubre20-2026.pdf';
-      if (hallados.length) {
+      if (planes.length) {\n        const bloque = bloquePlanes(planes);\n        out = { ...out, respuesta_texto: [out.respuesta_texto, bloque].filter(Boolean).join('\\n\\n'), planes_parciales: planes.map(({ id, distrito, sub, nombre, title }) => ({ id, distrito, sub, nombre, title })) };\n      }\n      if (hallados.length) {
         const bloque = bloqueMapas(hallados, fuenteMapas);
         out = { ...out, respuesta_texto: [out.respuesta_texto, bloque].filter(Boolean).join('\n\n'), mapas_oficiales: hallados };
       } else {
