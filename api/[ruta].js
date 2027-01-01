@@ -5,7 +5,7 @@ const { cargarCorpus, responderChat, textoAforo, textoDocumento, preguntaDePredi
 const { json, readJson, readRaw, parseMultipart, numeroOpcional, coordsValidas, ipDe, permitir, agotado, configLimites, mismoOrigen, bloquear, MAX_BODY } = http;
 const { mejorarRespuesta } = llm;
 const openaiWeb = require('../lib/ub-openai');
-const { buscarMapas, buscarPlanes, pideMapa, bloqueMapas, bloquePlanes } = require('../lib/ub-mapas');
+const { buscarMapas, buscarPlanes, pideMapa, bloqueMapas, bloquePlanes, pideCatalogo } = require('../lib/ub-mapas');
 const rutas = Object.create(null);
 
 {
@@ -125,6 +125,7 @@ rutas['ub-chat'] = async (req, res) => {
       return json(res, 200, { respuesta_texto: 'Esta consulta está disponible exclusivamente en modo técnico.', memoria, solo_tecnico: true, bloqueado: true });
     }
     const base = await responderChat(cargarCorpus(), { pregunta, lat, lon, previa, memoria });
+    if (pideCatalogo(pregunta)) return json(res, 200, base);
     const texto = pregunta.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const esDictamen = /\b(dictamen|ppdu|plan(es)? parcial(es)?)\b/.test(texto) && !/\b(que (es|son|significa\w*)|cuesta|costo)\b/.test(texto);
     const esMapa = esDictamen || (lat !== null && lon !== null && preguntaDePredio(pregunta));
@@ -162,7 +163,7 @@ rutas['ub-chat'] = async (req, res) => {
       } else {
         out = { ...out, mapas_oficiales: [] };
       }
-      if (bloques.length) out = { ...out, respuesta_texto: [out.respuesta_texto, ...bloques].filter(Boolean).join('\n\n') };
+      if (bloques.length) out = { ...out, respuesta_texto: [/^No tengo eso cargado/.test(out.respuesta_texto) ? '' : out.respuesta_texto, ...bloques].filter(Boolean).join('\n\n') };
     }
 
     const estadoRag = base.datos_normativos && base.datos_normativos.status;

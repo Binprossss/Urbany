@@ -652,3 +652,6 @@ input, textarea, select, button, option {
 body:not([data-urbin-nivel="tecnico"]) button[data-args*="parciales"]{display:none!important}
 .ub-link-previews .ub-link-preview.ub-link-preview-mapa,#panel-chat #chat-history .ub-link-preview.ub-link-preview-mapa{grid-column:1/-1;width:100%!important;height:auto!important;min-height:0!important;padding:4px!important}
 .ub-link-previews .ub-link-preview-mapa .ub-link-preview-image,#panel-chat #chat-history .ub-link-preview-mapa .ub-link-preview-image{width:100%!important;height:auto!important;max-height:320px!important;flex:1 1 auto!important;object-fit:contain!important}
+html:root body .ub-mapa-flecha{display:inline-block;margin:0 0 0 4px;padding:2px 8px;border:0!important;background:transparent!important;box-shadow:none;color:#D7150E!important;font-size:22px!important;line-height:1;font-weight:700;cursor:pointer;vertical-align:middle;transition:transform .15s}
+html:root body .ub-mapa-flecha:hover,html:root body .ub-mapa-flecha:focus-visible{transform:translateX(4px)}
+html:root body .ub-mapa-flecha::before{content:"\2192";color:#D7150E;font-size:24px;font-weight:700}

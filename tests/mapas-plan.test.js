@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const { buscarMapas, bloqueMapas } = require('../lib/ub-mapas');
 const { responderChat, cargarCorpus } = require('../lib/ub-normativa');
 const mapas = require('../rag/mapas.json');
-const preguntar = (pregunta) => responderChat(cargarCorpus(), { pregunta });
+const preguntar = (pregunta, memoria) => responderChat(cargarCorpus(), { pregunta, memoria });
 
 test('cada mapa apunta a la página donde está su título en el programa', () => {
   const paginas = fs.readFileSync('textos/programa-municipal-2026.txt', 'utf8').split('\f');
@@ -33,4 +33,26 @@ test('una descripción de CUDA solo se muestra si alguien la marcó como revisad
   const revisado = bloqueMapas([{ ...m, revisado: true }], 'u');
   assert.match(revisado, /colores por zona/);
   assert.doesNotMatch(revisado, /revisada/);
+});
+
+test('si piden el mapa sin decir cuál, URBIN lista todos con su capítulo', async () => {
+  for (const q of ['muestrame el mapa', 'Muéstrame los mapas', '¿Qué mapas hay?']) {
+    const r = await preguntar(q);
+    for (const m of mapas) assert.ok(r.respuesta_texto.includes(`Mapa ${m.mapa},`), `${q} ${m.mapa}`);
+    assert.match(r.respuesta_texto, /Capítulo 5, participación social/);
+    assert.doesNotMatch(r.respuesta_texto, /#page=/);
+  }
+  assert.doesNotMatch((await preguntar('Muéstrame el mapa 5.1')).respuesta_texto, /Toca la flecha/);
+});
+
+test('los planes parciales no responden por otros municipios ni por preguntas sueltas', () => {
+  const { buscarPlanes } = require('../lib/ub-mapas');
+  assert.equal(buscarPlanes('mapa de Zapopan centro').length, 0);
+  assert.equal(buscarPlanes('hola').length, 0);
+  assert.ok(buscarPlanes('mapa del distrito 2').every((p) => Number(p.distrito) === 2));
+});
+
+test('en modo técnico el motor base no agrega los mapas pedidos', async () => {
+  const r = await preguntar('Muéstrame el mapa 10.2', { nivel: 'tecnico' });
+  assert.doesNotMatch(r.respuesta_texto, /Mapas del Programa/);
 });
