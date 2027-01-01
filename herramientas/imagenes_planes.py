@@ -89,7 +89,7 @@ def main():
                 if zona is None:
                     raise ValueError("no se encontró la zonificación secundaria")
                 matriz = buscar_pagina(textos, plan["matriz_usos"], "HABITACIONAL 1 (H1) HABITACIONAL 2")
-                laminas = [i + 1 for i, p in enumerate(doc) if max(p.rect.width, p.rect.height) > 1100]
+                laminas = [i + 1 for i, p in enumerate(doc) if max(p.rect.width, p.rect.height) > 1100][-1:]
                 base = pdf.stem
                 for numero in [zona, *laminas]:
                     guardar_imagen(doc[numero - 1], salida / f"{base}-{numero}.jpg")
