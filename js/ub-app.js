@@ -2365,7 +2365,12 @@ function cambiarSeccionPrincipal(sec) {
                         thumb.loading = 'lazy';
                         thumb.referrerPolicy = 'no-referrer';
                         const paginaMapa = /GacetaTomoVEjemplar29Octubre20-2026\.pdf#page=(\d+)$/.exec(url);
-                        if (paginaMapa) {
+                        const paginaPlan = /\/(GacetaTomoIEjemplar1[^/#]*Enero5-2018)\.pdf#page=(\d+)$/.exec(url);
+                        if (paginaPlan) {
+                            card.classList.add('ub-link-preview-mapa');
+                            thumb.alt = 'Vista previa del plan parcial, página ' + paginaPlan[2];
+                            thumb.src = 'img/planes/' + paginaPlan[1] + '-' + paginaPlan[2] + '.jpg';
+                        } else if (paginaMapa) {
                             card.classList.add('ub-link-preview-mapa');
                             thumb.alt = 'Vista previa del mapa, página ' + paginaMapa[1];
                             thumb.src = 'img/mapas/pag-' + paginaMapa[1] + '.jpg';

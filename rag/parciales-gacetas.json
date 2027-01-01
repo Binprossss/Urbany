@@ -1,0 +1,373 @@
+[
+ {
+  "distrito": 1,
+  "sub": 1,
+  "gaceta": "GacetaTomoIEjemplar1Enero5-2018.pdf",
+  "zonificacion": 241,
+  "matriz_usos": 302
+ },
+ {
+  "distrito": 1,
+  "sub": 2,
+  "gaceta": "GacetaTomoIEjemplar1Secc1aEnero5-2018.pdf",
+  "zonificacion": 240,
+  "matriz_usos": 301
+ },
+ {
+  "distrito": 1,
+  "sub": 3,
+  "gaceta": "GacetaTomoIEjemplar1Secc2aEnero5-2018.pdf",
+  "zonificacion": 241,
+  "matriz_usos": 302
+ },
+ {
+  "distrito": 1,
+  "sub": 4,
+  "gaceta": "GacetaTomoIEjemplar1Secc3aEnero5-2018.pdf",
+  "zonificacion": 239,
+  "matriz_usos": 300
+ },
+ {
+  "distrito": 1,
+  "sub": 5,
+  "gaceta": "GacetaTomoIEjemplar1Secc4aEnero5-2018.pdf",
+  "zonificacion": 246,
+  "matriz_usos": 307
+ },
+ {
+  "distrito": 1,
+  "sub": 6,
+  "gaceta": "GacetaTomoIEjemplar1Secc5aEnero5-2018.pdf",
+  "zonificacion": 240,
+  "matriz_usos": 301
+ },
+ {
+  "distrito": 1,
+  "sub": 7,
+  "gaceta": "GacetaTomoIEjemplar1Secc6aEnero5-2018.pdf",
+  "zonificacion": 238,
+  "matriz_usos": 299
+ },
+ {
+  "distrito": 1,
+  "sub": 8,
+  "gaceta": "GacetaTomoIEjemplar1Secc7aEnero5-2018.pdf",
+  "zonificacion": 238,
+  "matriz_usos": 299
+ },
+ {
+  "distrito": 2,
+  "sub": 1,
+  "gaceta": "GacetaTomoIEjemplar1Secc8aEnero5-2018.pdf",
+  "zonificacion": 236,
+  "matriz_usos": 260
+ },
+ {
+  "distrito": 2,
+  "sub": 2,
+  "gaceta": "GacetaTomoIEjemplar1Secc9aEnero5-2018.pdf",
+  "zonificacion": 239,
+  "matriz_usos": 297
+ },
+ {
+  "distrito": 2,
+  "sub": 3,
+  "gaceta": "GacetaTomoIEjemplar1Secc10aEnero5-2018.pdf",
+  "zonificacion": 239,
+  "matriz_usos": 297
+ },
+ {
+  "distrito": 2,
+  "sub": 4,
+  "gaceta": "GacetaTomoIEjemplar1Secc11aEnero5-2018.pdf",
+  "zonificacion": 237,
+  "matriz_usos": 298
+ },
+ {
+  "distrito": 2,
+  "sub": 5,
+  "gaceta": "GacetaTomoIEjemplar1Secc12aEnero5-2018.pdf",
+  "zonificacion": 237,
+  "matriz_usos": 294
+ },
+ {
+  "distrito": 2,
+  "sub": 6,
+  "gaceta": "GacetaTomoIEjemplar1Secc13aEnero5-2018.pdf",
+  "zonificacion": 241,
+  "matriz_usos": 302
+ },
+ {
+  "distrito": 2,
+  "sub": 7,
+  "gaceta": "GacetaTomoIEjemplar1Secc14aEnero5-2018.pdf",
+  "zonificacion": 241,
+  "matriz_usos": 302
+ },
+ {
+  "distrito": 2,
+  "sub": 8,
+  "gaceta": "GacetaTomoIEjemplar1Secc15aEnero5-2018.pdf",
+  "zonificacion": 237,
+  "matriz_usos": 298
+ },
+ {
+  "distrito": 2,
+  "sub": 9,
+  "gaceta": "GacetaTomoIEjemplar1Secc16aEnero5-2018.pdf",
+  "zonificacion": 236,
+  "matriz_usos": 297
+ },
+ {
+  "distrito": 2,
+  "sub": 10,
+  "gaceta": "GacetaTomoIEjemplar1Secc17aEnero5-2018.pdf",
+  "zonificacion": 233,
+  "matriz_usos": 291
+ },
+ {
+  "distrito": 3,
+  "sub": 1,
+  "gaceta": "GacetaTomoIEjemplar1Secc18aEnero5-2018.pdf",
+  "zonificacion": 237,
+  "matriz_usos": 298
+ },
+ {
+  "distrito": 3,
+  "sub": 2,
+  "gaceta": "GacetaTomoIEjemplar1Secc19aEnero5-2018.pdf",
+  "zonificacion": 235,
+  "matriz_usos": 296
+ },
+ {
+  "distrito": 3,
+  "sub": 3,
+  "gaceta": "GacetaTomoIEjemplar1Secc20aEnero5-2018.pdf",
+  "zonificacion": 234,
+  "matriz_usos": 295
+ },
+ {
+  "distrito": 3,
+  "sub": 4,
+  "gaceta": "GacetaTomoIEjemplar1Secc21aEnero5-2018.pdf",
+  "zonificacion": 232,
+  "matriz_usos": 290
+ },
+ {
+  "distrito": 3,
+  "sub": 5,
+  "gaceta": "GacetaTomoIEjemplar1Secc22aEnero5-2018.pdf",
+  "zonificacion": 231,
+  "matriz_usos": 289
+ },
+ {
+  "distrito": 3,
+  "sub": 6,
+  "gaceta": "GacetaTomoIEjemplar1Secc23aEnero5-2018.pdf",
+  "zonificacion": 235,
+  "matriz_usos": 294
+ },
+ {
+  "distrito": 3,
+  "sub": 7,
+  "gaceta": "GacetaTomoIEjemplar1Secc24aEnero5-2018.pdf",
+  "zonificacion": 232,
+  "matriz_usos": 290
+ },
+ {
+  "distrito": 4,
+  "sub": 1,
+  "gaceta": "GacetaTomoIEjemplar1Secc25aEnero5-2018.pdf",
+  "zonificacion": 232,
+  "matriz_usos": 290
+ },
+ {
+  "distrito": 4,
+  "sub": 2,
+  "gaceta": "GacetaTomoIEjemplar1Secc26aEnero5-2018.pdf",
+  "zonificacion": 231,
+  "matriz_usos": 289
+ },
+ {
+  "distrito": 4,
+  "sub": 3,
+  "gaceta": "GacetaTomoIEjemplar1Secc27aEnero5-2018.pdf",
+  "zonificacion": 231,
+  "matriz_usos": 289
+ },
+ {
+  "distrito": 4,
+  "sub": 4,
+  "gaceta": "GacetaTomoIEjemplar1Secc28aEnero5-2018.pdf",
+  "zonificacion": 234,
+  "matriz_usos": 295
+ },
+ {
+  "distrito": 4,
+  "sub": 5,
+  "gaceta": "GacetaTomoIEjemplar1Secc29aEnero5-2018.pdf",
+  "zonificacion": 232,
+  "matriz_usos": 290
+ },
+ {
+  "distrito": 5,
+  "sub": 1,
+  "gaceta": "GacetaTomoIEjemplar1Secc30aEnero5-2018.pdf",
+  "zonificacion": 232,
+  "matriz_usos": 290
+ },
+ {
+  "distrito": 5,
+  "sub": 2,
+  "gaceta": "GacetaTomoIEjemplar1Secc31aEnero5-2018.pdf",
+  "zonificacion": 234,
+  "matriz_usos": 295
+ },
+ {
+  "distrito": 5,
+  "sub": 3,
+  "gaceta": "GacetaTomoIEjemplar1Secc32aEnero5-2018.pdf",
+  "zonificacion": 232,
+  "matriz_usos": 290
+ },
+ {
+  "distrito": 5,
+  "sub": 4,
+  "gaceta": "GacetaTomoIEjemplar1Secc33aEnero5-2018.pdf",
+  "zonificacion": 234,
+  "matriz_usos": 295
+ },
+ {
+  "distrito": 5,
+  "sub": 5,
+  "gaceta": "GacetaTomoIEjemplar1Secc34aEnero5-2018.pdf",
+  "zonificacion": 231,
+  "matriz_usos": 289
+ },
+ {
+  "distrito": 5,
+  "sub": 6,
+  "gaceta": "GacetaTomoIEjemplar1Secc35aEnero5-2018.pdf",
+  "zonificacion": 234,
+  "matriz_usos": 295
+ },
+ {
+  "distrito": 5,
+  "sub": 7,
+  "gaceta": "GacetaTomoIEjemplar1Secc36aEnero5-2018.pdf",
+  "zonificacion": 231,
+  "matriz_usos": 289
+ },
+ {
+  "distrito": 5,
+  "sub": 8,
+  "gaceta": "GacetaTomoIEjemplar1Secc37aEnero5-2018.pdf",
+  "zonificacion": 231,
+  "matriz_usos": 289
+ },
+ {
+  "distrito": 5,
+  "sub": 9,
+  "gaceta": "GacetaTomoIEjemplar1Secc38aEnero5-2018.pdf",
+  "zonificacion": 230,
+  "matriz_usos": 288
+ },
+ {
+  "distrito": 6,
+  "sub": 1,
+  "gaceta": "GacetaTomoIEjemplar1Secc39aEnero5-2018.pdf",
+  "zonificacion": 230,
+  "matriz_usos": 288
+ },
+ {
+  "distrito": 6,
+  "sub": 2,
+  "gaceta": "GacetaTomoIEjemplar1Secc40aEnero5-2018.pdf",
+  "zonificacion": 232,
+  "matriz_usos": 293
+ },
+ {
+  "distrito": 6,
+  "sub": 3,
+  "gaceta": "GacetaTomoIEjemplar1Secc41aEnero5-2018.pdf",
+  "zonificacion": 229,
+  "matriz_usos": 287
+ },
+ {
+  "distrito": 6,
+  "sub": 4,
+  "gaceta": "GacetaTomoIEjemplar1Secc42aEnero5-2018.pdf",
+  "zonificacion": 232,
+  "matriz_usos": 293
+ },
+ {
+  "distrito": 7,
+  "sub": 1,
+  "gaceta": "GacetaTomoIEjemplar1Secc43aEnero5-2018.pdf",
+  "zonificacion": 235,
+  "matriz_usos": 293
+ },
+ {
+  "distrito": 7,
+  "sub": 2,
+  "gaceta": "GacetaTomoIEjemplar1Secc44aEnero5-2018.pdf",
+  "zonificacion": 235,
+  "matriz_usos": 293
+ },
+ {
+  "distrito": 7,
+  "sub": 3,
+  "gaceta": "GacetaTomoIEjemplar1Secc45aEnero5-2018.pdf",
+  "zonificacion": 234,
+  "matriz_usos": 292
+ },
+ {
+  "distrito": 7,
+  "sub": 4,
+  "gaceta": "GacetaTomoIEjemplar1Secc46aEnero5-2018.pdf",
+  "zonificacion": 234,
+  "matriz_usos": 292
+ },
+ {
+  "distrito": 7,
+  "sub": 5,
+  "gaceta": "GacetaTomoIEjemplar1Secc47aEnero5-2018.pdf",
+  "zonificacion": 235,
+  "matriz_usos": 293
+ },
+ {
+  "distrito": 7,
+  "sub": 6,
+  "gaceta": "GacetaTomoIEjemplar1Secc48aEnero5-2018.pdf",
+  "zonificacion": 233,
+  "matriz_usos": 291
+ },
+ {
+  "distrito": 7,
+  "sub": 7,
+  "gaceta": "GacetaTomoIEjemplar1Secc49aEnero5-2018.pdf",
+  "zonificacion": 234,
+  "matriz_usos": 292
+ },
+ {
+  "distrito": 7,
+  "sub": 8,
+  "gaceta": "GacetaTomoIEjemplar1Secc50aEnero5-2018.pdf",
+  "zonificacion": 234,
+  "matriz_usos": 292
+ },
+ {
+  "distrito": 7,
+  "sub": 9,
+  "gaceta": "GacetaTomoIEjemplar1Secc51aEnero5-2018.pdf",
+  "zonificacion": 234,
+  "matriz_usos": 292
+ },
+ {
+  "distrito": 7,
+  "sub": 10,
+  "gaceta": "GacetaTomoIEjemplar1Secc52aEnero5-2018.pdf",
+  "zonificacion": 233,
+  "matriz_usos": 291
+ }
+]

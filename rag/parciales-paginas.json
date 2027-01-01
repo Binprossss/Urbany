@@ -1,0 +1,532 @@
+[
+ {
+  "distrito": 1,
+  "sub": 1,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Enero5-2018.pdf",
+  "zonificacion": 241,
+  "matriz_usos": 302,
+  "laminas": [
+   301
+  ]
+ },
+ {
+  "distrito": 1,
+  "sub": 2,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc1aEnero5-2018.pdf",
+  "zonificacion": 240,
+  "matriz_usos": 301,
+  "laminas": [
+   300
+  ]
+ },
+ {
+  "distrito": 1,
+  "sub": 3,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc2aEnero5-2018.pdf",
+  "zonificacion": 241,
+  "matriz_usos": 302,
+  "laminas": [
+   301
+  ]
+ },
+ {
+  "distrito": 1,
+  "sub": 4,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc3aEnero5-2018.pdf",
+  "zonificacion": 239,
+  "matriz_usos": 300,
+  "laminas": [
+   299
+  ]
+ },
+ {
+  "distrito": 1,
+  "sub": 5,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc4aEnero5-2018.pdf",
+  "zonificacion": 246,
+  "matriz_usos": 307,
+  "laminas": [
+   306
+  ]
+ },
+ {
+  "distrito": 1,
+  "sub": 6,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc5aEnero5-2018.pdf",
+  "zonificacion": 240,
+  "matriz_usos": 301,
+  "laminas": [
+   300
+  ]
+ },
+ {
+  "distrito": 1,
+  "sub": 7,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc6aEnero5-2018.pdf",
+  "zonificacion": 238,
+  "matriz_usos": 299,
+  "laminas": [
+   298
+  ]
+ },
+ {
+  "distrito": 1,
+  "sub": 8,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc7aEnero5-2018.pdf",
+  "zonificacion": 238,
+  "matriz_usos": 299,
+  "laminas": [
+   298
+  ]
+ },
+ {
+  "distrito": 2,
+  "sub": 1,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc8aEnero5-2018.pdf",
+  "zonificacion": 237,
+  "matriz_usos": 294,
+  "laminas": [
+   293
+  ]
+ },
+ {
+  "distrito": 2,
+  "sub": 2,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc9aEnero5-2018.pdf",
+  "zonificacion": 239,
+  "matriz_usos": 297,
+  "laminas": [
+   296
+  ]
+ },
+ {
+  "distrito": 2,
+  "sub": 3,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc10aEnero5-2018.pdf",
+  "zonificacion": 239,
+  "matriz_usos": 297,
+  "laminas": [
+   296
+  ]
+ },
+ {
+  "distrito": 2,
+  "sub": 4,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc11aEnero5-2018.pdf",
+  "zonificacion": 237,
+  "matriz_usos": 298,
+  "laminas": [
+   297
+  ]
+ },
+ {
+  "distrito": 2,
+  "sub": 5,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc12aEnero5-2018.pdf",
+  "zonificacion": 237,
+  "matriz_usos": 294,
+  "laminas": [
+   293
+  ]
+ },
+ {
+  "distrito": 2,
+  "sub": 6,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc13aEnero5-2018.pdf",
+  "zonificacion": 241,
+  "matriz_usos": 302,
+  "laminas": [
+   301
+  ]
+ },
+ {
+  "distrito": 2,
+  "sub": 7,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc14aEnero5-2018.pdf",
+  "zonificacion": 241,
+  "matriz_usos": 302,
+  "laminas": [
+   301
+  ]
+ },
+ {
+  "distrito": 2,
+  "sub": 8,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc15aEnero5-2018.pdf",
+  "zonificacion": 237,
+  "matriz_usos": 298,
+  "laminas": [
+   297
+  ]
+ },
+ {
+  "distrito": 2,
+  "sub": 9,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc16aEnero5-2018.pdf",
+  "zonificacion": 236,
+  "matriz_usos": 297,
+  "laminas": [
+   296
+  ]
+ },
+ {
+  "distrito": 2,
+  "sub": 10,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc17aEnero5-2018.pdf",
+  "zonificacion": 233,
+  "matriz_usos": 291,
+  "laminas": [
+   290
+  ]
+ },
+ {
+  "distrito": 3,
+  "sub": 1,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc18aEnero5-2018.pdf",
+  "zonificacion": 237,
+  "matriz_usos": 298,
+  "laminas": [
+   297
+  ]
+ },
+ {
+  "distrito": 3,
+  "sub": 2,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc19aEnero5-2018.pdf",
+  "zonificacion": 235,
+  "matriz_usos": 296,
+  "laminas": [
+   295
+  ]
+ },
+ {
+  "distrito": 3,
+  "sub": 3,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc20aEnero5-2018.pdf",
+  "zonificacion": 234,
+  "matriz_usos": 295,
+  "laminas": [
+   294
+  ]
+ },
+ {
+  "distrito": 3,
+  "sub": 4,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc21aEnero5-2018.pdf",
+  "zonificacion": 232,
+  "matriz_usos": 290,
+  "laminas": [
+   289
+  ]
+ },
+ {
+  "distrito": 3,
+  "sub": 5,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc22aEnero5-2018.pdf",
+  "zonificacion": 231,
+  "matriz_usos": 289,
+  "laminas": [
+   288
+  ]
+ },
+ {
+  "distrito": 3,
+  "sub": 6,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc23aEnero5-2018.pdf",
+  "zonificacion": 235,
+  "matriz_usos": 294,
+  "laminas": [
+   293
+  ]
+ },
+ {
+  "distrito": 3,
+  "sub": 7,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc24aEnero5-2018.pdf",
+  "zonificacion": 232,
+  "matriz_usos": 290,
+  "laminas": [
+   289
+  ]
+ },
+ {
+  "distrito": 4,
+  "sub": 1,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc25aEnero5-2018.pdf",
+  "zonificacion": 232,
+  "matriz_usos": 290,
+  "laminas": [
+   289
+  ]
+ },
+ {
+  "distrito": 4,
+  "sub": 2,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc26aEnero5-2018.pdf",
+  "zonificacion": 231,
+  "matriz_usos": 289,
+  "laminas": [
+   288
+  ]
+ },
+ {
+  "distrito": 4,
+  "sub": 3,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc27aEnero5-2018.pdf",
+  "zonificacion": 231,
+  "matriz_usos": 289,
+  "laminas": [
+   288
+  ]
+ },
+ {
+  "distrito": 4,
+  "sub": 4,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc28aEnero5-2018.pdf",
+  "zonificacion": 234,
+  "matriz_usos": 295,
+  "laminas": [
+   294
+  ]
+ },
+ {
+  "distrito": 4,
+  "sub": 5,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc29aEnero5-2018.pdf",
+  "zonificacion": 232,
+  "matriz_usos": 290,
+  "laminas": [
+   289
+  ]
+ },
+ {
+  "distrito": 5,
+  "sub": 1,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc30aEnero5-2018.pdf",
+  "zonificacion": 232,
+  "matriz_usos": 290,
+  "laminas": [
+   289
+  ]
+ },
+ {
+  "distrito": 5,
+  "sub": 2,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc31aEnero5-2018.pdf",
+  "zonificacion": 234,
+  "matriz_usos": 295,
+  "laminas": [
+   294
+  ]
+ },
+ {
+  "distrito": 5,
+  "sub": 3,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc32aEnero5-2018.pdf",
+  "zonificacion": 232,
+  "matriz_usos": 290,
+  "laminas": [
+   289
+  ]
+ },
+ {
+  "distrito": 5,
+  "sub": 4,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc33aEnero5-2018.pdf",
+  "zonificacion": 234,
+  "matriz_usos": 295,
+  "laminas": [
+   294
+  ]
+ },
+ {
+  "distrito": 5,
+  "sub": 5,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc34aEnero5-2018.pdf",
+  "zonificacion": 231,
+  "matriz_usos": 289,
+  "laminas": [
+   288
+  ]
+ },
+ {
+  "distrito": 5,
+  "sub": 6,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc35aEnero5-2018.pdf",
+  "zonificacion": 234,
+  "matriz_usos": 295,
+  "laminas": [
+   294
+  ]
+ },
+ {
+  "distrito": 5,
+  "sub": 7,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc36aEnero5-2018.pdf",
+  "zonificacion": 231,
+  "matriz_usos": 289,
+  "laminas": [
+   288
+  ]
+ },
+ {
+  "distrito": 5,
+  "sub": 8,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc37aEnero5-2018.pdf",
+  "zonificacion": 231,
+  "matriz_usos": 289,
+  "laminas": [
+   288
+  ]
+ },
+ {
+  "distrito": 5,
+  "sub": 9,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc38aEnero5-2018.pdf",
+  "zonificacion": 230,
+  "matriz_usos": 288,
+  "laminas": [
+   287
+  ]
+ },
+ {
+  "distrito": 6,
+  "sub": 1,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc39aEnero5-2018.pdf",
+  "zonificacion": 230,
+  "matriz_usos": 288,
+  "laminas": [
+   287
+  ]
+ },
+ {
+  "distrito": 6,
+  "sub": 2,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc40aEnero5-2018.pdf",
+  "zonificacion": 232,
+  "matriz_usos": 293,
+  "laminas": [
+   292
+  ]
+ },
+ {
+  "distrito": 6,
+  "sub": 3,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc41aEnero5-2018.pdf",
+  "zonificacion": 229,
+  "matriz_usos": 287,
+  "laminas": [
+   286
+  ]
+ },
+ {
+  "distrito": 6,
+  "sub": 4,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc42aEnero5-2018.pdf",
+  "zonificacion": 232,
+  "matriz_usos": 293,
+  "laminas": [
+   292
+  ]
+ },
+ {
+  "distrito": 7,
+  "sub": 1,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc43aEnero5-2018.pdf",
+  "zonificacion": 235,
+  "matriz_usos": 293,
+  "laminas": [
+   292
+  ]
+ },
+ {
+  "distrito": 7,
+  "sub": 2,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc44aEnero5-2018.pdf",
+  "zonificacion": 235,
+  "matriz_usos": 293,
+  "laminas": [
+   292
+  ]
+ },
+ {
+  "distrito": 7,
+  "sub": 3,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc45aEnero5-2018.pdf",
+  "zonificacion": 234,
+  "matriz_usos": 292,
+  "laminas": [
+   291
+  ]
+ },
+ {
+  "distrito": 7,
+  "sub": 4,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc46aEnero5-2018.pdf",
+  "zonificacion": 234,
+  "matriz_usos": 292,
+  "laminas": [
+   291
+  ]
+ },
+ {
+  "distrito": 7,
+  "sub": 5,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc47aEnero5-2018.pdf",
+  "zonificacion": 235,
+  "matriz_usos": 293,
+  "laminas": [
+   292
+  ]
+ },
+ {
+  "distrito": 7,
+  "sub": 6,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc48aEnero5-2018.pdf",
+  "zonificacion": 233,
+  "matriz_usos": 291,
+  "laminas": [
+   290
+  ]
+ },
+ {
+  "distrito": 7,
+  "sub": 7,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc49aEnero5-2018.pdf",
+  "zonificacion": 234,
+  "matriz_usos": 292,
+  "laminas": [
+   291
+  ]
+ },
+ {
+  "distrito": 7,
+  "sub": 8,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc50aEnero5-2018.pdf",
+  "zonificacion": 234,
+  "matriz_usos": 292,
+  "laminas": [
+   291
+  ]
+ },
+ {
+  "distrito": 7,
+  "sub": 9,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc51aEnero5-2018.pdf",
+  "zonificacion": 234,
+  "matriz_usos": 292,
+  "laminas": [
+   291
+  ]
+ },
+ {
+  "distrito": 7,
+  "sub": 10,
+  "url": "https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoIEjemplar1Secc52aEnero5-2018.pdf",
+  "zonificacion": 233,
+  "matriz_usos": 291,
+  "laminas": [
+   290
+  ]
+ }
+]
