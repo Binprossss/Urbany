@@ -63,3 +63,12 @@ test('un mapa de otro municipio se aclara en lugar de anotarlo', async () => {
     assert.match(r.respuesta_texto, /Solo tengo mapas y planes del municipio de Guadalajara/);
   }
 });
+
+test('un plan parcial solo muestra página y enlace si fue verificado', () => {
+  const { bloquePlanes } = require('../lib/ub-mapas');
+  const plan = [{ distrito: 1, sub: 2, nombre: 'Colinas de La Normal' }];
+  assert.match(bloquePlanes(plan, []), /pendientes de verificación/);
+  const texto = bloquePlanes(plan, [{ distrito: 1, sub: 2, url: 'https://ejemplo.mx/a.pdf', zonificacion: 240, laminas: [313] }]);
+  assert.match(texto, /a\.pdf#page=240/);
+  assert.match(texto, /a\.pdf#page=313/);
+});
