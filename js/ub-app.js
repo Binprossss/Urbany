@@ -2342,7 +2342,8 @@ function cambiarSeccionPrincipal(sec) {
                 }
                 const urlsConsultadas = [...answer.querySelectorAll('a[href]')]
                     .map(a => a.href)
-                    .filter((url, i, all) => /^https?:\/\//i.test(url) && all.indexOf(url) === i);
+                    .filter((url, i, all) => /^https?:\/\//i.test(url) && all.indexOf(url) === i)
+                    .filter((url, i, all) => !all.some(otra => otra.startsWith(url + '#page=')));
                 if (urlsConsultadas.length) {
                     const previews = document.createElement('section');
                     previews.className = 'ub-link-previews';

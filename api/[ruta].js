@@ -133,8 +133,12 @@ rutas['ub-chat'] = async (req, res) => {
     if (!tecnico && preguntaDeParcial(pregunta)) {
       return json(res, 200, { respuesta_texto: 'Los planes parciales solo se consultan en modo técnico. Cámbialo con el botón "Modo" que está sobre el cuadro de texto.', memoria, solo_tecnico: true });
     }
-    let out = base;
-    if (tecnico || esMapa) {
+    const pideLamina = tecnico && pideMapa(pregunta);
+    const planes = pideLamina ? buscarPlanes(pregunta) : [];
+    const hallados = pideLamina ? buscarMapas(pregunta) : [];
+    const soloCatalogo = !esMapa && (planes.length > 0 || hallados.length > 0);
+    let out = soloCatalogo ? { ...base, respuesta_texto: '' } : base;
+    if (!soloCatalogo && (tecnico || esMapa)) {
       try {
         const sesion = leerSesion(req);
         const motor = sesion && sesion.motor ? { ...sesion.motor, modo: null } : undefined;
@@ -148,9 +152,7 @@ rutas['ub-chat'] = async (req, res) => {
     }
 
     // Adjuntar mapas y planes una sola vez, solo ante una petición cartográfica explícita.
-    if (tecnico && pideMapa(pregunta)) {
-      const planes = buscarPlanes(pregunta);
-      const hallados = buscarMapas(pregunta);
+    if (pideLamina) {
       const fuenteMapas = 'https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoVEjemplar29Octubre20-2026.pdf';
       const bloques = [];
       if (planes.length) {

@@ -804,3 +804,21 @@ test('estadísticas: última semana de cada fuente y aire hasta hoy', async () =
   } finally { global.fetch = original; }
 });
 }
+
+{
+const test = require('node:test');
+const assert = require('node:assert');
+const { Readable } = require('node:stream');
+
+test('modo técnico: pedir un mapa del catálogo no depende de CUDA', async () => {
+  const api = require('../api/[ruta].js');
+  for (const pregunta of ['muéstrame el mapa 10.2', 'quiero ver el mapa del distrito 2']) {
+    const req = Readable.from([Buffer.from(JSON.stringify({ pregunta, memoria: { nivel: 'tecnico' } }))]);
+    Object.assign(req, { method: 'POST', url: '/api/ub-chat', query: { ruta: 'ub-chat' }, headers: { 'content-type': 'application/json' }, socket: {} });
+    let c;
+    await api(req, { setHeader() {}, end(t) { c = JSON.parse(t); } });
+    assert.doesNotMatch(c.respuesta_texto, /CUDA/);
+    assert.match(c.respuesta_texto, /^(Planes Parciales|Mapas del Programa)/);
+  }
+});
+}
