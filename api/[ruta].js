@@ -152,9 +152,9 @@ rutas['ub-chat'] = async (req, res) => {
       const fuenteMapas = 'https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoVEjemplar29Octubre20-2026.pdf';
       if (hallados.length) {
         const bloque = bloqueMapas(hallados, fuenteMapas);
-        out = { ...out, respuesta_texto: [out.respuesta_texto, bloque].filter(Boolean).join('\\n\\n'), mapas_oficiales: hallados };
+        out = { ...out, respuesta_texto: [out.respuesta_texto, bloque].filter(Boolean).join('\n\n'), mapas_oficiales: hallados };
       } else {
-        out = { ...out, respuesta_texto: [out.respuesta_texto, 'No encontré una lámina identificada en el catálogo cartográfico disponible. Indica el número del mapa (por ejemplo, 10.2) para evitar mostrar una página incorrecta.'].filter(Boolean).join('\\n\\n'), mapas_oficiales: [] };
+        out = { ...out, respuesta_texto: [out.respuesta_texto, 'No encontré una lámina identificada en el catálogo cartográfico disponible. Indica el número del mapa (por ejemplo, 10.2) para evitar mostrar una página incorrecta.'].filter(Boolean).join('\n\n'), mapas_oficiales: [] };
       }
     }
 
