@@ -2325,6 +2325,21 @@ function cambiarSeccionPrincipal(sec) {
                     answer.textContent = UrbinFX.plain(rawText);
                 }
                 bubble.appendChild(answer);
+                if (rawText.includes('Toca la flecha del mapa')) {
+                    answer.querySelectorAll('li').forEach(li => {
+                        const mapa = /^\s*Mapa (\d+\.\d+)/.exec(li.textContent);
+                        if (!mapa) return;
+                        const flecha = document.createElement('button');
+                        flecha.type = 'button';
+                        flecha.className = 'ub-mapa-flecha';
+                        flecha.title = 'Preguntar a URBIN por el mapa ' + mapa[1];
+                        flecha.setAttribute('aria-label', flecha.title);
+                        flecha.addEventListener('click', () => {
+                            if (!isApiBusy) ejecutarEnvioConsulta('Muéstrame el mapa ' + mapa[1], selectedLat, selectedLng);
+                        });
+                        li.appendChild(flecha);
+                    });
+                }
                 const urlsConsultadas = [...answer.querySelectorAll('a[href]')]
                     .map(a => a.href)
                     .filter((url, i, all) => /^https?:\/\//i.test(url) && all.indexOf(url) === i);

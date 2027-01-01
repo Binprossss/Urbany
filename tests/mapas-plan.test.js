@@ -34,3 +34,13 @@ test('una descripción de CUDA solo se muestra si alguien la marcó como revisad
   assert.match(revisado, /colores por zona/);
   assert.doesNotMatch(revisado, /revisada/);
 });
+
+test('si piden el mapa sin decir cuál, URBIN lista todos con su capítulo', async () => {
+  for (const q of ['muestrame el mapa', 'Muéstrame los mapas', '¿Qué mapas hay?']) {
+    const r = await preguntar(q);
+    for (const m of mapas) assert.ok(r.respuesta_texto.includes(`Mapa ${m.mapa},`), `${q} ${m.mapa}`);
+    assert.match(r.respuesta_texto, /Capítulo 5, participación social/);
+    assert.doesNotMatch(r.respuesta_texto, /#page=/);
+  }
+  assert.doesNotMatch((await preguntar('Muéstrame el mapa 5.1')).respuesta_texto, /Toca la flecha/);
+});
