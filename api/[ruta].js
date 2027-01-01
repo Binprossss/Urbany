@@ -146,16 +146,23 @@ rutas['ub-chat'] = async (req, res) => {
       }
     }
 
-    // Los mapas oficiales solo se adjuntan ante una petición explícita y en modo técnico.
+    // Adjuntar mapas y planes una sola vez, solo ante una petición cartográfica explícita.
     if (tecnico && pideMapa(pregunta)) {
-      const planes = buscarPlanes(pregunta);\n      const hallados = buscarMapas(pregunta);
+      const planes = buscarPlanes(pregunta);
+      const hallados = buscarMapas(pregunta);
       const fuenteMapas = 'https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoVEjemplar29Octubre20-2026.pdf';
-      if (planes.length) {\n        const bloque = bloquePlanes(planes);\n        out = { ...out, respuesta_texto: [out.respuesta_texto, bloque].filter(Boolean).join('\\n\\n'), planes_parciales: planes.map(({ id, distrito, sub, nombre, title }) => ({ id, distrito, sub, nombre, title })) };\n      }\n      if (hallados.length) {
-        const bloque = bloqueMapas(hallados, fuenteMapas);
-        out = { ...out, respuesta_texto: [out.respuesta_texto, bloque].filter(Boolean).join('\n\n'), mapas_oficiales: hallados };
-      } else {
-        out = { ...out, respuesta_texto: [out.respuesta_texto, 'No encontré una lámina identificada en el catálogo cartográfico disponible. Indica el número del mapa (por ejemplo, 10.2) para evitar mostrar una página incorrecta.'].filter(Boolean).join('\n\n'), mapas_oficiales: [] };
+      const bloques = [];
+      if (planes.length) {
+        bloques.push(bloquePlanes(planes));
+        out = { ...out, planes_parciales: planes.map(({ id, distrito, sub, nombre, title }) => ({ id, distrito, sub, nombre, title })) };
       }
+      if (hallados.length) {
+        bloques.push(bloqueMapas(hallados, fuenteMapas));
+        out = { ...out, mapas_oficiales: hallados };
+      } else {
+        out = { ...out, mapas_oficiales: [] };
+      }
+      if (bloques.length) out = { ...out, respuesta_texto: [out.respuesta_texto, ...bloques].filter(Boolean).join('\n\n') };
     }
 
     const estadoRag = base.datos_normativos && base.datos_normativos.status;
