@@ -755,12 +755,12 @@ test('las páginas usan hojas CSS propias y ninguna carga Tailwind', () => {
       assert.equal(con.cuerpo.motor, 'algo.trycloudflare.com');
       assert.doesNotMatch(con.headers['Set-Cookie'], /clave-del-motor/, 'la clave viaja cifrada');
       llamadas.length = 0;
-      await pedir('/api/ub-chat', { pregunta: 'Genera el dictamen de mi predio' }, con.headers['Set-Cookie'].split(';')[0]);
+      await pedir('/api/ub-chat', { pregunta: 'Genera el dictamen de mi predio', memoria: { nivel: 'tecnico' } }, con.headers['Set-Cookie'].split(';')[0]);
       assert.ok(llamadas.some((u) => u.startsWith('https://algo.trycloudflare.com')), 'con sesión se usa el CUDA');
       const fin = await pedir('/api/ub-sesion', { accion: 'salir' }, cookie);
       assert.match(fin.headers['Set-Cookie'], /Max-Age=0/);
       llamadas.length = 0;
-      const sin = await pedir('/api/ub-chat', { pregunta: 'Genera el dictamen de mi predio' });
+      const sin = await pedir('/api/ub-chat', { pregunta: 'Genera el dictamen de mi predio', memoria: { nivel: 'tecnico' } });
       assert.match(sin.cuerpo.respuesta_texto, /CUDA no está conectado/);
       assert.equal(llamadas.length, 0);
     } finally {

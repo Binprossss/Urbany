@@ -5,6 +5,7 @@ const { cargarCorpus, responderChat, textoAforo, textoDocumento, preguntaDePredi
 const { json, readJson, readRaw, parseMultipart, numeroOpcional, coordsValidas, ipDe, permitir, agotado, configLimites, mismoOrigen, bloquear, MAX_BODY } = http;
 const { mejorarRespuesta } = llm;
 const openaiWeb = require('../lib/ub-openai');
+const { buscarMapas, buscarPlanes, pideMapa, bloqueMapas, bloquePlanes, pideCatalogo, deOtroMunicipio } = require('../lib/ub-mapas');
 const rutas = Object.create(null);
 
 {
@@ -124,6 +125,7 @@ rutas['ub-chat'] = async (req, res) => {
       return json(res, 200, { respuesta_texto: 'Esta consulta está disponible exclusivamente en modo técnico.', memoria, solo_tecnico: true, bloqueado: true });
     }
     const base = await responderChat(cargarCorpus(), { pregunta, lat, lon, previa, memoria });
+    if (pideCatalogo(pregunta) || (pideMapa(pregunta) && deOtroMunicipio(pregunta))) return json(res, 200, base);
     const texto = pregunta.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const esDictamen = /\b(dictamen|ppdu|plan(es)? parcial(es)?)\b/.test(texto) && !/\b(que (es|son|significa\w*)|cuesta|costo)\b/.test(texto);
     const esMapa = esDictamen || (lat !== null && lon !== null && preguntaDePredio(pregunta));
@@ -143,6 +145,25 @@ rutas['ub-chat'] = async (req, res) => {
           ? 'CUDA no está conectado, así que no contesto sobre dictámenes, PPDU ni puntos del mapa. Conecta el motor CUDA y vuelve a preguntar.'
           : 'El modo técnico necesita el motor CUDA y no pude obtener su respuesta. Conéctalo o cambia a modo simple.', memoria, sin_cuda: true };
       }
+    }
+
+    // Adjuntar mapas y planes una sola vez, solo ante una petición cartográfica explícita.
+    if (tecnico && pideMapa(pregunta)) {
+      const planes = buscarPlanes(pregunta);
+      const hallados = buscarMapas(pregunta);
+      const fuenteMapas = 'https://transparenciagdl.guadalajara.gob.mx/sites/default/files/GacetaTomoVEjemplar29Octubre20-2026.pdf';
+      const bloques = [];
+      if (planes.length) {
+        bloques.push(bloquePlanes(planes));
+        out = { ...out, planes_parciales: planes.map(({ id, distrito, sub, nombre, title }) => ({ id, distrito, sub, nombre, title })) };
+      }
+      if (hallados.length) {
+        bloques.push(bloqueMapas(hallados, fuenteMapas));
+        out = { ...out, mapas_oficiales: hallados };
+      } else {
+        out = { ...out, mapas_oficiales: [] };
+      }
+      if (bloques.length) out = { ...out, respuesta_texto: [/^No tengo eso cargado/.test(out.respuesta_texto) ? '' : out.respuesta_texto, ...bloques].filter(Boolean).join('\n\n') };
     }
 
     const estadoRag = base.datos_normativos && base.datos_normativos.status;
