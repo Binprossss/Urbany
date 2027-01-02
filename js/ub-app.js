@@ -533,19 +533,34 @@ const heroSlides = [
                     results.replaceChildren();
                     if (!q) return;
                     const locales = municipios.filter(m => normalizar(m[0]).includes(q) || normalizar(m[1]).includes(q));
-                    locales.forEach(m => mostrar(m[0], 'Municipio metropolitano', () => {
-                        const key = normalizar(m[1]);
+                    const municipioExacto = municipios.find(m => q === normalizar(m[0]) || q === normalizar(m[1]));
+                    locales.forEach(m => mostrar(m[0], 'Municipio metropolitano · seleccionar polígono', async () => {
+                        // Espera a que termine de cargar el GeoJSON oficial antes de resolver la selección.
+                        await cargarMunicipiosSeleccionables();
+                        const aliases = [normalizar(m[0]), normalizar(m[1])];
+                        let layerEncontrado = null;
                         if (capaMunicipiosSeleccionables) {
-                            let layerEncontrado = null;
                             capaMunicipiosSeleccionables.eachLayer(layer => {
-                                const n = normalizar(layer.feature?.properties?.Nombre);
-                                if (n.includes(key) || key.includes(n)) layerEncontrado = layer;
+                                const props = layer.feature?.properties || {};
+                                const nombres = [props.Nombre, props.nombre, props.NOMGEO, props.nom_mun, props.MUNICIPIO]
+                                    .map(normalizar).filter(Boolean);
+                                if (nombres.some(n => aliases.some(alias => n === alias || n.includes(alias) || alias.includes(n)))) {
+                                    layerEncontrado = layer;
+                                }
                             });
-                            if (layerEncontrado) { layerEncontrado.fire('click', { originalEvent: null }); close(); return; }
                         }
-                        centrarMunicipio(m[1]);
+                        if (layerEncontrado) {
+                            layerEncontrado.fire('click', { originalEvent: null });
+                        } else {
+                            // Fallback deliberado al centro municipal conocido; nunca usar el resultado de geocodificación.
+                            centrarMunicipio(m[1]);
+                            if (typeof notificarUrbin === 'function') notificarUrbin('No se pudo cargar el límite oficial; se centró el municipio.', 'fa-map-location-dot');
+                        }
                         close();
                     }));
+                    // Una coincidencia municipal exacta siempre se resuelve con el polígono/centro local.
+                    // Evita que Nominatim devuelva una localidad homónima o un punto fuera del municipio.
+                    if (municipioExacto) return;
                     if (q.length < 3) return;
                     if (controller) controller.abort();
                     controller = new AbortController();
