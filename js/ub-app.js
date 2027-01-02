@@ -423,6 +423,7 @@ const heroSlides = [
                 cargarCapasPpdu();
                 cargarCapasPmdu();
             } catch (_) {}
+            cargarMunicipiosSeleccionables();
             mapOlmos.on('click', function (e) {
                 if (!dentroDeJalisco(e.latlng)) { avisoFueraDeJalisco(); return; }
                 if (modoHerramienta === 'ab') {
@@ -598,6 +599,39 @@ const heroSlides = [
             setTimeout(() => {
                 if (mapOlmos) mapOlmos.invalidateSize();
             }, 300);
+        }
+        let capaMunicipiosSeleccionables = null;
+        let municipioSeleccionado = null;
+        async function cargarMunicipiosSeleccionables() {
+            if (!mapOlmos || capaMunicipiosSeleccionables) return;
+            const url = 'https://geoserver2.imeplan.mx/geoserver/sigmetro/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=sigmetro%3Amunicipios_amg&count=12&srsName=EPSG%3A4326&outputFormat=application%2Fjson';
+            try {
+                const response = await fetch(url, { headers: { Accept: 'application/json' } });
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const geojson = await response.json();
+                if (!geojson || !Array.isArray(geojson.features) || geojson.features.length !== 9) throw new Error('La capa municipal no devolvió los nueve municipios esperados.');
+                capaMunicipiosSeleccionables = L.geoJSON(geojson, {
+                    style: () => ({ color: '#2563eb', weight: 2.5, opacity: 0.95, fillColor: '#60a5fa', fillOpacity: 0.035 }),
+                    onEachFeature: (feature, layer) => {
+                        const nombre = String(feature.properties?.Nombre || 'Municipio').toLocaleLowerCase('es-MX').replace(/(^|\\s)\\S/g, letra => letra.toLocaleUpperCase('es-MX'));
+                        layer.bindTooltip(nombre, { sticky: true, direction: 'center', className: 'ub-municipio-tooltip' });
+                        layer.on('click', event => {
+                            if (event.originalEvent) L.DomEvent.stopPropagation(event.originalEvent);
+                            if (municipioSeleccionado) capaMunicipiosSeleccionables.resetStyle(municipioSeleccionado);
+                            municipioSeleccionado = layer;
+                            layer.setStyle({ color: '#1d4ed8', weight: 4, opacity: 1, fillColor: '#3b82f6', fillOpacity: 0.22 });
+                            layer.bringToFront();
+                            const centro = layer.getBounds().getCenter();
+                            mapOlmos.fitBounds(layer.getBounds(), { padding: [18, 18], maxZoom: 13, animate: true });
+                            actualizarUbicacion(centro);
+                            L.popup({ closeButton: true, autoPan: true }).setLatLng(centro).setContent('<strong>' + nombre + '</strong><br><span>Municipio seleccionado</span>').openOn(mapOlmos);
+                        });
+                    }
+                }).addTo(mapOlmos);
+                capaMunicipiosSeleccionables.bringToFront();
+            } catch (error) {
+                console.warn('No se pudieron cargar los límites municipales seleccionables:', error);
+            }
         }
         function centrarMunicipio(muni) {
             if (!mapOlmos) return;
