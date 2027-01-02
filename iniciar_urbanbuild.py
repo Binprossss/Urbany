@@ -1190,86 +1190,47 @@ def _asegurar_clave():
 
 
 ENV_FILE = BASE_DIR / ".urbin_env"
-VARIABLES_PANEL = ("URBIN_ADMIN_CLAVE", "MONGODB_URI")
 
 
 def _leer_env_local():
+    """Lee únicamente la clave de administración local."""
     datos = {}
     try:
         for linea in ENV_FILE.read_text(encoding="utf-8").splitlines():
             linea = linea.strip()
             if linea and not linea.startswith("#") and "=" in linea:
                 k, v = linea.split("=", 1)
-                datos[k.strip()] = v.strip()
+                if k.strip() == "URBIN_ADMIN_CLAVE":
+                    datos["URBIN_ADMIN_CLAVE"] = v.strip()
     except Exception:
         pass
     return datos
 
 
 def _guardar_env_local(datos):
-    ENV_FILE.write_text("# Variables locales de UrbanBuild (no compartir ni subir a Git/Vercel)\n" +
-                        "".join(f"{k}={v}\n" for k, v in datos.items()), encoding="utf-8")
+    """Persiste exclusivamente la clave de administración de UrbanBuild."""
+    clave = datos.get("URBIN_ADMIN_CLAVE", "")
+    ENV_FILE.write_text(
+        "# Variables locales de UrbanBuild (no compartir ni subir a Git/Vercel)\\n"
+        + (f"URBIN_ADMIN_CLAVE={clave}\\n" if clave else ""),
+        encoding="utf-8",
+    )
     try:
         os.chmod(ENV_FILE, 0o600)
     except Exception:
         pass
 
 
-def _normalizar_mongo(texto, pedir_clave=None):
-    """Acepta una cadena mongodb://... o srv completa, o el comando de mongosh ('mongosh "mongodb+srv://host/" --username usuario').
-    Si falta la contraseña la pide con pedir_clave() y la codifica. Devuelve la cadena lista o None si no es de MongoDB."""
-    from urllib.parse import quote, urlsplit
-    m = re.search(r"mongodb(?:\+srv)?://[^\s\"']+", texto or "")
-    if not m:
-        return None
-    uri = m.group(0)
-    u = re.search(r"(?:--username|-u)[ =]+[\"']?([^\s\"']+)", texto)
-    if "@" not in uri.split("//", 1)[1].split("/", 1)[0]:
-        usuario = u.group(1) if u else None
-        clave = pedir_clave(usuario) if (usuario and pedir_clave) else None
-        if not (usuario and clave):
-            return None
-        esquema, resto = uri.split("//", 1)
-        uri = f"{esquema}//{quote(usuario, safe='')}:{quote(clave, safe='')}@{resto}"
-    if "?" not in uri:
-        uri = uri.rstrip("/") + "/?retryWrites=true&w=majority"
-    return uri
-
-
 def _preparar_variables_panel():
-    """Carga URBIN_ADMIN_CLAVE y MONGODB_URI (entorno > .urbin_env). La clave de administración se genera si falta;
-    MONGODB_URI se pide una vez por consola (Enter la omite) y queda guardada."""
+    """Carga o genera URBIN_ADMIN_CLAVE sin solicitar conexiones externas."""
     import secrets
     guardado = _leer_env_local()
-    cambio = False
-    for nombre in VARIABLES_PANEL:
-        if os.environ.get(nombre, "").strip():
-            continue
-        if guardado.get(nombre):
-            os.environ[nombre] = guardado[nombre]
     if not os.environ.get("URBIN_ADMIN_CLAVE", "").strip():
-        guardado["URBIN_ADMIN_CLAVE"] = os.environ["URBIN_ADMIN_CLAVE"] = secrets.token_urlsafe(24)
-        cambio = True
-        logger.info("Se generó URBIN_ADMIN_CLAVE y se guardó en .urbin_env.")
-    if not os.environ.get("MONGODB_URI", "").strip() and not guardado.get("URBIN_MONGO_OMITIDO"):
-        try:
-            if sys.stdin and sys.stdin.isatty():
-                print("\nMONGODB_URI permite guardar la conexión del panel. Pega la cadena de Atlas (mongodb+srv://...) o el comando de mongosh.", flush=True)
-                valor = input("Enter solo = omitir (no se volverá a preguntar): ").strip()
-                import getpass
-                uri = _normalizar_mongo(valor, lambda usr: getpass.getpass(f"Contraseña de {usr} (no se muestra): "))
-                if uri:
-                    guardado["MONGODB_URI"] = os.environ["MONGODB_URI"] = uri
-                else:
-                    if valor:
-                        print("No parece una cadena de MongoDB; se omite.", flush=True)
-                    guardado["URBIN_MONGO_OMITIDO"] = "1"
-                cambio = True
-        except Exception:
-            pass
-    if cambio:
-        _guardar_env_local(guardado)
-
+        clave = guardado.get("URBIN_ADMIN_CLAVE") or secrets.token_urlsafe(24)
+        os.environ["URBIN_ADMIN_CLAVE"] = clave
+        if not guardado.get("URBIN_ADMIN_CLAVE"):
+            logger.info("Se generó URBIN_ADMIN_CLAVE y se guardó en .urbin_env.")
+        _guardar_env_local({"URBIN_ADMIN_CLAVE": clave})
 
 def _mostrar_conexion(port):
     """Bloque final: dónde ver el código de conexión. Las claves no se escriben en la consola."""
