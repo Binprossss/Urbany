@@ -768,12 +768,30 @@ const heroSlides = [
                         layer.bindTooltip(nombre, { sticky: true, direction: 'center', className: 'ub-municipio-tooltip' });
                         layer.on('click', event => {
                             if (event.originalEvent) L.DomEvent.stopPropagation(event.originalEvent);
-                            if (municipioSeleccionado) capaMunicipiosSeleccionables.resetStyle(municipioSeleccionado);
+
+                            // Quita el resaltado anterior antes de aplicar el nuevo.
+                            // Se restaura explícitamente el estilo base para evitar que un municipio
+                            // previamente seleccionado conserve el relleno naranja.
+                            if (municipioSeleccionado && municipioSeleccionado !== layer) {
+                                municipioSeleccionado.setStyle({
+                                    color: colorBordeMunicipios,
+                                    weight: 2.5,
+                                    opacity: 0.95,
+                                    fillColor: colorRellenoMunicipios,
+                                    fillOpacity: opacidadMunicipios
+                                });
+                            }
+
                             municipioSeleccionado = layer;
                             // Al elegir municipio, activa automáticamente el estilo temático naranja/amarillo
                             // y mantiene el contorno azul de selección por encima de las capas.
                             if (imeplanZonifWMS && !mapOlmos.hasLayer(imeplanZonifWMS)) imeplanZonifWMS.addTo(mapOlmos);
-                            layer.setStyle(ESTILO_MUNICIPIO_SELECCIONADO);
+                            layer.setStyle({
+                                ...ESTILO_MUNICIPIO_SELECCIONADO,
+                                color: colorBordeMunicipios,
+                                fillColor: '#f59e0b',
+                                fillOpacity: Math.min(0.65, Math.max(0.28, opacidadMunicipios + 0.26))
+                            });
                             layer.bringToFront();
                             const centro = layer.getBounds().getCenter();
                             mapOlmos.fitBounds(layer.getBounds(), { padding: [24, 24], maxZoom: 12, animate: true });
