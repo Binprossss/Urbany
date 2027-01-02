@@ -63,6 +63,11 @@ def es_del_plan(textos, distrito, sub):
     return re.search(patron, portada) is not None
 
 
+def laminas_e3(paginas):
+    return [numero for numero, texto, grande in paginas
+            if grande and "ZONIFICACION SECUNDARIA" in texto and re.search(r"\bE ?3\b", texto)][-1:]
+
+
 def guardar_imagen(pagina, ruta):
     escala = 1000 / pagina.rect.width
     imagen = pagina.get_pixmap(matrix=pymupdf.Matrix(escala, escala))
@@ -89,9 +94,10 @@ def main():
                 if zona is None:
                     raise ValueError("no se encontró la zonificación secundaria")
                 matriz = buscar_pagina(textos, plan["matriz_usos"], "HABITACIONAL 1 (H1) HABITACIONAL 2")
-                laminas = [i + 1 for i, p in enumerate(doc) if max(p.rect.width, p.rect.height) > 1100][-1:]
+                laminas = laminas_e3([(i + 1, textos[i], max(p.rect.width, p.rect.height) > 1100)
+                                      for i, p in enumerate(doc)])
                 base = pdf.stem
-                for numero in [zona, *laminas]:
+                for numero in filter(None, [zona, matriz, *laminas]):
                     guardar_imagen(doc[numero - 1], salida / f"{base}-{numero}.jpg")
         except Exception as error:
             fallos.append(etiqueta)

@@ -72,3 +72,11 @@ test('un plan parcial solo muestra página y enlace si fue verificado', () => {
   assert.match(texto, /a\.pdf#page=240/);
   assert.match(texto, /a\.pdf#page=313/);
 });
+
+test('un plan parcial verificado incluye la matriz de usos cuando existe', () => {
+  const { bloquePlanes } = require('../lib/ub-mapas');
+  const plan = [{ distrito: 1, sub: 2, nombre: 'Colinas de La Normal' }];
+  const base = { distrito: 1, sub: 2, url: 'https://ejemplo.mx/a.pdf', zonificacion: 240, laminas: [] };
+  assert.match(bloquePlanes(plan, [{ ...base, matriz_usos: 301 }]), /Matriz de usos, pág\. 301: \S+a\.pdf#page=301/);
+  assert.doesNotMatch(bloquePlanes(plan, [{ ...base, matriz_usos: null }]), /Matriz de usos/);
+});
