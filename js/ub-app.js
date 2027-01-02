@@ -450,10 +450,7 @@ const heroSlides = [
                     colorBordeMunicipios = borde.value;
                     colorRellenoMunicipios = relleno.value;
                     opacidadMunicipios = Number(opacidad.value) / 100;
-                    if (capaMunicipiosSeleccionables) capaMunicipiosSeleccionables.setStyle(() => ({
-                        color: colorBordeMunicipios, weight: 2.5, opacity: 0.95,
-                        fillColor: colorRellenoMunicipios, fillOpacity: opacidadMunicipios
-                    }));
+                    if (capaMunicipiosSeleccionables) capaMunicipiosSeleccionables.setStyle(estiloMunicipioBase);
                     if (municipioSeleccionado) municipioSeleccionado.setStyle({
                         ...ESTILO_MUNICIPIO_SELECCIONADO,
                         color: colorBordeMunicipios,
@@ -753,6 +750,9 @@ const heroSlides = [
         }
         let capaMunicipiosSeleccionables = null;
         let municipioSeleccionado = null;
+        function estiloMunicipioBase() {
+            return { color: colorBordeMunicipios, weight: 2.5, opacity: 0.95, fillColor: colorRellenoMunicipios, fillOpacity: municipioSeleccionado ? 0 : opacidadMunicipios };
+        }
         async function cargarMunicipiosSeleccionables() {
             if (!mapOlmos || capaMunicipiosSeleccionables) return;
             const baseWfs = 'https://geoserver2.imeplan.mx/geoserver/sigmetro/ows';
@@ -799,30 +799,16 @@ const heroSlides = [
                 }
                 if (!geojson) throw ultimoError || new Error('No fue posible obtener los límites municipales.');
                 capaMunicipiosSeleccionables = L.geoJSON(geojson, {
-                    style: () => ({ color: colorBordeMunicipios, weight: 2.5, opacity: 0.95, fillColor: colorRellenoMunicipios, fillOpacity: opacidadMunicipios }),
+                    style: estiloMunicipioBase,
                     onEachFeature: (feature, layer) => {
                         const nombre = String(feature.properties?.Nombre || 'Municipio').toLocaleLowerCase('es-MX').replace(/(^|\\s)\\S/g, letra => letra.toLocaleUpperCase('es-MX'));
                         layer.bindTooltip(nombre, { sticky: true, direction: 'center', className: 'ub-municipio-tooltip' });
                         layer.on('click', event => {
                             if (event.originalEvent) L.DomEvent.stopPropagation(event.originalEvent);
 
-                            // Quita el resaltado anterior antes de aplicar el nuevo.
-                            // Se restaura explícitamente el estilo base para evitar que un municipio
-                            // previamente seleccionado conserve el relleno naranja.
-                            if (municipioSeleccionado && municipioSeleccionado !== layer) {
-                                municipioSeleccionado.setStyle({
-                                    color: colorBordeMunicipios,
-                                    weight: 2.5,
-                                    opacity: 0.95,
-                                    fillColor: colorRellenoMunicipios,
-                                    fillOpacity: opacidadMunicipios
-                                });
-                            }
-
+                            // Solo el municipio elegido queda coloreado; los demás conservan el contorno.
                             municipioSeleccionado = layer;
-                            // Al elegir municipio, activa automáticamente el estilo temático naranja/amarillo
-                            // y mantiene el contorno azul de selección por encima de las capas.
-                            if (imeplanZonifWMS && !mapOlmos.hasLayer(imeplanZonifWMS)) imeplanZonifWMS.addTo(mapOlmos);
+                            capaMunicipiosSeleccionables.setStyle(estiloMunicipioBase);
                             layer.setStyle({
                                 ...ESTILO_MUNICIPIO_SELECCIONADO,
                                 color: colorBordeMunicipios,

@@ -21,3 +21,8 @@ test('el mapa ofrece las capas del visor PMDU 2026 y un enlace al visor oficial'
   for (const capa of ['E1-A Sistema Vial', 'E2-Clasificación de áreas', 'E3-Zonificación Primaria']) assert.ok(app.includes(capa), capa);
   assert.ok(app.includes('https://mapa.guadalajara.gob.mx/ConsultapublicaPMDU2026'));
 });
+
+test('con un municipio seleccionado los demás quedan sin relleno y no se activa la zonificación', () => {
+  assert.match(app, /fillOpacity: municipioSeleccionado \? 0 : opacidadMunicipios/);
+  assert.ok(!app.includes('imeplanZonifWMS.addTo(mapOlmos)'));
+});
