@@ -21,5 +21,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - run: pip install pymupdf pytest fastapi httpx python-multipart numpy pillow
-      - run: python -m pytest tests/test_imagenes_planes.py tests/test_session_conexion.py
+          cache: pip
+          cache-dependency-path: |
+            herramientas/requirements-ci.txt
+            herramientas/requirements.txt
+      - run: python -m pip install -r herramientas/requirements-ci.txt
+      - run: python -m pip check
+      - run: python -m pytest tests/ -ra
