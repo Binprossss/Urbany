@@ -51,8 +51,8 @@ def test_variables_panel(tmp_path, monkeypatch):
 
 
 
-def test_variables_panel_no_depende_de_mongodb(monkeypatch):
-    monkeypatch.setattr(m, "ENV_FILE", Path(m.ENV_FILE.parent) / "sin_mongo" / ".urbin_env")
+def test_variables_panel_no_depende_de_mongodb(tmp_path, monkeypatch):
+    monkeypatch.setattr(m, "ENV_FILE", tmp_path / "sin_mongo" / ".urbin_env")
     monkeypatch.delenv("URBIN_ADMIN_CLAVE", raising=False)
     monkeypatch.delenv("MONGODB_URI", raising=False)
     m.ENV_FILE.parent.mkdir(parents=True, exist_ok=True)
