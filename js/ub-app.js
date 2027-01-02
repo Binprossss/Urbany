@@ -265,6 +265,10 @@ const heroSlides = [
         let googleSatelliteLayer = null;
         let cartoDarkLayer = null;
         let topoLayer = null;
+        let sinMapaBase = null;
+        let colorBordeMunicipios = '#2563eb';
+        let colorRellenoMunicipios = '#60a5fa';
+        let opacidadMunicipios = 0.08;
         let visorUrbanoWMS = null;
         const VISOR_PMDU = 'https://mapa.guadalajara.gob.mx/ConsultapublicaPMDU2026';
         const PMDU_WMS = 'https://mapa.guadalajara.gob.mx:8443/geoserver/ordenamiento/wms';
@@ -404,9 +408,11 @@ const heroSlides = [
                 return false;
             }
             try {
+                sinMapaBase = L.layerGroup();
                 controlCapas = L.control.layers(
                     {
-                        'Calles (Mapbox)': osmLayer,
+                        'Calles (activar / desactivar)': osmLayer,
+                        'Sin mapa base': sinMapaBase,
                         'Satélite (Mapbox)': googleSatelliteLayer,
                         'Oscuro (Mapbox)': cartoDarkLayer,
                         'Relieve (Mapbox)': topoLayer
@@ -424,6 +430,55 @@ const heroSlides = [
                 cargarCapasPmdu();
             } catch (_) {}
             cargarMunicipiosSeleccionables();
+            // Panel de personalización cartográfica: contornos y relleno municipal.
+            const controlEstiloMapa = L.control({ position: 'bottomright' });
+            controlEstiloMapa.onAdd = function () {
+                const div = L.DomUtil.create('section', 'ub-map-style-control');
+                div.setAttribute('aria-label', 'Personalizar colores de municipios');
+                div.innerHTML = '<details><summary>🎨 Estilo del mapa</summary><div class="ub-map-style-body"><label>Contorno <input id="ub-map-border-color" type="color" value="#2563eb"></label><label>Relleno <input id="ub-map-fill-color" type="color" value="#60a5fa"></label><label>Intensidad <input id="ub-map-fill-opacity" type="range" min="0" max="55" value="8"></label><button type="button" id="ub-map-style-reset">Restablecer colores</button><p>Usa «Sin mapa base» en Capas para ocultar las calles.</p></div></details>';
+                L.DomEvent.disableClickPropagation(div);
+                L.DomEvent.disableScrollPropagation(div);
+                return div;
+            };
+            controlEstiloMapa.addTo(mapOlmos);
+            mapOlmos.whenReady(() => {
+                const borde = document.getElementById('ub-map-border-color');
+                const relleno = document.getElementById('ub-map-fill-color');
+                const opacidad = document.getElementById('ub-map-fill-opacity');
+                const aplicar = () => {
+                    colorBordeMunicipios = borde.value;
+                    colorRellenoMunicipios = relleno.value;
+                    opacidadMunicipios = Number(opacidad.value) / 100;
+                    if (capaMunicipiosSeleccionables) capaMunicipiosSeleccionables.setStyle(() => ({
+                        color: colorBordeMunicipios, weight: 2.5, opacity: 0.95,
+                        fillColor: colorRellenoMunicipios, fillOpacity: opacidadMunicipios
+                    }));
+                    if (municipioSeleccionado) municipioSeleccionado.setStyle({
+                        color: colorBordeMunicipios, weight: 4, opacity: 1,
+                        fillColor: colorRellenoMunicipios, fillOpacity: Math.min(0.55, opacidadMunicipios + 0.2)
+                    });
+                };
+                [borde, relleno, opacidad].forEach(el => el.addEventListener('input', aplicar));
+                document.getElementById('ub-map-style-reset')?.addEventListener('click', () => {
+                    borde.value = '#2563eb'; relleno.value = '#60a5fa'; opacidad.value = '8'; aplicar();
+                });
+            });
+            // Geolocalización con permiso explícito del navegador.
+            const controlUbicacion = L.control({ position: 'topleft' });
+            controlUbicacion.onAdd = function () {
+                const button = L.DomUtil.create('button', 'ub-map-locate-control');
+                button.type = 'button'; button.title = 'Ir a mi ubicación'; button.setAttribute('aria-label', 'Ir a mi ubicación'); button.textContent = '◎';
+                L.DomEvent.disableClickPropagation(button);
+                L.DomEvent.on(button, 'click', () => mapOlmos.locate({ setView: true, maxZoom: 16, enableHighAccuracy: true }));
+                return button;
+            };
+            controlUbicacion.addTo(mapOlmos);
+            mapOlmos.on('locationfound', event => {
+                if (currentMarkerOlmos) mapOlmos.removeLayer(currentMarkerOlmos);
+                currentMarkerOlmos = L.marker(event.latlng).addTo(mapOlmos).bindPopup('Tu ubicación aproximada').openPopup();
+                actualizarUbicacion(event.latlng);
+            });
+            mapOlmos.on('locationerror', () => notificarUrbin?.('No se pudo obtener tu ubicación. Revisa los permisos del navegador.', 'fa-location-crosshairs'));
             mapOlmos.on('click', function (e) {
                 if (!dentroDeJalisco(e.latlng)) { avisoFueraDeJalisco(); return; }
                 if (modoHerramienta === 'ab') {
@@ -611,7 +666,7 @@ const heroSlides = [
                 const geojson = await response.json();
                 if (!geojson || !Array.isArray(geojson.features) || geojson.features.length !== 9) throw new Error('La capa municipal no devolvió los nueve municipios esperados.');
                 capaMunicipiosSeleccionables = L.geoJSON(geojson, {
-                    style: () => ({ color: '#2563eb', weight: 2.5, opacity: 0.95, fillColor: '#60a5fa', fillOpacity: 0.035 }),
+                    style: () => ({ color: colorBordeMunicipios, weight: 2.5, opacity: 0.95, fillColor: colorRellenoMunicipios, fillOpacity: opacidadMunicipios }),
                     onEachFeature: (feature, layer) => {
                         const nombre = String(feature.properties?.Nombre || 'Municipio').toLocaleLowerCase('es-MX').replace(/(^|\\s)\\S/g, letra => letra.toLocaleUpperCase('es-MX'));
                         layer.bindTooltip(nombre, { sticky: true, direction: 'center', className: 'ub-municipio-tooltip' });
@@ -619,7 +674,7 @@ const heroSlides = [
                             if (event.originalEvent) L.DomEvent.stopPropagation(event.originalEvent);
                             if (municipioSeleccionado) capaMunicipiosSeleccionables.resetStyle(municipioSeleccionado);
                             municipioSeleccionado = layer;
-                            layer.setStyle({ color: '#1d4ed8', weight: 4, opacity: 1, fillColor: '#3b82f6', fillOpacity: 0.22 });
+                            layer.setStyle({ color: colorBordeMunicipios, weight: 4, opacity: 1, fillColor: colorRellenoMunicipios, fillOpacity: Math.min(0.55, opacidadMunicipios + 0.2) });
                             layer.bringToFront();
                             const centro = layer.getBounds().getCenter();
                             mapOlmos.fitBounds(layer.getBounds(), { padding: [18, 18], maxZoom: 13, animate: true });
