@@ -33,14 +33,15 @@
       lista.appendChild(tarjeta);
     });
   }
+  var enCurso = false;
   function preguntar(e) {
     e.preventDefault();
     var campo = $('rag-query'), boton = $('rag-submit'), aviso = $('rag-results');
     function avisar(t) { aviso.textContent = t; aviso.classList.toggle('hidden', !t); }
     var q = campo.value.trim();
     if (!q) { avisar('Escribe tu consulta antes de continuar.'); campo.focus(); boton.disabled = true; return; }
-    if (boton.disabled) return;
-    boton.disabled = true; campo.setAttribute('aria-busy', 'true'); avisar('Consultando a URBIN…');
+    if (enCurso) return;
+    enCurso = true; boton.disabled = true; campo.setAttribute('aria-busy', 'true'); avisar('Consultando a URBIN…');
     var mem = window.UrbinMem, previas = mem ? mem.recomendaciones() : [];
     fetch('api/ub-chat', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -54,11 +55,12 @@
         if (d.memoria) mem.set(d.memoria);
         mem.registrar('user', q, modo); mem.registrar('assistant', respuesta, modo);
       }
-      campo.value = ''; avisar('');
+      if (campo.value.trim() === q) campo.value = '';
+      avisar('');
       pintar({ pregunta: q, respuesta: respuesta });
     }).catch(function (err) {
       avisar('No se pudo consultar a URBIN: ' + (err.message || 'error de conexión') + '. Intenta de nuevo.');
-    }).then(function () { campo.removeAttribute('aria-busy'); boton.disabled = !campo.value.trim(); });
+    }).then(function () { enCurso = false; campo.removeAttribute('aria-busy'); boton.disabled = !campo.value.trim(); });
   }
   document.addEventListener('DOMContentLoaded', function () {
     var f = $('rag-form'), campo = $('rag-query'), boton = $('rag-submit');
@@ -66,8 +68,8 @@
     if (campo && boton) {
       boton.disabled = !campo.value.trim();
       campo.addEventListener('input', function () {
-        boton.disabled = !campo.value.trim();
-        if (campo.value.trim()) {
+        boton.disabled = enCurso || !campo.value.trim();
+        if (!enCurso && campo.value.trim()) {
           var aviso = $('rag-results');
           if (aviso) { aviso.textContent = ''; aviso.classList.add('hidden'); }
         }

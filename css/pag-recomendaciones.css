@@ -137,7 +137,7 @@ footer > p { padding: 0 1rem; text-align: center; font-size: .75rem; line-height
 .fuentes a:focus-visible,
 nav a:focus-visible,
 #mobile-nav-btn:focus-visible {
-  outline: 3px solid #1d4ed8;
+  outline: 3px solid #d7150e;
   outline-offset: 3px;
 }
 #rag-query[aria-busy="true"] { cursor: progress; }
@@ -157,8 +157,8 @@ nav a:focus-visible,
 #rag-results:not(.hidden) {
   margin-top: .75rem;
   padding: .75rem 1rem;
-  border-left: 3px solid #1d4ed8;
+  border-left: 3px solid #d7150e;
   border-radius: .25rem;
-  background: #eff6ff;
-  color: #1e3a8a;
+  background: #fdf0ef;
+  color: #8f0e09;
 }
