@@ -137,6 +137,3 @@ html, body, body *, body *::before, body *::after {
   font-family: Helvetica, Arial, sans-serif !important;
 }
 
-:root{--hik-font:Helvetica,Arial,sans-serif;--hik-titulo:var(--hik-font);--hik-mono:var(--hik-font)}
-html:root body,
-html:root body :not(i):not(svg):not(path):not([class*="fa-"]):not(.material-icons):not(.material-symbols-outlined){font-family:Helvetica,Arial,sans-serif!important}

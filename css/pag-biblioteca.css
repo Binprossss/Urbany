@@ -20,7 +20,7 @@ html,
   -moz-tab-size: 4;
   -o-tab-size: 4;
      tab-size: 4;
-  font-family: "Open Sans", sans-serif;
+  font-family: Helvetica, Arial, sans-serif;
   font-feature-settings: normal;
   font-variation-settings: normal;
   -webkit-tap-highlight-color: transparent;
@@ -279,7 +279,7 @@ video {
 
 .bib-cuerpo {
   background-color: rgb(249 250 251 / 1);
-  font-family: "Open Sans", sans-serif;
+  font-family: Helvetica, Arial, sans-serif;
   color: rgb(31 41 55 / 1);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

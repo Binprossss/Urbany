@@ -41,7 +41,7 @@ npm run dev     # http://localhost:3000
 npm test
 ```
 
-Pruebas del motor de Python: `python -m pytest tests/test_session_conexion.py` (requiere pytest, httpx y las dependencias de `herramientas/requirements.txt`).
+Pruebas del motor de Python: `python -m pytest tests/` (requiere pytest, httpx y las dependencias de `herramientas/requirements.txt`).
 
 ## Despliegue en Vercel
 
@@ -141,7 +141,7 @@ Para regenerar `yolov8n.onnx`: `pip install ultralytics onnx onnxslim` y `yolo e
 
 ## Diseño
 
-Colores de referencia de Hikvision: rojo `#D7150E` (acción principal), azul `#3157A1` (enlaces y secundarios) y cian `#00A7E2` (detalles). Tipografía Open Sans, botones en píldora y tarjetas con radio de 8px. Usa los tokens `--hik-*` de `css/ub.css`.
+Colores de referencia de Hikvision: rojo `#D7150E` (acción principal), azul `#3157A1` (enlaces y secundarios) y cian `#00A7E2` (detalles). Tipografía Helvetica (Arial como respaldo), botones en píldora y tarjetas con radio de 8px. Usa los tokens `--hik-*` de `css/ub.css`.
 
 La portada tiene parallax con `data-parallax` y el carrusel se puede pausar; ambos respetan la preferencia de movimiento reducido.
 
