@@ -489,24 +489,102 @@ const heroSlides = [
                     actualizarUbicacion(e.latlng);
                 }
             });
-            try {
-                if (L.Control && L.Control.geocoder) {
-                    const geocoderGdl = L.Control.Geocoder.nominatim({
-                        geocodingQueryParams: {
-                            viewbox: `${JAL_SUR_OESTE[1]},${JAL_NOR_ESTE[0]},${JAL_NOR_ESTE[1]},${JAL_SUR_OESTE[0]}`,
-                            bounded: 1,
-                            countrycodes: 'mx'
-                        }
+            // Buscador rápido: municipios locales primero; calles/colonias con consulta acotada y debounce.
+            const controlBusquedaMapa = L.control({ position: 'topright' });
+            controlBusquedaMapa.onAdd = function () {
+                const box = L.DomUtil.create('div', 'ub-map-search');
+                box.innerHTML = '<button type="button" class="ub-map-search-toggle" aria-label="Abrir buscador" title="Buscar">⌕</button><div class="ub-map-search-panel" hidden><input type="search" class="ub-map-search-input" placeholder="Municipio, colonia o calle…" autocomplete="off" enterkeyhint="search"><button type="button" class="ub-map-search-close" aria-label="Cerrar">×</button><div class="ub-map-search-results" role="listbox"></div></div>';
+                L.DomEvent.disableClickPropagation(box);
+                L.DomEvent.disableScrollPropagation(box);
+                const toggle = box.querySelector('.ub-map-search-toggle');
+                const panel = box.querySelector('.ub-map-search-panel');
+                const input = box.querySelector('.ub-map-search-input');
+                const results = box.querySelector('.ub-map-search-results');
+                const close = () => { panel.hidden = true; toggle.hidden = false; input.value = ''; results.replaceChildren(); };
+                toggle.addEventListener('click', () => { panel.hidden = false; toggle.hidden = true; input.focus(); });
+                box.querySelector('.ub-map-search-close').addEventListener('click', close);
+                const municipios = [
+                    ['Guadalajara','guadalajara'],['Zapopan','zapopan'],['San Pedro Tlaquepaque','tlaquepaque'],
+                    ['Tlajomulco de Zúñiga','tlajomulco'],['Tonalá','tonala'],['El Salto','elsalto'],
+                    ['Juanacatlán','juanacatlan'],['Ixtlahuacán de los Membrillos','ixtlahuacan'],['Zapotlanejo','zapotlanejo']
+                ];
+                const normalizar = value => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim();
+                let timer = null, controller = null, cache = new Map();
+                const mostrar = (label, detail, action) => {
+                    const item = document.createElement('button');
+                    item.type = 'button'; item.className = 'ub-map-search-result';
+                    const strong = document.createElement('strong'); strong.textContent = label;
+                    const small = document.createElement('small'); small.textContent = detail || '';
+                    item.append(strong, small); item.addEventListener('click', action); results.append(item);
+                };
+                const seleccionarFeature = feature => {
+                    if (!capaMunicipiosSeleccionables) return false;
+                    let encontrado = null;
+                    capaMunicipiosSeleccionables.eachLayer(layer => {
+                        const n = normalizar(layer.feature?.properties?.Nombre);
+                        if (n === normalizar(feature[0]) || n.includes(normalizar(feature[0]))) encontrado = layer;
                     });
-                    L.Control.geocoder({ geocoder: geocoderGdl, defaultMarkGeocode: false, placeholder: "Buscar colonia o calle en Jalisco..." }).on('markgeocode', function (e) {
-                        const center = e.geocode.center;
-                        const estadoRes = e.geocode.properties && e.geocode.properties.address && e.geocode.properties.address.state;
-                        if (!dentroDeJalisco(center) || (estadoRes && !/jalisco/i.test(estadoRes))) { avisoFueraDeJalisco(); return; }
-                        mapOlmos.setView(center, 16);
-                        actualizarUbicacion(center);
-                    }).addTo(mapOlmos);
-                }
-            } catch (_) {}
+                    if (!encontrado) return false;
+                    encontrado.fire('click', { originalEvent: null });
+                    close(); return true;
+                };
+                const buscar = async query => {
+                    const q = normalizar(query);
+                    results.replaceChildren();
+                    if (!q) return;
+                    const locales = municipios.filter(m => normalizar(m[0]).includes(q) || normalizar(m[1]).includes(q));
+                    locales.forEach(m => mostrar(m[0], 'Municipio metropolitano', () => {
+                        const key = normalizar(m[1]);
+                        if (capaMunicipiosSeleccionables) {
+                            let layerEncontrado = null;
+                            capaMunicipiosSeleccionables.eachLayer(layer => {
+                                const n = normalizar(layer.feature?.properties?.Nombre);
+                                if (n.includes(key) || key.includes(n)) layerEncontrado = layer;
+                            });
+                            if (layerEncontrado) { layerEncontrado.fire('click', { originalEvent: null }); close(); return; }
+                        }
+                        centrarMunicipio(m[1]);
+                        close();
+                    }));
+                    if (q.length < 3) return;
+                    if (controller) controller.abort();
+                    controller = new AbortController();
+                    const cacheKey = q;
+                    let data = cache.get(cacheKey);
+                    if (!data) {
+                        try {
+                            const url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=mx&viewbox=' +
+                                encodeURIComponent(JAL_SUR_OESTE[1]+','+JAL_NOR_ESTE[0]+','+JAL_NOR_ESTE[1]+','+JAL_SUR_OESTE[0]) +
+                                '&bounded=1&limit=5&q=' + encodeURIComponent(query + ', Jalisco, México');
+                            const response = await fetch(url, { signal: controller.signal, headers: { Accept: 'application/json' } });
+                            if (!response.ok) throw new Error('HTTP ' + response.status);
+                            data = await response.json(); cache.set(cacheKey, data);
+                            if (cache.size > 60) cache.delete(cache.keys().next().value);
+                        } catch (error) { if (error.name !== 'AbortError') console.warn('Buscador cartográfico:', error); return; }
+                    }
+                    if (!Array.isArray(data) || !data.length) {
+                        if (!locales.length) mostrar('Sin resultados', 'Prueba con otra calle o colonia', () => {});
+                        return;
+                    }
+                    data.forEach(place => mostrar(place.name || place.display_name.split(',')[0], place.display_name, () => {
+                        const point = L.latLng(Number(place.lat), Number(place.lon));
+                        if (!dentroDeJalisco(point)) { avisoFueraDeJalisco(); return; }
+                        mapOlmos.setView(point, Math.max(15, mapOlmos.getZoom()), { animate: true });
+                        actualizarUbicacion(point); close();
+                    }));
+                };
+                input.addEventListener('input', () => {
+                    clearTimeout(timer);
+                    const value = input.value;
+                    timer = setTimeout(() => buscar(value), 220);
+                });
+                input.addEventListener('keydown', event => {
+                    if (event.key === 'Escape') close();
+                    if (event.key === 'Enter') results.querySelector('.ub-map-search-result')?.click();
+                });
+                return box;
+            };
+            controlBusquedaMapa.addTo(mapOlmos);
             mapOlmos.on('layeradd layerremove', function () { if (window.programarBotonesEliminar) window.programarBotonesEliminar(); });
             const delBar = document.getElementById('map-delete-bar');
             if (delBar) {
@@ -674,10 +752,13 @@ const heroSlides = [
                             if (event.originalEvent) L.DomEvent.stopPropagation(event.originalEvent);
                             if (municipioSeleccionado) capaMunicipiosSeleccionables.resetStyle(municipioSeleccionado);
                             municipioSeleccionado = layer;
-                            layer.setStyle({ color: colorBordeMunicipios, weight: 4, opacity: 1, fillColor: colorRellenoMunicipios, fillOpacity: Math.min(0.55, opacidadMunicipios + 0.2) });
+                            // Al elegir municipio, activa automáticamente el estilo temático naranja/amarillo
+                            // y mantiene el contorno azul de selección por encima de las capas.
+                            if (imeplanZonifWMS && !mapOlmos.hasLayer(imeplanZonifWMS)) imeplanZonifWMS.addTo(mapOlmos);
+                            layer.setStyle({ color: '#2563eb', weight: 4, opacity: 1, fillColor: '#f59e0b', fillOpacity: 0.24 });
                             layer.bringToFront();
                             const centro = layer.getBounds().getCenter();
-                            mapOlmos.fitBounds(layer.getBounds(), { padding: [18, 18], maxZoom: 13, animate: true });
+                            mapOlmos.fitBounds(layer.getBounds(), { padding: [24, 24], maxZoom: 12, animate: true });
                             actualizarUbicacion(centro);
                             L.popup({ closeButton: true, autoPan: true }).setLatLng(centro).setContent('<strong>' + nombre + '</strong><br><span>Municipio seleccionado</span>').openOn(mapOlmos);
                         });
