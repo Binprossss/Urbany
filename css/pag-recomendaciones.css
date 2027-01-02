@@ -129,3 +129,36 @@ footer > p { padding: 0 1rem; text-align: center; font-size: .75rem; line-height
   nav[aria-label="Principal"] > div:first-of-type, main > * { width: calc(100% - 4rem); max-width: 76rem; }
   .menu-escritorio { gap: 2rem; }
 }
+
+
+/* Validación accesible del formulario de recomendaciones */
+#rag-query:focus-visible,
+#rag-submit:focus-visible,
+.fuentes a:focus-visible,
+nav a:focus-visible,
+#mobile-nav-btn:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+#rag-query[aria-busy="true"] { cursor: progress; }
+#rag-submit:disabled {
+  background: #6b7280;
+  color: #fff;
+  cursor: not-allowed;
+  opacity: 1;
+}
+#rag-submit:disabled:hover { background: #6b7280; }
+.pg-form-ayuda {
+  margin-top: .5rem;
+  color: #4b5563;
+  font-size: .8125rem;
+  line-height: 1.35;
+}
+#rag-results:not(.hidden) {
+  margin-top: .75rem;
+  padding: .75rem 1rem;
+  border-left: 3px solid #1d4ed8;
+  border-radius: .25rem;
+  background: #eff6ff;
+  color: #1e3a8a;
+}
