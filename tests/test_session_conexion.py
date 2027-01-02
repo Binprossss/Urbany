@@ -63,3 +63,17 @@ def test_normalizar_mongo():
 def test_qwen_default_es_perfil_9b():
     assert m.LLM_MODEL == "qwen3.5:9b-q4_K_M"
     assert m.LLM_NUM_CTX == 4096
+
+def test_origen_externo_rechazado():
+    respuesta = c.get("/api/ub-health", headers={"Origin": "https://origen-no-confiable.example"})
+    assert respuesta.status_code == 403
+
+
+def test_autenticacion_del_tunel(monkeypatch):
+    monkeypatch.setenv("PIMUS_API_KEY", "clave-prueba-segura-de-32-caracteres")
+    url = "/api/ub-health"
+    cabeceras = {"cf-ray": "prueba"}
+    assert c.get(url, headers=cabeceras).status_code == 401
+    assert c.get(url, headers={**cabeceras, "x-api-key": "incorrecta"}).status_code == 401
+    ok = c.get(url, headers={**cabeceras, "x-api-key": "clave-prueba-segura-de-32-caracteres"})
+    assert ok.status_code == 200
