@@ -35,6 +35,8 @@ def _preparar_dependencias_python():
     raise SystemExit(salida)
 
 if __name__ == "__main__":
+    if sys.version_info < (3, 12):
+        raise SystemExit("ERROR: Se necesita Python 3.12 o posterior.")
     _preparar_dependencias_python()
 
 os.environ["MPLCONFIGDIR"] = tempfile.gettempdir()

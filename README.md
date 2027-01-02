@@ -24,7 +24,7 @@ Sitio de movilidad y normativa urbana. Detecta vehículos y personas en el naveg
 | `ub-semantica.js` | Búsqueda semántica: aprende de los PDF y planes qué palabras se usan igual y genera `rag/semantica.json` |
 | `ub-build.js` | Compilación: índice, copia a `public/` y minificado |
 | `ub-server.js` | Servidor de vista local |
-| `ub_*.py`, `iniciar_con_cuda.bat`, `herramientas/` | Motor local opcional (GPU y Qwen) |
+| `ub_*.py`, `herramientas/` | Motor local opcional (GPU y Qwen) |
 | `tests/` | Pruebas |
 
 ## Uso local y pruebas
@@ -93,7 +93,7 @@ En Vercel define `MONGODB_URI` y, si quieres, `MONGODB_DB` (por defecto `urbanbu
 Perfil pensado para una laptop con RTX 5050 de 8 GB y 16 GB de RAM.
 
 1. Instala Python 3.12 o posterior, Node.js 20 y Ollama.
-2. Ejecuta `iniciar_con_cuda.bat` o `python ub_cuda_ai_service.py` y deja la ventana abierta.
+2. Ejecuta `python ub_cuda_ai_service.py` y deja la ventana abierta.
 3. Se abre `http://127.0.0.1:8000/inicio`, con un acceso a cada parte del sitio.
 
 El script instala las dependencias, descarga el modelo y abre un túnel de Cloudflare. No toca Vercel ni vuelve a publicar el sitio.
