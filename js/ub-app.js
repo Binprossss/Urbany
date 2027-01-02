@@ -511,7 +511,7 @@ const heroSlides = [
                     ['Tlajomulco de Zúñiga','tlajomulco'],['Tonalá','tonala'],['El Salto','elsalto'],
                     ['Juanacatlán','juanacatlan'],['Ixtlahuacán de los Membrillos','ixtlahuacan'],['Zapotlanejo','zapotlanejo']
                 ];
-                const normalizar = value => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim();
+                const normalizar = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
                 let timer = null, controller = null, cache = new Map();
                 const mostrar = (label, detail, action) => {
                     const item = document.createElement('button');
