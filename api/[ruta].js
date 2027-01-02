@@ -124,7 +124,9 @@ rutas['ub-chat'] = async (req, res) => {
     if (consultaTerritorialRestringida && !soloDefinicion && !modoTecnico) {
       return json(res, 200, { respuesta_texto: 'Esta consulta está disponible exclusivamente en modo técnico.', memoria, solo_tecnico: true, bloqueado: true });
     }
-    const base = await responderChat(cargarCorpus(), { pregunta, lat, lon, previa, memoria });
+    // "PPDU de Colomos" es el plan parcial de Colomos: se busca con ese nombre en lo cargado.
+    const consulta = modoTecnico && !/\bdictamen(es)?\b/.test(textoControl) ? pregunta.replace(/\bppdu\b/gi, 'plan parcial') : pregunta;
+    const base = await responderChat(cargarCorpus(), { pregunta: consulta, lat, lon, previa, memoria });
     if (pideCatalogo(pregunta) || (pideMapa(pregunta) && deOtroMunicipio(pregunta))) return json(res, 200, base);
     const texto = pregunta.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const esDictamen = /\b(dictamen|ppdu|plan(es)? parcial(es)?)\b/.test(texto) && !/\b(que (es|son|significa\w*)|cuesta|costo)\b/.test(texto);
@@ -133,7 +135,9 @@ rutas['ub-chat'] = async (req, res) => {
     if (!tecnico && preguntaDeParcial(pregunta)) {
       return json(res, 200, { respuesta_texto: 'Los planes parciales solo se consultan en modo técnico. Cámbialo con el botón "Modo" que está sobre el cuadro de texto.', memoria, solo_tecnico: true });
     }
-    // Un plan parcial se contesta con el catálogo verificado, sin CUDA; dictámenes y puntos del mapa no.
+    // Los planes parciales y mapas ya cargados se contestan sin CUDA; dictámenes y puntos del mapa no.
+    const cargado = tecnico && (lat === null || lon === null) && !/\bdictamen(es)?\b/.test(texto)
+      && (pideMapa(pregunta) || preguntaDeParcial(pregunta) || /\bppdu\b/.test(texto));
     const consultaPlan = tecnico && (lat === null || lon === null)
       && /^[\s¿¡]*((muestrame|muestra|ensename|ver|dame|quiero ver) )?((el|los) )?(ppdu|plan(es)? parcial(es)?)\b/.test(texto)
       && !/\b(dictamen|que|cual(es)?|cuant[oa]s?|como|permite\w*|altura|usos?)\b/.test(texto);
@@ -142,7 +146,7 @@ rutas['ub-chat'] = async (req, res) => {
     const hallados = pideLamina ? buscarMapas(pregunta) : [];
     const soloCatalogo = (!esMapa || (consultaPlan && planes.length > 0)) && (planes.length > 0 || hallados.length > 0);
     let out = soloCatalogo ? { ...base, respuesta_texto: '' } : base;
-    if (!soloCatalogo && (tecnico || esMapa)) {
+    if (!soloCatalogo && !cargado && (tecnico || esMapa)) {
       try {
         const sesion = leerSesion(req);
         const motor = sesion && sesion.motor ? { ...sesion.motor, modo: null } : undefined;

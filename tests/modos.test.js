@@ -32,7 +32,7 @@ test('los planes parciales solo funcionan en modo técnico', async () => {
     assert.match(simple.respuesta_texto, /modo técnico/, pregunta);
     assert.doesNotMatch(simple.respuesta_texto, /zonas con clave/, pregunta);
     const tecnico = await chat({ pregunta, memoria: { nivel: 'tecnico' } });
-    assert.equal(tecnico.sin_cuda, true, pregunta);
+    assert.ok(!tecnico.sin_cuda, pregunta);
   }
 });
 test('en modo simple se sigue explicando qué es un plan parcial', async () => {

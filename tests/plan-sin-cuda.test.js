@@ -30,7 +30,12 @@ test('un dictamen sigue necesitando CUDA', async () => {
   assert.strictEqual(r.sin_cuda, true);
 });
 
-test('preguntar por el contenido de un plan sigue necesitando CUDA', async () => {
-  const r = await chat('Plan parcial distrito 1 subdistrito 1, ¿qué altura permite?');
-  assert.strictEqual(r.sin_cuda, true);
+test('lo que ya está cargado de planes parciales y mapas se contesta sin CUDA', async () => {
+  for (const pregunta of ['Plan parcial distrito 1 subdistrito 1, ¿qué altura permite?', '¿Qué dice el plan parcial de Colomos?',
+    '¿Cuáles son los planes parciales de Minerva?', 'zonas de Lomas de Polanco', 'Muéstrame el mapa de zonificación', '¿Qué dice el PPDU de Colomos?']) {
+    const r = await chat(pregunta);
+    assert.ok(!r.sin_cuda, `${pregunta}: ${r.respuesta_texto}`);
+    assert.doesNotMatch(r.respuesta_texto, /CUDA/, pregunta);
+  }
+  assert.match((await chat('¿Qué dice el PPDU de Colomos?')).respuesta_texto, /45 zonas con clave/);
 });
