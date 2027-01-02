@@ -781,7 +781,7 @@ const heroSlides = [
                                 String(feature.properties.Nombre || '').trim()
                             );
                             const nombres = new Set(features.map(feature =>
-                                String(feature.properties.Nombre).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim()
+                                String(feature.properties.Nombre).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
                             ));
                             const esperados = ['guadalajara', 'zapopan', 'san pedro tlaquepaque', 'tonala', 'tlajomulco de zuniga', 'el salto', 'juanacatlan', 'ixtlahuacan de los membrillos', 'zapotlanejo'];
                             if (esperados.some(nombre => !nombres.has(nombre))) {
@@ -837,9 +837,12 @@ const heroSlides = [
                         });
                     }
                 }).addTo(mapOlmos);
+                if (controlCapas) controlCapas.addOverlay(capaMunicipiosSeleccionables, 'Municipios de la ZMG');
                 capaMunicipiosSeleccionables.bringToFront();
             } catch (error) {
-                console.warn('No se pudieron cargar los límites municipales seleccionables:', error);
+                console.error('No se pudieron cargar los límites municipales seleccionables:', error);
+                const avisoMunicipios = document.querySelector('.ub-municipio-ayuda');
+                if (avisoMunicipios) avisoMunicipios.textContent = 'No se pudieron cargar los límites municipales. Comprueba tu conexión e inténtalo de nuevo.';
             }
         }
         function centrarMunicipio(muni) {
