@@ -1211,8 +1211,8 @@ def _guardar_env_local(datos):
     """Persiste exclusivamente la clave de administración de UrbanBuild."""
     clave = datos.get("URBIN_ADMIN_CLAVE", "")
     ENV_FILE.write_text(
-        "# Variables locales de UrbanBuild (no compartir ni subir a Git/Vercel)\\n"
-        + (f"URBIN_ADMIN_CLAVE={clave}\\n" if clave else ""),
+        "# Variables locales de UrbanBuild (no compartir ni subir a Git/Vercel)\n"
+        + (f"URBIN_ADMIN_CLAVE={clave}\n" if clave else ""),
         encoding="utf-8",
     )
     try:
