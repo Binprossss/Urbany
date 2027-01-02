@@ -1,0 +1,4 @@
+# Dependencias reproducibles para ejecutar toda la suite Python en GitHub Actions.
+-r requirements.txt
+httpx==0.29.0
+pytest==9.0.3
