@@ -267,8 +267,9 @@ const heroSlides = [
         let topoLayer = null;
         let sinMapaBase = null;
         let colorBordeMunicipios = '#2563eb';
-        let colorRellenoMunicipios = '#60a5fa';
-        let opacidadMunicipios = 0.08;
+        let colorRellenoMunicipios = '#facc15';
+        let opacidadMunicipios = 0.12;
+        const ESTILO_MUNICIPIO_SELECCIONADO = { color: '#1d4ed8', weight: 4, opacity: 1, fillColor: '#f59e0b', fillOpacity: 0.38 };
         let visorUrbanoWMS = null;
         const VISOR_PMDU = 'https://mapa.guadalajara.gob.mx/ConsultapublicaPMDU2026';
         const PMDU_WMS = 'https://mapa.guadalajara.gob.mx:8443/geoserver/ordenamiento/wms';
@@ -435,7 +436,7 @@ const heroSlides = [
             controlEstiloMapa.onAdd = function () {
                 const div = L.DomUtil.create('section', 'ub-map-style-control');
                 div.setAttribute('aria-label', 'Personalizar colores de municipios');
-                div.innerHTML = '<details><summary>🎨 Estilo del mapa</summary><div class="ub-map-style-body"><label>Contorno <input id="ub-map-border-color" type="color" value="#2563eb"></label><label>Relleno <input id="ub-map-fill-color" type="color" value="#60a5fa"></label><label>Intensidad <input id="ub-map-fill-opacity" type="range" min="0" max="55" value="8"></label><button type="button" id="ub-map-style-reset">Restablecer colores</button><p>Usa «Sin mapa base» en Capas para ocultar las calles.</p></div></details>';
+                div.innerHTML = '<details><summary>🎨 Estilo del mapa</summary><div class="ub-map-style-body"><label>Contorno <input id="ub-map-border-color" type="color" value="#2563eb"></label><label>Relleno <input id="ub-map-fill-color" type="color" value="#facc15"></label><label>Intensidad <input id="ub-map-fill-opacity" type="range" min="0" max="55" value="12"></label><button type="button" id="ub-map-style-reset">Restablecer colores</button><p>Usa «Sin mapa base» en Capas para ocultar las calles.</p></div></details>';
                 L.DomEvent.disableClickPropagation(div);
                 L.DomEvent.disableScrollPropagation(div);
                 return div;
@@ -454,13 +455,15 @@ const heroSlides = [
                         fillColor: colorRellenoMunicipios, fillOpacity: opacidadMunicipios
                     }));
                     if (municipioSeleccionado) municipioSeleccionado.setStyle({
-                        color: colorBordeMunicipios, weight: 4, opacity: 1,
-                        fillColor: colorRellenoMunicipios, fillOpacity: Math.min(0.55, opacidadMunicipios + 0.2)
-                    });
+                        ...ESTILO_MUNICIPIO_SELECCIONADO,
+                        color: colorBordeMunicipios,
+                        fillColor: colorRellenoMunicipios,
+                        fillOpacity: Math.min(0.65, Math.max(0.28, opacidadMunicipios + 0.26))
+                    }).bringToFront();
                 };
                 [borde, relleno, opacidad].forEach(el => el.addEventListener('input', aplicar));
                 document.getElementById('ub-map-style-reset')?.addEventListener('click', () => {
-                    borde.value = '#2563eb'; relleno.value = '#60a5fa'; opacidad.value = '8'; aplicar();
+                    borde.value = '#2563eb'; relleno.value = '#facc15'; opacidad.value = '12'; aplicar();
                 });
             });
             // Geolocalización con permiso explícito del navegador.
@@ -770,7 +773,7 @@ const heroSlides = [
                             // Al elegir municipio, activa automáticamente el estilo temático naranja/amarillo
                             // y mantiene el contorno azul de selección por encima de las capas.
                             if (imeplanZonifWMS && !mapOlmos.hasLayer(imeplanZonifWMS)) imeplanZonifWMS.addTo(mapOlmos);
-                            layer.setStyle({ color: '#2563eb', weight: 4, opacity: 1, fillColor: '#f59e0b', fillOpacity: 0.24 });
+                            layer.setStyle(ESTILO_MUNICIPIO_SELECCIONADO);
                             layer.bringToFront();
                             const centro = layer.getBounds().getCenter();
                             mapOlmos.fitBounds(layer.getBounds(), { padding: [24, 24], maxZoom: 12, animate: true });
