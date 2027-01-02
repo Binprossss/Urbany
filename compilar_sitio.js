@@ -183,7 +183,7 @@ return (async () => {
   console.log('rag/index.json listo:', chunks.length, 'fragmentos');
   construirPlanes();
   await construirParciales();
-  require('./ub-semantica').construirSemantica(require('./lib/ub-normativa').tokens);
+  require('./busqueda_semantica').construirSemantica(require('./lib/ub-normativa').tokens);
 })();
 }
 
@@ -223,7 +223,7 @@ function walk(d, out) {
   let ok = 0, bad = 0;
   for (const f of walk(root, [])) {
     const ext = path.extname(f).toLowerCase();
-    if (!['.js', '.css', '.html'].includes(ext) || path.basename(f) === 'ub-build.js') continue;
+    if (!['.js', '.css', '.html'].includes(ext) || path.basename(f) === 'compilar_sitio.js') continue;
     const src = fs.readFileSync(f, 'utf8');
     try {
       let out;

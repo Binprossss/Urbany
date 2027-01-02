@@ -1,6 +1,6 @@
-ub-server.js
+servidor_web.js
 README.md
-ub_cuda_ai_service.py
+iniciar_urbanbuild.py
 requirements.txt
 yolov8n.pt
 cloudflared.exe
@@ -8,10 +8,10 @@ cloudflared.exe
 __pycache__/
 dev/
 tests/
-ub_respuestas.py
+respuestas_normativas.py
 .urbin_key
 .vercel/
-ub_detector_onnx.py
+detector_movilidad.py
 herramientas/
 .urbin_env
 .env

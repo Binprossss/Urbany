@@ -4,11 +4,11 @@
   "version": "1.0.0",
   "scripts": {
     "test": "node --test",
-    "dev": "node ub-server.js",
-    "start": "node ub-server.js",
-    "ai:cuda": "python ub_cuda_ai_service.py",
-    "build": "node ub-build.js",
-    "build:rag": "node ub-build.js rag"
+    "dev": "node servidor_web.js",
+    "start": "node servidor_web.js",
+    "ai:cuda": "python iniciar_urbanbuild.py",
+    "build": "node compilar_sitio.js",
+    "build:rag": "node compilar_sitio.js rag"
   },
   "engines": {
     "node": ">=20"

@@ -77,8 +77,8 @@ try:
 except Exception:
     OPENPYXL_AVAILABLE = False
 
-import ub_respuestas as respuestas
-from ub_detector_onnx import DetectorONNX, info_gpu_nvidia
+import respuestas_normativas as respuestas
+from detector_movilidad import DetectorONNX, info_gpu_nvidia
 from fastapi import FastAPI, UploadFile, File, Form, Request, HTTPException
 from fastapi.responses import JSONResponse, Response, FileResponse, HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
@@ -286,7 +286,7 @@ def sesion_en_vivo(session_id: str) -> Dict[str, Any]:
     return live_sessions[session_id]
 
 def buscar_en_rag(query: str, top_k: int = 4) -> List[Dict[str, Any]]:
-    """Búsqueda BM25 en el corpus normativo local (ver ub_respuestas.py)."""
+    """Búsqueda BM25 en el corpus normativo local (ver respuestas_normativas.py)."""
     try:
         return corpus.buscar(query, top_k=top_k)
     except Exception as e:
@@ -922,7 +922,7 @@ async def serve_static_or_html(full_path: str):
         blocked_dirs = {"__pycache__", "lib", "functions", "tests", "node_modules", "dev", "api", "herramientas"}
         blocked_names = {
             ".env", ".urbin_key", ".urbin_env", "vercel.json", "package.json", "package-lock.json", ".vercelignore",
-            "ub_cuda_ai_service.py", "ub-server.js", "ub-build.js", "ub-build-rag-index.js",
+            "iniciar_urbanbuild.py", "servidor_web.js", "compilar_sitio.js", "ub-build-rag-index.js",
             "requirements.txt", "README.md", "GUIA_CUDA_Y_VERCEL.md", "_headers",
             "yolov8n.pt", "cloudflared.exe",
         }
@@ -1101,7 +1101,7 @@ def _iniciar_web_local():
     entorno["URBIN_API_BASE_URL"] = motor_local
     entorno["URBIN_LLM_URL"] = motor_local
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
-    proceso = subprocess.Popen([node, "ub-server.js"], cwd=str(BASE_DIR), env=entorno,
+    proceso = subprocess.Popen([node, "servidor_web.js"], cwd=str(BASE_DIR), env=entorno,
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                creationflags=flags)
     _PROCESOS_GESTIONADOS.append(proceso)
@@ -1115,7 +1115,7 @@ def _iniciar_web_local():
                 return True
         except Exception:
             time.sleep(1)
-    logger.warning("Node no respondió a tiempo; revisa el puerto y ub-server.js.")
+    logger.warning("Node no respondió a tiempo; revisa el puerto y servidor_web.js.")
     return False
 
 

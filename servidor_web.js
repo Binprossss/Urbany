@@ -12,7 +12,7 @@ const mimeTypes = {
   '.ico': 'image/x-icon', '.wasm': 'application/wasm', '.mjs': 'text/javascript; charset=utf-8', '.onnx': 'application/octet-stream', '.txt': 'text/plain; charset=utf-8', '.pdf': 'application/pdf',
 };
 const blocked = new Set([
-  '/ub-server.js', '/package.json', '/package-lock.json', '/vercel.json', '/ub-build.js',
+  '/servidor_web.js', '/package.json', '/package-lock.json', '/vercel.json', '/compilar_sitio.js',
   '/README.md', '/.vercelignore',
 ]);
 

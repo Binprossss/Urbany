@@ -21,10 +21,14 @@ Sitio de movilidad y normativa urbana. Detecta vehículos y personas en el naveg
 | `pdf/`, `rag/` | PDFs normativos y su índice de búsqueda |
 | `vendor/`, `yolov8n.onnx` | Modelo de detección (lo usa el motor local con CUDA) |
 | `textos/` | Texto de los planes municipales y del Programa Municipal de Desarrollo Urbano 2026; la compilación crea `rag/planes.json` |
-| `ub-semantica.js` | Búsqueda semántica: aprende de los PDF y planes qué palabras se usan igual y genera `rag/semantica.json` |
-| `ub-build.js` | Compilación: índice, copia a `public/` y minificado |
-| `ub-server.js` | Servidor de vista local |
-| `ub_*.py`, `herramientas/` | Motor local opcional (GPU y Qwen) |
+| `busqueda_semantica.js` | Búsqueda semántica: aprende de los PDF y planes qué palabras se usan igual y genera `rag/semantica.json` |
+| `compilar_sitio.js` | Compilación: índice, copia a `public/` y minificado |
+| `servidor_web.js` | Servidor de vista local |
+| `iniciar_urbanbuild.py` | Arranca todo el proyecto en tu computadora |
+| `detector_movilidad.py` | Detecta peatones y vehículos en imágenes y video |
+| `respuestas_normativas.py` | Arma las respuestas con base en las normativas |
+| `herramientas/generar_imagenes_planes.py` | Genera las imágenes de los planes parciales |
+| `herramientas/generar_imagenes_mapas.py` | Genera las imágenes de los mapas |
 | `tests/` | Pruebas |
 
 ## Uso local y pruebas
@@ -43,11 +47,11 @@ Pruebas del motor de Python: `python -m pytest tests/test_session_conexion.py` (
 
 El sitio funciona completo en Vercel, sin motor externo ni variables obligatorias.
 
-`npm run build` ejecuta `ub-build.js`: regenera `rag/index.json` desde `pdf/`, copia a `public/` lo que usa el navegador y minifica esa copia. Tus archivos originales no se minifican y `npm run build:rag` solo regenera el índice.
+`npm run build` ejecuta `compilar_sitio.js`: regenera `rag/index.json` desde `pdf/`, copia a `public/` lo que usa el navegador y minifica esa copia. Tus archivos originales no se minifican y `npm run build:rag` solo regenera el índice.
 
 El índice `rag/` no se publica: las funciones usan su propia copia.
 
-- **Video, imágenes y cámara:** ONNX Runtime. Con el motor CUDA conectado directamente (sitio abierto desde `ub_cuda_ai_service.py`) corren en la GPU; si no, en el navegador. Los puntos del mapa, el dictamen y el PPDU sí exigen CUDA.
+- **Video, imágenes y cámara:** ONNX Runtime. Con el motor CUDA conectado directamente (sitio abierto desde `iniciar_urbanbuild.py`) corren en la GPU; si no, en el navegador. Los puntos del mapa, el dictamen y el PPDU sí exigen CUDA.
 - **Acceso:** `login.html` (usuario `URBIN_ADMIN_USUARIO`, por defecto `admin`; contraseña `URBIN_ADMIN_CLAVE`, 16 caracteres o más) y `panel-admin.html`, que pide el código de `http://127.0.0.1:8000/conexion`. La conexión vive en una cookie cifrada y termina al cerrar sesión.
 - **Chat:** iconos al final para copiar y editar, botón para detener, y tocar una pregunta la contesta otra vez. Las preguntas vagas o ajenas a lo cargado no se contestan.
 - **En Vercel:** chat normativo, zonificación (IMEPLAN y Guadalajara), análisis de aforo, lectura de documentos y Excel.
@@ -76,7 +80,7 @@ Los documentos subidos se limitan a unos 4 MB.
 
 Cada respuesta va en bloques cortos: "En pocas palabras", lo que más suele importar, una cita de la norma y una pregunta final. Con "más detalle" muestra criterios técnicos, todas las citas y datos del mapa. Las siglas se explican la primera vez.
 
-También contesta qué planes de desarrollo urbano de Guadalajara están vigentes y qué significa cada clave de uso de suelo (H1, CS3, PRH). Al cambiar el oficio municipal, actualiza `respuestaPlanes` (`lib/ub-normativa.js`) y `ub_respuestas.py`.
+También contesta qué planes de desarrollo urbano de Guadalajara están vigentes y qué significa cada clave de uso de suelo (H1, CS3, PRH). Al cambiar el oficio municipal, actualiza `respuestaPlanes` (`lib/ub-normativa.js`) y `respuestas_normativas.py`.
 
 Recuerda el proyecto, los m2, el municipio y los temas vistos; "olvida todo" lo borra. El modo simple y el técnico guardan su memoria por separado. Las imágenes y los videos no se guardan.
 
@@ -93,7 +97,7 @@ En Vercel define `MONGODB_URI` y, si quieres, `MONGODB_DB` (por defecto `urbanbu
 Perfil pensado para una laptop con RTX 5050 de 8 GB y 16 GB de RAM.
 
 1. Instala Python 3.12 o posterior, Node.js 20 y Ollama.
-2. Ejecuta `python ub_cuda_ai_service.py` y deja la ventana abierta.
+2. Ejecuta `python iniciar_urbanbuild.py` y deja la ventana abierta.
 3. Se abre `http://127.0.0.1:8000/inicio`, con un acceso a cada parte del sitio.
 
 El script instala las dependencias, descarga el modelo y abre un túnel de Cloudflare. No toca Vercel ni vuelve a publicar el sitio.

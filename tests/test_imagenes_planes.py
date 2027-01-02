@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "herramientas"))
-import imagenes_planes as ip
+import generar_imagenes_planes as ip
 
 
 class LaminaE3(unittest.TestCase):
