@@ -133,10 +133,14 @@ rutas['ub-chat'] = async (req, res) => {
     if (!tecnico && preguntaDeParcial(pregunta)) {
       return json(res, 200, { respuesta_texto: 'Los planes parciales solo se consultan en modo técnico. Cámbialo con el botón "Modo" que está sobre el cuadro de texto.', memoria, solo_tecnico: true });
     }
-    const pideLamina = tecnico && pideMapa(pregunta);
+    // Un plan parcial se contesta con el catálogo verificado, sin CUDA; dictámenes y puntos del mapa no.
+    const consultaPlan = tecnico && (lat === null || lon === null)
+      && /^[\s¿¡]*((muestrame|muestra|ensename|ver|dame|quiero ver) )?((el|los) )?(ppdu|plan(es)? parcial(es)?)\b/.test(texto)
+      && !/\b(dictamen|que|cual(es)?|cuant[oa]s?|como|permite\w*|altura|usos?)\b/.test(texto);
+    const pideLamina = tecnico && (pideMapa(pregunta) || (consultaPlan && buscarPlanes(pregunta).length > 0));
     const planes = pideLamina ? buscarPlanes(pregunta) : [];
     const hallados = pideLamina ? buscarMapas(pregunta) : [];
-    const soloCatalogo = !esMapa && (planes.length > 0 || hallados.length > 0);
+    const soloCatalogo = (!esMapa || (consultaPlan && planes.length > 0)) && (planes.length > 0 || hallados.length > 0);
     let out = soloCatalogo ? { ...base, respuesta_texto: '' } : base;
     if (!soloCatalogo && (tecnico || esMapa)) {
       try {
