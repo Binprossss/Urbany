@@ -42,7 +42,6 @@ def test_sesion_expira_por_inactividad(monkeypatch):
 def test_variables_panel(tmp_path, monkeypatch):
     monkeypatch.setattr(m, "ENV_FILE", tmp_path / ".urbin_env")
     monkeypatch.delenv("URBIN_ADMIN_CLAVE", raising=False)
-    monkeypatch.setenv("MONGODB_URI", "mongodb+srv://u:p@c.mongodb.net/x")
     m._preparar_variables_panel()
     primera = m.os.environ["URBIN_ADMIN_CLAVE"]
     assert len(primera) >= 24 and primera in m.ENV_FILE.read_text()
@@ -51,14 +50,15 @@ def test_variables_panel(tmp_path, monkeypatch):
     assert m.os.environ["URBIN_ADMIN_CLAVE"] == primera
 
 
-def test_normalizar_mongo():
-    cmd = 'mongosh "mongodb+srv://urbanbuild.iqjgobg.mongodb.net/" --apiVersion 1 --username urbanbuild_app'
-    uri = m._normalizar_mongo(cmd, lambda u: "p@ss/1")
-    assert uri == "mongodb+srv://urbanbuild_app:p%40ss%2F1@urbanbuild.iqjgobg.mongodb.net/?retryWrites=true&w=majority"
-    assert m._normalizar_mongo(cmd, None) is None
-    assert m._normalizar_mongo("mongodb+srv://u:p@h.mongodb.net/x?a=b") == "mongodb+srv://u:p@h.mongodb.net/x?a=b"
-    assert m._normalizar_mongo("hola") is None
 
+def test_variables_panel_no_depende_de_mongodb(monkeypatch):
+    monkeypatch.setattr(m, "ENV_FILE", Path(m.ENV_FILE.parent) / "sin_mongo" / ".urbin_env")
+    monkeypatch.delenv("URBIN_ADMIN_CLAVE", raising=False)
+    monkeypatch.delenv("MONGODB_URI", raising=False)
+    m.ENV_FILE.parent.mkdir(parents=True, exist_ok=True)
+    m._preparar_variables_panel()
+    assert m.os.environ["URBIN_ADMIN_CLAVE"]
+    assert "MONGODB_URI" not in m._leer_env_local()
 
 def test_qwen_default_es_perfil_9b():
     assert m.LLM_MODEL == "qwen3.5:9b-q4_K_M"
