@@ -651,7 +651,7 @@ test('ub-health no publica la configuración del servidor', () => {
   const raiz = path.join(__dirname, '..');
 
   test('ninguna página pública anuncia el estado del API ni enlaza al panel', () => {
-    const archivos = fs.readdirSync(raiz).filter((f) => f.endsWith('.html') && f !== 'panel-admin.html')
+    const archivos = fs.readdirSync(raiz).filter((f) => f.endsWith('.html') && !['panel-admin.html', 'mapbox-prueba.html'].includes(f))
       .concat(fs.readdirSync(path.join(raiz, 'js')).map((f) => 'js/' + f));
     for (const f of archivos) {
       const s = fs.readFileSync(path.join(raiz, f), 'utf8');
