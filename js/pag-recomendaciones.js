@@ -38,9 +38,9 @@
     var campo = $('rag-query'), boton = $('rag-submit'), aviso = $('rag-results');
     function avisar(t) { aviso.textContent = t; aviso.classList.toggle('hidden', !t); }
     var q = campo.value.trim();
-    if (!q) { avisar('Escribe tu consulta.'); campo.focus(); return; }
+    if (!q) { avisar('Escribe tu consulta antes de continuar.'); campo.focus(); boton.disabled = true; return; }
     if (boton.disabled) return;
-    boton.disabled = true; avisar('Consultando a URBIN…');
+    boton.disabled = true; campo.setAttribute('aria-busy', 'true'); avisar('Consultando a URBIN…');
     var mem = window.UrbinMem, previas = mem ? mem.recomendaciones() : [];
     fetch('api/ub-chat', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -58,10 +58,21 @@
       pintar({ pregunta: q, respuesta: respuesta });
     }).catch(function (err) {
       avisar('No se pudo consultar a URBIN: ' + (err.message || 'error de conexión') + '. Intenta de nuevo.');
-    }).then(function () { boton.disabled = false; });
+    }).then(function () { campo.removeAttribute('aria-busy'); boton.disabled = !campo.value.trim(); });
   }
   document.addEventListener('DOMContentLoaded', function () {
-    var f = $('rag-form'); if (f) f.addEventListener('submit', preguntar);
+    var f = $('rag-form'), campo = $('rag-query'), boton = $('rag-submit');
+    if (f) f.addEventListener('submit', preguntar);
+    if (campo && boton) {
+      boton.disabled = !campo.value.trim();
+      campo.addEventListener('input', function () {
+        boton.disabled = !campo.value.trim();
+        if (campo.value.trim()) {
+          var aviso = $('rag-results');
+          if (aviso) { aviso.textContent = ''; aviso.classList.add('hidden'); }
+        }
+      });
+    }
     pintar();
     window.addEventListener('storage', function () { pintar(); });
   });
