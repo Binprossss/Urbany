@@ -11,15 +11,15 @@ jobs:
   pruebas:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: npm
       - run: npm ci
       - run: npm test
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - run: pip install pymupdf
-      - run: python -m unittest tests/test_imagenes_planes.py
+      - run: pip install pymupdf pytest fastapi httpx python-multipart numpy pillow
+      - run: python -m pytest tests/test_imagenes_planes.py tests/test_session_conexion.py
