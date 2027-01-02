@@ -59,6 +59,7 @@ def test_variables_panel_no_depende_de_mongodb(tmp_path, monkeypatch):
     m._preparar_variables_panel()
     assert m.os.environ["URBIN_ADMIN_CLAVE"]
     assert "MONGODB_URI" not in m._leer_env_local()
+    assert not hasattr(m, "_normalizar_mongo")
 
 def test_qwen_default_es_perfil_9b():
     assert m.LLM_MODEL == "qwen3.5:9b-q4_K_M"
