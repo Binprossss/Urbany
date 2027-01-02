@@ -56,9 +56,10 @@
       <form id="rag-form" novalidate>
         <label for="rag-query">Consulta normativa</label>
         <div>
-          <input type="text" id="rag-query" maxlength="500" placeholder="Pregunta con tus palabras. Ej. ¿Cómo deben ser las banquetas?" autocomplete="off">
-          <button type="submit" id="rag-submit">Obtener recomendación</button>
+          <input type="text" id="rag-query" maxlength="500" required aria-describedby="rag-help rag-results" placeholder="Pregunta con tus palabras. Ej. ¿Cómo deben ser las banquetas?" autocomplete="off">
+          <button type="submit" id="rag-submit" disabled>Obtener recomendación</button>
         </div>
+        <p id="rag-help" class="pg-form-ayuda">Escribe una consulta para habilitar el botón.</p>
       </form>
       <p id="rag-results" class="hidden" role="status" aria-live="polite"></p>
     </section>
