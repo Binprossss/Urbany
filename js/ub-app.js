@@ -511,7 +511,7 @@ const heroSlides = [
                     ['Tlajomulco de Zúñiga','tlajomulco'],['Tonalá','tonala'],['El Salto','elsalto'],
                     ['Juanacatlán','juanacatlan'],['Ixtlahuacán de los Membrillos','ixtlahuacan'],['Zapotlanejo','zapotlanejo']
                 ];
-                const normalizar = value => String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim();
+                const normalizar = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
                 let timer = null, controller = null, cache = new Map();
                 const mostrar = (label, detail, action) => {
                     const item = document.createElement('button');
@@ -755,12 +755,49 @@ const heroSlides = [
         let municipioSeleccionado = null;
         async function cargarMunicipiosSeleccionables() {
             if (!mapOlmos || capaMunicipiosSeleccionables) return;
-            const url = 'https://geoserver2.imeplan.mx/geoserver/sigmetro/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=sigmetro%3Amunicipios_amg&count=12&srsName=EPSG%3A4326&outputFormat=application%2Fjson';
+            const baseWfs = 'https://geoserver2.imeplan.mx/geoserver/sigmetro/ows';
+            const solicitudes = [
+                new URLSearchParams({ service: 'WFS', version: '2.0.0', request: 'GetFeature', typeNames: 'sigmetro:municipios_amg', count: '12', srsName: 'EPSG:4326', outputFormat: 'application/json' }),
+                new URLSearchParams({ service: 'WFS', version: '1.1.0', request: 'GetFeature', typeName: 'sigmetro:municipios_amg', maxFeatures: '12', srsName: 'EPSG:4326', outputFormat: 'application/json' })
+            ];
+            let ultimoError = null;
             try {
-                const response = await fetch(url, { headers: { Accept: 'application/json' } });
-                if (!response.ok) throw new Error('HTTP ' + response.status);
-                const geojson = await response.json();
-                if (!geojson || !Array.isArray(geojson.features) || geojson.features.length !== 9) throw new Error('La capa municipal no devolvió los nueve municipios esperados.');
+                let geojson = null;
+                for (const params of solicitudes) {
+                    for (let intento = 0; intento < 2 && !geojson; intento++) {
+                        const controller = new AbortController();
+                        const timeout = setTimeout(() => controller.abort(), 15000);
+                        try {
+                            const response = await fetch(baseWfs + '?' + params.toString(), {
+                                signal: controller.signal,
+                                cache: 'no-store',
+                                headers: { Accept: 'application/json, application/geo+json;q=0.9' }
+                            });
+                            if (!response.ok) throw new Error('WFS HTTP ' + response.status);
+                            const data = await response.json();
+                            if (!data || !Array.isArray(data.features)) throw new Error('El servicio WFS no devolvió un GeoJSON FeatureCollection.');
+                            const features = data.features.filter(feature =>
+                                feature && feature.geometry && feature.properties &&
+                                String(feature.properties.Nombre || '').trim()
+                            );
+                            const nombres = new Set(features.map(feature =>
+                                String(feature.properties.Nombre).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().trim()
+                            ));
+                            const esperados = ['guadalajara', 'zapopan', 'san pedro tlaquepaque', 'tonala', 'tlajomulco de zuniga', 'el salto', 'juanacatlan', 'ixtlahuacan de los membrillos', 'zapotlanejo'];
+                            if (esperados.some(nombre => !nombres.has(nombre))) {
+                                throw new Error('La capa municipal está incompleta: se esperaban los nueve municipios metropolitanos.');
+                            }
+                            geojson = { type: 'FeatureCollection', features };
+                        } catch (error) {
+                            ultimoError = error;
+                            if (intento === 0) await new Promise(resolve => setTimeout(resolve, 700));
+                        } finally {
+                            clearTimeout(timeout);
+                        }
+                    }
+                    if (geojson) break;
+                }
+                if (!geojson) throw ultimoError || new Error('No fue posible obtener los límites municipales.');
                 capaMunicipiosSeleccionables = L.geoJSON(geojson, {
                     style: () => ({ color: colorBordeMunicipios, weight: 2.5, opacity: 0.95, fillColor: colorRellenoMunicipios, fillOpacity: opacidadMunicipios }),
                     onEachFeature: (feature, layer) => {
