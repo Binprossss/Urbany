@@ -668,3 +668,74 @@ html:root body .ub-mapa-flecha::before{content:"\2192";color:#D7150E;font-size:2
 .ub-map-style-body p{margin:0;color:#64748b;font-size:11px;font-weight:500}
 .ub-map-locate-control{width:34px;height:34px;margin:10px 0 0 10px;border:2px solid rgba(0,0,0,.2);border-radius:5px;background:#fff;color:#172033;font-size:23px;line-height:28px;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.25)}
 .ub-map-locate-control:hover{background:#f1f5f9}
+
+
+/* Experiencia móvil para los controles del mapa */
+@media (max-width: 640px) {
+  #olmos-map, .leaflet-container { touch-action: pan-x pan-y; }
+  .ub-map-style-control {
+    max-width: min(190px, calc(100vw - 76px));
+    width: max-content;
+    border-radius: 14px;
+    font-size: 13px;
+  }
+  .ub-map-style-control summary {
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+  .ub-map-style-body {
+    max-height: min(34vh, 240px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 12px 12px;
+    gap: 11px;
+  }
+  .ub-map-style-body label {
+    min-height: 38px;
+    font-size: 13px;
+  }
+  .ub-map-style-body input[type="color"] {
+    width: 48px;
+    height: 38px;
+  }
+  .ub-map-style-body input[type="range"] {
+    width: 105px;
+    min-height: 32px;
+  }
+  .ub-map-style-body button {
+    min-height: 42px;
+    width: 100%;
+    font-size: 12px;
+  }
+  .ub-map-style-body p { display: none; }
+  .leaflet-bottom.leaflet-right { margin: 0 7px 8px 0; }
+  .leaflet-bottom.leaflet-left { margin: 0 0 8px 7px; }
+  .leaflet-control-layers {
+    max-width: min(210px, calc(100vw - 76px));
+    max-height: 34vh;
+    overflow: auto;
+    overscroll-behavior: contain;
+    font-size: 13px;
+  }
+  .leaflet-control-layers-toggle {
+    width: 48px !important;
+    height: 48px !important;
+    background-size: 26px 26px;
+  }
+  .ub-map-locate-control {
+    width: 42px;
+    height: 42px;
+    margin: 8px 0 0 8px;
+    font-size: 25px;
+  }
+  .map-tools-bar {
+    max-width: calc(100vw - 36px);
+  }
+  .map-tools-bar button, .map-tools-bar .map-tool-btn {
+    min-height: 42px;
+    touch-action: manipulation;
+  }
+}
