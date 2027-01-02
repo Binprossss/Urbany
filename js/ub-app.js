@@ -478,7 +478,7 @@ const heroSlides = [
                 currentMarkerOlmos = L.marker(event.latlng).addTo(mapOlmos).bindPopup('Tu ubicación aproximada').openPopup();
                 actualizarUbicacion(event.latlng);
             });
-            mapOlmos.on('locationerror', () => notificarUrbin?.('No se pudo obtener tu ubicación. Revisa los permisos del navegador.', 'fa-location-crosshairs'));
+            mapOlmos.on('locationerror', () => { if (typeof notificarUrbin === 'function') notificarUrbin('No se pudo obtener tu ubicación. Revisa los permisos del navegador.', 'fa-location-crosshairs'); });
             mapOlmos.on('click', function (e) {
                 if (!dentroDeJalisco(e.latlng)) { avisoFueraDeJalisco(); return; }
                 if (modoHerramienta === 'ab') {
