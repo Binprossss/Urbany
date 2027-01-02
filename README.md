@@ -92,7 +92,7 @@ En Vercel define `MONGODB_URI` y, si quieres, `MONGODB_DB` (por defecto `urbanbu
 
 Perfil pensado para una laptop con RTX 5050 de 8 GB y 16 GB de RAM.
 
-1. Instala Python 3.10 o posterior, Node.js 20 y Ollama.
+1. Instala Python 3.12 o posterior, Node.js 20 y Ollama.
 2. Ejecuta `iniciar_con_cuda.bat` o `python ub_cuda_ai_service.py` y deja la ventana abierta.
 3. Se abre `http://127.0.0.1:8000/inicio`, con un acceso a cada parte del sitio.
 

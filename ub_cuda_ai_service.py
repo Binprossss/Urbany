@@ -11,7 +11,7 @@ def _preparar_dependencias_python():
     if os.environ.get("URBIN_SKIP_AUTO_INSTALL") == "1" or os.environ.get("URBIN_BOOTSTRAP_DONE") == "1":
         return
     import importlib.util
-    modulos = ("fastapi", "uvicorn", "multipart", "numpy", "PIL", "matplotlib", "openpyxl", "cv2", "onnxruntime")
+    modulos = ("fastapi", "uvicorn", "multipart", "numpy", "PIL", "matplotlib", "openpyxl", "cv2", "onnxruntime", "pypdf")
     faltantes = [m for m in modulos if importlib.util.find_spec(m) is None]
     if not faltantes:
         return
